@@ -41,6 +41,8 @@ Felhen e 0,034 na Telepatia).
 | H12c | `log_brier` dentro da receita | Empata; o ganho some depois do treino curto |
 | H13 | Treinar com o texto do prompt variado | Mais robusto a prompt novo; na matéria nova, +3,9 na Telepatia e −1,8 no Felhen |
 | H13b | Receita com prompt variado | Não entra: perde 6 pontos de cobertura no prompt de sempre |
+| H14 | Ajustar o treino curto (triagem, 1 semente) | k = 300 com 6 épocas: o Felhen responde 49% em vez de 33%, e a `factck` deixa de só chutar. Confirmando nas sementes 1 e 2 |
+| H15 | RLCD do Clef (crédito parcial + referência) | Empata; a versão por amostragem dá o mesmo que a exata |
 
 ## Ele sabe o que não sabe?
 
@@ -66,7 +68,7 @@ trilha. O Lumi oficial pensando, sem adaptador, nunca foi medido.
 O Clef (Cloudflare) também lê a decisão direto das opções e usa base congelada + LoRA. A perda deles não ganhou
 da minha (H12 a H12c). A parte de dados (prompts variados) deixou o Lumi mais robusto, mas com custo (H13 e
 H13b). O RLCD deles (crédito parcial na escala e penalidade de referência) não tem fórmula publicada; a minha
-versão está sendo testada na H15.
+versão empatou com a receita (H15).
 
 ## Limites
 
@@ -79,7 +81,7 @@ versão está sendo testada na H15.
 
 ## Em aberto
 
-- Os experimentos rodando agora (H14 a H16) estão em `analises/planos_em_andamento.md`.
+- Os experimentos rodando agora (H14b, H16 e H17) estão em `analises/planos_em_andamento.md`.
 - Confirmar a receita no `test` oficial e com mais famílias reservadas.
 - Robustez ao texto do prompt: talvez misturar mais o prompt de sempre no treino, ou usar muito mais variantes.
 - Testar se o "não sei" pela confiança percebe falta de informação (a `regra_beneficio`, com

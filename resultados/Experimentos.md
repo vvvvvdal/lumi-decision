@@ -394,3 +394,68 @@ O acerto médio por classe é 0,356, quase o 0,333 de chutar sempre a mesma clas
 Análise exploratória, sem critério escrito antes. Ela levou a H14 a ganhar dois braços com sorteio equilibrado por classe na `factck`, e a H14 e a H15 passam a olhar também o acerto médio por classe.
 
 Limites: a `factck` tem 102 grupos no `dev`, com só 6 a 10 casos "verdadeiro" por semente.
+
+---
+
+## H14: ajustar o treino curto para o Felhen (triagem)
+
+Mais exemplos da família nova é o que ajuda o Felhen. Com k = 300 e 6 épocas, o Felhen passa a responder 49% dos
+casos em vez de 33%, com o mesmo erro, e a `factck` deixa de só chutar "falso". Mexer só na taxa de aprendizado
+não ajudou, e equilibrar as classes sozinho atrapalhou.
+
+Rodei 7 braços com a semente 0, todos a partir do `h4_log`, com replay e a mesma recalibração (25 rótulos),
+comparando com o `h9r_k100` nos mesmos casos (sem os grupos de treino dos dois).
+
+| Braço | Felhen responde / erra | Telepatia responde | Felhen reservadas (acc) | `factck`: acerto médio por classe |
+|---|---|---|---|---|
+| `h9r_k100` (base) | 33% / 0,159 | 74% | — | 0,363 |
+| k = 300 | 40% / 0,156 | 71% | +4,1 [+1,2; +7,2] | 0,431 |
+| 6 épocas | 24% / 0,189 | 76% | −1,0 (empate) | 0,459 |
+| k = 300 e 6 épocas | 49% / 0,153 | 76% | +7,6 [+3,7; +11,6] | 0,513 |
+| lr 2e-4 | 33% / 0,156 | 74% | −0,9 (empate) | 0,395 |
+| lr 5e-5 | 32% / 0,159 | 68% | −2,7 | 0,335 |
+| equilibrado | 25% / 0,166 | 75% | −4,0 | 0,483 (acc da `factck` −17) |
+| k = 300 equilibrado | 38% / 0,144 | 74% | +2,6 (empate) | 0,536 (acc da `factck` −4,9) |
+
+No k = 300 com 6 épocas, a `factck` acerta 0,701 (a base acertava 0,672) e os erros graves (falso ↔ verdadeiro)
+caem de 30% para 18% dos erros. O ganho do Felhen vem das duas famílias, não só do chute. O custo é pequeno nas
+vistas do Felhen (−1,2 [−2,1; −0,3]). Equilibrar as classes faz a `factck` acertar mais as raras, mas derruba a
+acurácia dela, porque o `dev` continua com 2/3 de "falso".
+
+Critério escrito antes de rodar: passa quem fizer o Felhen responder pelo menos 5 pontos a mais com o erro a no
+máximo 1 ponto, sem perder mais de 1 ponto nas vistas nem na cobertura da Telepatia; na `factck`, também conta
+como sinal o acerto médio por classe passar de 0,40 sem a acurácia cair mais de 3 pontos. Nenhum braço passou na
+régua da cobertura inteira (o k = 300 perde 2,9 de cobertura na Telepatia, e o k = 300 com 6 épocas perde 1,2 nas
+vistas do Felhen, 0,2 acima do limite), mas k = 300, 6 épocas e k = 300 com 6 épocas passam no critério da
+`factck`. O melhor deles, k = 300 com 6 épocas, vai para as sementes 1 e 2.
+
+Limites: uma semente só, e os ICs da cobertura são largos.
+
+---
+
+## H15: o RLCD do Clef no Lumi
+
+Empatou. Somar o crédito parcial na escala e a penalidade de referência à perda log não mudou a receita: a
+cobertura ficou igual, e na `factck` os erros graves não caíram. A versão exata e a versão por amostragem (o RL
+"de verdade") deram o mesmo resultado.
+
+Implementei a versão do Clef a partir da descrição deles (a fórmula não é publicada): $L = -\log p(y) - \lambda
+\sum_a p(a)R(a,y) + \beta\,\mathrm{KL}(p\|p_{\text{ref}})$, com R = 1 no gabarito, 0,5 na vizinha da escala e 0 no
+resto, λ = 1 e β = 0,02. Rodei dentro da receita (o `h9r_k100` com a perda nova), com 3 sementes de cada versão.
+
+| | Felhen responde / erra | Telepatia responde / erra | `factck`: acerto médio por classe | `factck`: erros graves |
+|---|---|---|---|---|
+| `h9r_k100` | 35% / 0,149 | 72% / 0,101 | 0,356 | 30% |
+| `rlcd` (exata) | 35% / 0,149 | 72% / 0,101 | 0,346 | 30% |
+| `rlcd_amostrado` | 35% / 0,150 | 72% / 0,101 | 0,353 | 31% |
+
+Na acurácia, as reservadas do Felhen caem um pouco em parte das sementes (−1,5 e −1,9 na semente 0) e o resto
+empata. O crédito parcial não ajuda porque o modelo, na `factck`, ainda nem separa as classes: ele joga quase
+tudo em "falso", e dar meio ponto para a vizinha não cria essa separação. E como a leitura das letras é derivável,
+a versão por amostragem só estima o mesmo gradiente com ruído, como já tinha acontecido na H6.
+
+Critério escrito antes de rodar: ajuda se, na `factck`, a fração de erros graves cair sem a acurácia cair mais de
+1 ponto, sem piorar a calibração e com a cobertura a no máximo 1 ponto do `h9r_k100`. Os erros graves não caíram,
+então não ajuda. As duas versões empataram entre si, como esperado.
+
+Limites: um λ e um β só, e a `factck` tem 102 grupos no `dev`.
