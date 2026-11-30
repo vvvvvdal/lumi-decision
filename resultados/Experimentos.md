@@ -459,3 +459,51 @@ Critério escrito antes de rodar: ajuda se, na `factck`, a fração de erros gra
 então não ajuda. As duas versões empataram entre si, como esperado.
 
 Limites: um λ e um β só, e a `factck` tem 102 grupos no `dev`.
+
+---
+
+## H14b: k = 300 com 6 épocas nas 3 sementes
+
+Confirmou o ganho no Felhen, mas não passou na régua das vistas por 0,1 ponto. Na média das 3 sementes, o Felhen
+passa a responder 45% dos casos novos em vez de 35%, com o mesmo erro, e a Telepatia não perde nada. O custo é
+1,1 ponto de acerto nas famílias que ele já conhecia, e o limite que eu tinha escrito era 1.
+
+| | Receita de hoje | k = 300 e 6 épocas |
+|---|---|---|
+| Felhen: responde / erra | 35% / 0,149 | 45% / 0,152 |
+| Telepatia: responde / erra | 72% / 0,101 | 76% / 0,099 |
+| `factck`: acerto médio por classe | 0,356 | 0,487 |
+
+Nas sementes 0, 1 e 2, as reservadas do Felhen sobem +7,6, +4,1 e +5,1 pontos (todas com IC acima de zero), e as
+vistas do Felhen caem −1,2, −1,3 e −0,9.
+
+Critério escrito antes de rodar: Felhen pelo menos 5 pontos a mais de cobertura com erro a no máximo 1 ponto, sem
+perder mais de 1 ponto nas vistas nem na cobertura da Telepatia, e a `factck` com acerto médio por classe acima de
+0,40. Passou em tudo menos nas vistas (−1,1). Pela regra, não entra na receita ainda. O próximo passo é proteger
+as vistas, por exemplo com mais replay no treino curto.
+
+---
+
+## H13c: o Lumi original também sofre com o prompt novo
+
+A suposição de que a fragilidade ao texto vinha do nosso treino estava errada. O Lumi original, sem nenhum treino
+nosso, cai mais que o nosso no prompt novo.
+
+| Lumi original | Prompt de sempre | Prompt novo (variante 4) |
+|---|---|---|
+| Felhen vistas: acerto | 72,2% | 54,5% |
+| Felhen novas: acerto | 49,6% | 45,1% |
+| Telepatia vistas: acerto | 52,3% | 53,0% |
+| Telepatia novas: acerto | 55,9% | 51,3% |
+| Massa nas letras | 0,98 a 1,00 | 0,21 a 0,29 |
+
+O nosso `h4_log` perdia 2,9 pontos nas vistas do Felhen com o prompt novo; o original perde 17,7. Então o nosso
+treino deixou o Lumi mais firme, e não mais frágil.
+
+Tem um detalhe que muda a leitura da H13: a variante 4 escreve as opções como "(A)", e não "A.". Com isso, o
+primeiro símbolo que o modelo quer escrever é "(", e não a letra. A leitura das letras olha só a letra, então a
+massa baixa (0,21) pode ser em boa parte um efeito desse formato, e não o modelo "perdido". Para separar as duas
+coisas, falta testar o mesmo texto novo com as opções no formato "A.".
+
+Análise exploratória, sem critério escrito antes. Limites: só a variante 4, e o Lumi original avaliado sem
+adaptador nos mesmos casos do `dev`.

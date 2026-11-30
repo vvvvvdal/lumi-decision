@@ -41,7 +41,8 @@ Felhen e 0,034 na Telepatia).
 | H12c | `log_brier` dentro da receita | Empata; o ganho some depois do treino curto |
 | H13 | Treinar com o texto do prompt variado | Mais robusto a prompt novo; na matéria nova, +3,9 na Telepatia e −1,8 no Felhen |
 | H13b | Receita com prompt variado | Não entra: perde 6 pontos de cobertura no prompt de sempre |
-| H14 | Ajustar o treino curto (triagem, 1 semente) | k = 300 com 6 épocas: o Felhen responde 49% em vez de 33%, e a `factck` deixa de só chutar. Confirmando nas sementes 1 e 2 |
+| H14 / H14b | Ajustar o treino curto | k = 300 com 6 épocas: o Felhen responde 45% em vez de 35% (3 sementes), mas as vistas perdem 1,1 ponto, 0,1 acima do limite. Ainda não entra |
+| H13c | O Lumi original no prompt novo | Cai mais que o nosso (−17,7 contra −2,9 nas vistas do Felhen). Parte da queda pode ser o formato "(A)" da variante |
 | H15 | RLCD do Clef (crédito parcial + referência) | Empata; a versão por amostragem dá o mesmo que a exata |
 
 ## Ele sabe o que não sabe?
@@ -73,7 +74,7 @@ versão empatou com a receita (H15).
 ## Limites
 
 - Tudo no `dev`; o `test` oficial não foi usado.
-- Os números valem para o prompt de sempre. Com um prompt nunca visto, a Telepatia cai de 72% para 50% (H13b).
+- Os números valem para o prompt de sempre. Com um prompt nunca visto, a Telepatia cai de 72% para 50% (H13b), e o Lumi original cai ainda mais (H13c).
 - Só 3 famílias reservadas (2 do Felhen e 1 da Telepatia), e as vistas da Telepatia têm só 84 grupos.
 - Vários braços têm só a semente 0 (H5 na comparação com o limite, parte da H6, H8, H9m e H9a).
 - Na `factck_veracidade` o Lumi só chuta "falso" (95% das respostas); o acerto de 67% é o da classe mais comum.

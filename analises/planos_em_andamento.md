@@ -5,16 +5,6 @@ resultado. As versões completas estão no histórico do git (commit 878fdaf).
 
 ---
 
-## H14b: k = 300 e 6 épocas nas sementes 1 e 2
-
-A triagem da H14 (em `resultados/Experimentos.md`) apontou o k = 300 com 6 épocas como o melhor braço. Rodo as
-sementes 1 e 2 (`h14_k300_ep6_s1`, `h14_k300_ep6_s2`), cada uma contra o `h9r_k100` da mesma semente. Ele entra na
-receita se, na média das 3 sementes, o Felhen responder pelo menos 5 pontos a mais com o erro a no máximo 1 ponto,
-sem perder mais de 1 ponto nas vistas nem na cobertura da Telepatia (a mesma régua da triagem; na semente 0 as vistas do Felhen perderam 1,2), e se a `factck` continuar
-com o acerto médio por classe acima de 0,40.
-
----
-
 ## H16: mais famílias em português
 
 Sem exemplo nenhum de uma família nova, o Lumi acerta pouco. O E3b já treinou com o Eikos (27 famílias, 87% em
