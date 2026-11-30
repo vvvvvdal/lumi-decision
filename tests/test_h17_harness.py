@@ -65,3 +65,13 @@ def test_bfcl_vira_decisao_tipada(base):
 def test_bfcl_confere_o_sha256(base):
     with pytest.raises(ValueError, match="revisão fixada"):
         harness.bfcl_cases(base=base)
+
+
+def test_template_com_tag_generation(tmp_path):
+    """H17: templates como o do LFM3 usam {% generation %}; o leitor tira a tag sem mudar o texto."""
+    from lumi_decision.prompts import load_template
+    p = tmp_path / "t.jinja"
+    p.write_text("{% for m in messages %}{% if m.role == 'assistant' %}{% generation %}{{ m.content }}"
+                 "{% endgeneration %}{% else %}[{{ m.content }}]{% endif %}{% endfor %}", encoding="utf-8")
+    t = load_template(p)
+    assert t.render(messages=[{"role": "user", "content": "oi"}, {"role": "assistant", "content": "B"}]) == "[oi]B"

@@ -31,7 +31,10 @@ def load_template(path: Path):
     """Mesmo ambiente Jinja que o transformers usa em `apply_chat_template`."""
     env = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True, extensions=[loopcontrols])
     env.filters["tojson"] = _tojson
-    return env.from_string(path.read_text(encoding="utf-8"))
+    # `{% generation %}…{% endgeneration %}` (ex.: LFM3) só marca a resposta do assistente para o treino do
+    # transformers; não muda o texto. Tirar as duas tags dá o mesmo prompt.
+    txt = re.sub(r"\{%-?\s*(end)?generation\s*-?%\}", "", path.read_text(encoding="utf-8"))
+    return env.from_string(txt)
 
 
 ABSTER = ("__abster__", "Não sei / passar para um humano.")  # H5: opção de abstenção (sempre a última)
