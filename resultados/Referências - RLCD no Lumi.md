@@ -14,6 +14,12 @@ Links conferidos em 22/11/2026 e 24/11/2026.
   <https://arxiv.org/abs/2507.16806>
 - Shao et al. (2024), *DeepSeekMath*. Introduz o GRPO. <https://arxiv.org/abs/2402.03300>
 
+- vinilana/jev-gateway (2026, MIT, projeto independente). Um gateway em que o Jev escolhe a ferramenta do agente
+  e o LLM só preenche os argumentos abertos. Usa um limiar de confiança (0,7) para passar adiante, exige que duas
+  perguntas concordem ("qual ferramenta" e "precisa de ferramenta?"), divide listas grandes em grupos e tem um modo
+  sombra que registra a escolha sem aplicar. O benchmark deles (jev-gateway-bench) mede tokens, tempo e sucesso
+  de um agente real com e sem o roteamento. <https://github.com/vinilana/jev-gateway>
+
 Sobre a perda em outros decision models (pesquisado para a H12): o comum é CE pura e calibração depois, com
 temperatura ou limiar.
 
