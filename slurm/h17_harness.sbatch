@@ -20,7 +20,8 @@ import tomllib;v=tomllib.load(open('configs/modelos_h17.toml','rb'))['$M']
 print(v['id'], v['revisao'], int(v['nativo']), v['template'], v.get('adaptador','-'))")"
 FLAGS=""; [ "$NAT" = 1 ] && FLAGS="--native"; [ "$ADP" != "-" ] && FLAGS="$FLAGS --adapter $ADP"
 N="${H17_N:-0}"
-for par in bfcl:dev traces:dev; do  # ENEM fora: o arquivo do VestBench não está neste /raid
+# ENEM fora: o arquivo do VestBench não está neste /raid. H17_FONTES="roteamento:dev" roda só uma fonte.
+for par in ${H17_FONTES:-bfcl:dev traces:dev roteamento:dev}; do
   src=${par%%:*}; split=${par#*:}
   if [ "$N" -gt 0 ]; then OUT="runs/h17s_${M}_${src}_dev"; EXTRA="--per-family $N --overwrite --no-generate"; else OUT="runs/h17_${M}_${src}"; EXTRA="--no-generate"; fi
   lumi_exec lumi-eval run --backend hf --model "$ID" --revision "$REV" --dtype bfloat16 $FLAGS --template "$TPL" \

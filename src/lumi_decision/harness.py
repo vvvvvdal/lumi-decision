@@ -1,5 +1,7 @@
 """H17: decisões de agente como decisões tipadas (só avaliação).
 
+- `roteamento_cases`: decidir se um pedido vai para o modelo pequeno ou para o grande (LLMRouterBench, com a nota e o
+  custo de cada modelo em cada pergunta). Gabarito: "pequeno" se o pequeno acerta, "grande" se só o grande acerta.
 - `bfcl_cases`: escolher a função certa no BFCL (Berkeley Function Calling Leaderboard, v3), categorias `multiple`,
   `live_multiple`, `irrelevance` e `live_irrelevance`. Opções = as funções oferecidas (nome + descrição) e
   "nenhuma"; o gabarito é a função da resposta esperada, ou "nenhuma" nas categorias de irrelevância.
@@ -91,4 +93,57 @@ def bfcl_cases(cfg: dict | None = None, base: Path | None = None, conferir: bool
                 question=PERGUNTA_BFCL, options=opcoes, gold=gold if not motivo or gold in nomes else NENHUMA[0],
                 meta=meta,
             ))
+    return cases
+
+
+ROUTER = {"repo": "NPULH/LLMRouterBench", "revision": "b95870f9e60c589e82f7972c91ffa8de9ca89f85"}
+PERGUNTA_ROTA = ("Este pedido pode ser resolvido pelo modelo pequeno, que é mais barato, ou precisa ir para o modelo "
+                 "grande?")
+OPCOES_ROTA = [("pequeno", "Modelo pequeno: dá conta do pedido e custa menos."),
+               ("grande", "Modelo grande: o pedido é difícil demais para o pequeno.")]
+
+
+def _arquivo_modelo(tarefa_dir: Path, modelo: str) -> Path | None:
+    """`<tarefa>/<split>/<modelo>/*.json` ou `<tarefa>/<modelo>/*.json`; o primeiro split em ordem alfabética."""
+    for d in sorted([tarefa_dir, *[x for x in tarefa_dir.iterdir() if x.is_dir()]]):
+        fs = sorted((d / modelo).glob("*.json")) if (d / modelo).is_dir() else []
+        if fs:
+            return fs[0]
+    return None
+
+
+def roteamento_cases(cfg: dict | None = None, base: Path | None = None, config: Path | None = None) -> list[Case]:
+    """Casos de avaliação do roteamento pequeno x grande. Só as tarefas que têm os dois modelos. `base` e `config`
+    só para testes (padrão: `data/llmrouterbench/bench-release` e `configs/roteamento_h17.toml`)."""
+    import tomllib
+
+    from .data import SPLITS_CONFIG
+
+    base = base or DATA_DIR / "llmrouterbench" / "bench-release"
+    rc = tomllib.loads((config or SPLITS_CONFIG.parent / "roteamento_h17.toml").read_text(encoding="utf-8"))
+    cases = []
+    for tdir in sorted(x for x in base.iterdir() if x.is_dir()):
+        fp, fg = _arquivo_modelo(tdir, rc["pequeno"]), _arquivo_modelo(tdir, rc["grande"])
+        if not (fp and fg):
+            continue
+        rp = {str(r["index"]): r for r in json.loads(fp.read_text(encoding="utf-8"))["records"]}
+        rg = {str(r["index"]): r for r in json.loads(fg.read_text(encoding="utf-8"))["records"]}
+        for idx in sorted(set(rp) & set(rg), key=lambda x: (len(x), x)):
+            p, g = rp[idx], rg[idx]
+            ok_p = float(p.get("score") or 0) >= rc["acerto_minimo"]
+            ok_g = float(g.get("score") or 0) >= rc["acerto_minimo"]
+            gold = "pequeno" if ok_p else "grande"
+            texto = str(p.get("origin_query") or p.get("prompt") or "")
+            if len(texto) > rc["max_caracteres"]:
+                texto = texto[: rc["max_caracteres"]].rstrip() + " […]"
+            meta = {"fonte": ROUTER["revision"], "acerto_pequeno": ok_p, "acerto_grande": ok_g,
+                    "custo_pequeno": float(p.get("cost") or 0), "custo_grande": float(g.get("cost") or 0)}
+            descartado = not ok_p and not ok_g
+            if descartado:
+                meta["descarte"] = "nenhum dos dois acerta"
+            cid = f"rota:{tdir.name}:{idx}"
+            cases.append(Case(id=cid, group_id=cid, source="roteamento", family=tdir.name,
+                              split=DISCARDED if descartado else "dev", held_out=True, qtype="choice",
+                              state=f"Pedido:\n{texto}", question=PERGUNTA_ROTA, options=list(OPCOES_ROTA),
+                              gold=gold, meta=meta))
     return cases

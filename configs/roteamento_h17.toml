@@ -1,0 +1,6 @@
+# H17: roteamento binário a partir do LLMRouterBench (NPULH/LLMRouterBench, revisão b95870f9, MIT).
+# Para cada pergunta: "pequeno" se o modelo pequeno acerta; "grande" se só o grande acerta; sem os dois errando.
+pequeno = "Qwen3-8B"
+grande = "qwen3-235b-a22b-2507"
+acerto_minimo = 0.5   # score >= isso conta como acerto (o score é 0 ou 1 nas tarefas com gabarito)
+max_caracteres = 1500 # o pedido entra cortado no prompt

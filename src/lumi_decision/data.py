@@ -498,6 +498,11 @@ def _bfcl_cases(cfg: dict) -> list[Case]:
     return bfcl_cases(cfg)
 
 
+def _roteamento_cases(cfg: dict) -> list[Case]:
+    from .harness import roteamento_cases
+    return roteamento_cases(cfg)
+
+
 LOADERS = {"felhen": felhen_cases, "telepatia": telepatia_cases, "traces": traces_cases}
 # F3 (piloto de diversidade): fora de LOADERS para não mudar as auditorias e os dados dos treinos já feitos.
 # Reservadas v2 (analises/reservadas_v2.md): só avaliação, todas as famílias reservadas.
@@ -506,7 +511,7 @@ NEW_SOURCES = {"f3": _f3_cases, "res2": _res2_cases}
 TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, langs={"Brazilian Portuguese"})}
 # Fontes só de avaliação, fora do fine-tuning (provas). Não entram em LOADERS (nem nas auditorias de treino).
 EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
-             "bfcl": _bfcl_cases}  # H17: escolher a função (src/lumi_decision/harness.py)
+             "bfcl": _bfcl_cases, "roteamento": _roteamento_cases}  # H17: escolher a função (src/lumi_decision/harness.py)
 
 
 def load_cases(source: str, cfg: dict | None = None) -> list[Case]:
