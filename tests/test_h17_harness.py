@@ -75,3 +75,14 @@ def test_template_com_tag_generation(tmp_path):
                  "{% endgeneration %}{% else %}[{{ m.content }}]{% endif %}{% endfor %}", encoding="utf-8")
     t = load_template(p)
     assert t.render(messages=[{"role": "user", "content": "oi"}, {"role": "assistant", "content": "B"}]) == "[oi]B"
+
+
+def test_bfcl_longo_e_precisa(base):
+    curto = {c.id: c for c in harness.bfcl_cases(base=base, conferir=False)}
+    longo = {c.id: c for c in harness.bfcl_cases(base=base, conferir=False, max_desc=600, fonte="bfcl_longo")}
+    assert len(longo["bfcl:irrelevance_0"].options[0][1]) > len(curto["bfcl:irrelevance_0"].options[0][1])
+    assert longo["bfcl:multiple_0"].source == "bfcl_longo"
+    pr = {c.id: c for c in harness.bfcl_precisa_cases(base=base, conferir=False)}
+    assert pr["bfclp:multiple_0"].gold == "sim" and pr["bfclp:irrelevance_0"].gold == "nao"
+    assert "Ferramentas disponíveis:\n- tri.get" in pr["bfclp:multiple_0"].state
+    assert "bfclp:multiple_1" not in pr  # descartados no BFCL ficam fora

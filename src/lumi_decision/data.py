@@ -498,6 +498,16 @@ def _bfcl_cases(cfg: dict) -> list[Case]:
     return bfcl_cases(cfg)
 
 
+def _bfcl_longo_cases(cfg: dict) -> list[Case]:
+    from .harness import MAX_DESC_LONGO, bfcl_cases
+    return bfcl_cases(cfg, max_desc=MAX_DESC_LONGO, fonte="bfcl_longo")
+
+
+def _bfcl_precisa_cases(cfg: dict) -> list[Case]:
+    from .harness import bfcl_precisa_cases
+    return bfcl_precisa_cases(cfg)
+
+
 def _roteamento_cases(cfg: dict) -> list[Case]:
     from .harness import roteamento_cases
     return roteamento_cases(cfg)
@@ -511,7 +521,8 @@ NEW_SOURCES = {"f3": _f3_cases, "res2": _res2_cases}
 TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, langs={"Brazilian Portuguese"})}
 # Fontes só de avaliação, fora do fine-tuning (provas). Não entram em LOADERS (nem nas auditorias de treino).
 EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
-             "bfcl": _bfcl_cases, "roteamento": _roteamento_cases}  # H17: escolher a função (src/lumi_decision/harness.py)
+             "bfcl": _bfcl_cases, "bfcl_longo": _bfcl_longo_cases, "bfcl_precisa": _bfcl_precisa_cases,
+             "roteamento": _roteamento_cases}  # H17: escolher a função (src/lumi_decision/harness.py)
 
 
 def load_cases(source: str, cfg: dict | None = None) -> list[Case]:

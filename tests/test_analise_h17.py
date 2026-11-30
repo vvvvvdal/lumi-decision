@@ -47,3 +47,24 @@ def test_main_le_os_runs(tmp_path):
     a17.main(["--runs", str(tmp_path), "--n-boot", "50", "--out", str(out)])
     txt = out.read_text(encoding="utf-8")
     assert "| bfcl | (todas) | qwen3_4b | +50.0 |" in txt
+
+
+def test_curva_e_checagem_dupla():
+    rows = [{"case_id": "bfcl:a", "order": "canonical", "gold": "f", "pred": "f", "probs": {"f": 0.9, "nenhuma": 0.1}},
+            {"case_id": "bfcl:b", "order": "canonical", "gold": "f", "pred": "g", "probs": {"g": 0.8, "f": 0.2}},
+            {"case_id": "bfcl:c", "order": "canonical", "gold": "nenhuma", "pred": "nenhuma",
+             "probs": {"nenhuma": 0.6, "f": 0.4}}]
+    c = {x["t"]: x for x in a17.curva(rows, limiares=(0.5, 0.85))}
+    assert c[0.5]["decide"] == 1.0 and c[0.5]["acerto"] == pytest.approx(2 / 3)
+    assert c[0.85]["decide"] == pytest.approx(1 / 3) and c[0.85]["acerto"] == 1.0
+    # checagem dupla: b diz "não precisa" (0.2) mas escolheu uma função -> discordam, passa adiante
+    precisa = {("a", "canonical"): 0.9, ("b", "canonical"): 0.2, ("c", "canonical"): 0.1}
+    d = {x["t"]: x for x in a17.curva(rows, precisa, limiares=(0.5,))}
+    assert d[0.5]["decide"] == pytest.approx(2 / 3) and d[0.5]["acerto"] == 1.0
+
+
+def test_separar_nenhuma():
+    rows = [{"gold": "f", "pred": "f"}, {"gold": "f", "pred": "nenhuma"}, {"gold": "nenhuma", "pred": "nenhuma"},
+            {"gold": "nenhuma", "pred": "g"}]
+    x = a17.separar_nenhuma(rows)
+    assert x["acc_com"] == 0.5 and x["acc_nenhuma"] == 0.5 and x["nenhuma_falsa"] == 0.5

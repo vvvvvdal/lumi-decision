@@ -38,3 +38,11 @@ modelo com massa nas letras abaixo de 0,9 ou viés de ordem alto não é compara
 nativo depois). Como o BFCL é público, comparo o `live_multiple` (mais novo) com o `multiple` para ver sinal de
 contaminação. Se o Lumi perder, o próximo passo é treinar ele nesse tipo de decisão. Conferências: o Lumi
 congelado tem que repetir os 86,5% das vistas do `traces` (E1) e os 67,2% do ENEM (F0).
+
+Ideias trazidas do jev-gateway (30/11), registradas antes de rodar: (1) a curva de "decide sozinho × passa
+adiante" com limiar de confiança (0,5 a 0,95; o gateway usa 0,7), medindo o acerto quando decide; (2) o acerto
+separado quando existe uma função certa e quando a certa é "nenhuma", e quantas vezes ele diz "nenhuma" quando havia
+função; (3) descrições das funções com até 600 caracteres em vez de 240 (`bfcl_longo`); (4) a checagem dupla: a
+pergunta sim/não "precisa de ferramenta agora?" (`bfcl_precisa`) tem que concordar com a escolha para ele decidir
+sozinho. Leitura: a checagem dupla vale a pena se, no mesmo limiar, o acerto quando decide subir pelo menos 2 pontos
+sem perder mais de 5 pontos de casos decididos; as descrições longas valem se o acerto subir com IC fora do zero.

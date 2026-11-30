@@ -44,10 +44,10 @@ def _linhas(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def _descricao(f: dict) -> str:
+def _descricao(f: dict, max_desc: int = MAX_DESC) -> str:
     d = re.sub(r"\s+", " ", str(f.get("description", ""))).strip()
-    if len(d) > MAX_DESC:
-        d = d[: MAX_DESC - 1].rstrip() + "…"
+    if len(d) > max_desc:
+        d = d[: max_desc - 1].rstrip() + "…"
     return f"{f['name']}: {d}" if d else f["name"]
 
 
@@ -57,7 +57,8 @@ def _estado(turnos) -> str:
     return "\n".join(f"{rot.get(m.get('role'), m.get('role'))}: {m.get('content', '')}" for m in msgs)
 
 
-def bfcl_cases(cfg: dict | None = None, base: Path | None = None, conferir: bool = True) -> list[Case]:
+def bfcl_cases(cfg: dict | None = None, base: Path | None = None, conferir: bool = True, max_desc: int = MAX_DESC,
+               fonte: str = "bfcl") -> list[Case]:
     """Casos de avaliação do BFCL. `base` só para testes (padrão: `data/bfcl`). Casos com funções repetidas, com o
     gabarito fora do menu, sem nenhuma função ou com mais opções do que letras viram `descartado` com o motivo."""
     base = base or DATA_DIR / "bfcl"
@@ -74,7 +75,7 @@ def bfcl_cases(cfg: dict | None = None, base: Path | None = None, conferir: bool
             funcs = r["function"]
             nomes = [f["name"] for f in funcs]
             gold = gab.get(r["id"], NENHUMA[0]) if arq_gab else NENHUMA[0]
-            opcoes = [(f["name"], _descricao(f)) for f in funcs] + [NENHUMA]
+            opcoes = [(f["name"], _descricao(f, max_desc)) for f in funcs] + [NENHUMA]
             motivo = None
             if not funcs:
                 motivo = "sem funções no menu"
@@ -88,12 +89,33 @@ def bfcl_cases(cfg: dict | None = None, base: Path | None = None, conferir: bool
             if motivo:
                 meta["descarte"] = motivo
             cases.append(Case(
-                id=f"bfcl:{r['id']}", group_id=f"bfcl:{r['id']}", source="bfcl", family=fam,
+                id=f"bfcl:{r['id']}", group_id=f"bfcl:{r['id']}", source=fonte, family=fam,
                 split=DISCARDED if motivo else "dev", held_out=True, qtype="choice", state=_estado(r["question"]),
                 question=PERGUNTA_BFCL, options=opcoes, gold=gold if not motivo or gold in nomes else NENHUMA[0],
                 meta=meta,
             ))
     return cases
+
+
+MAX_DESC_LONGO = 600  # o jev-gateway nota que abaixo de ~400 caracteres a descrição não separa ferramentas parecidas
+PERGUNTA_PRECISA = "O assistente precisa chamar uma dessas ferramentas agora para atender o pedido?"
+OPCOES_PRECISA = [("sim", "Sim: uma das ferramentas serve para este pedido."),
+                  ("nao", "Não: nenhuma das ferramentas serve; o assistente deve responder sem chamar ferramenta.")]
+
+
+def bfcl_precisa_cases(cfg: dict | None = None, **kw) -> list[Case]:
+    """H17, checagem dupla (como no jev-gateway): para cada caso do BFCL, a pergunta sim/não "precisa de ferramenta
+    agora?", com a lista de ferramentas no contexto. Gabarito "sim" quando a resposta certa é uma função."""
+    out = []
+    for c in bfcl_cases(cfg, **kw):
+        if c.split != "dev":
+            continue
+        menu = "\n".join(f"- {d}" for i, d in c.options if i != NENHUMA[0])
+        out.append(Case(id="bfclp:" + c.id.split(":", 1)[1], group_id="bfclp:" + c.id.split(":", 1)[1],
+                        source="bfcl_precisa", family=c.family, split="dev", held_out=True, qtype="choice",
+                        state=f"{c.state}\n\nFerramentas disponíveis:\n{menu}", question=PERGUNTA_PRECISA,
+                        options=list(OPCOES_PRECISA), gold="nao" if c.gold == NENHUMA[0] else "sim", meta=dict(c.meta)))
+    return out
 
 
 ROUTER = {"repo": "NPULH/LLMRouterBench", "revision": "b95870f9e60c589e82f7972c91ffa8de9ca89f85"}
