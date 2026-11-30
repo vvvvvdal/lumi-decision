@@ -21,7 +21,7 @@ import numpy as np
 from lumi_decision import metrics
 
 RAIZ = Path(__file__).resolve().parents[1]
-FONTES = ("bfcl", "traces", "vestbench_enem")
+FONTES = ("bfcl", "traces")
 
 
 def carregar(p: Path) -> list[dict]:
