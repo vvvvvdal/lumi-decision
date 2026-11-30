@@ -82,7 +82,7 @@ versão empatou com a receita (H15).
 
 ## Em aberto
 
-- Os experimentos rodando agora (H14b, H16 e H17) estão em `analises/planos_em_andamento.md`.
+- Os experimentos rodando agora (H16 e H17) estão em `analises/planos_em_andamento.md`.
 - Confirmar a receita no `test` oficial e com mais famílias reservadas.
 - Robustez ao texto do prompt: talvez misturar mais o prompt de sempre no treino, ou usar muito mais variantes.
 - Testar se o "não sei" pela confiança percebe falta de informação (a `regra_beneficio`, com
