@@ -22,6 +22,19 @@ def _sync():
         torch.cuda.synchronize()
 
 
+def conferir_lora(model, adapter: str = "") -> int:
+    """Falha se o adaptador não carregou: o PEFT injeta as camadas pelo nome curto (`in_proj` etc.), mas carrega os
+    pesos pelo nome completo. Com outra implementação do modelo (código remoto x `--native`) os nomes completos não
+    casam, os pesos treinados ficam de fora e o lora_B fica em zero, ou seja, o modelo fica igual ao congelado sem
+    erro nenhum (foi o que aconteceu no `lumi_h4` da H17). Devolve quantos lora_B têm peso."""
+    bs = [p for n, p in model.named_parameters() if "lora_B" in n]
+    vivos = sum(1 for p in bs if float(p.detach().abs().sum()) > 0)
+    if not bs or vivos == 0:
+        raise RuntimeError(f"adaptador {adapter} não carregou ({len(bs)} lora_B, todos zerados): a implementação do "
+                           "modelo não é a do treino (o treino usa --native)")
+    return vivos
+
+
 class HFBackend:
     def __init__(self, model: str | None = None, revision: str | None = None, dtype: str | None = "bfloat16",
                  device: str | None = None, trust_remote_code: bool = True, model_obj=None, tokenizer_obj=None,
@@ -52,7 +65,9 @@ class HFBackend:
 
             from peft import PeftModel
             self.adapter_sha256 = hashlib.sha256((Path(adapter) / "adapter_model.safetensors").read_bytes()).hexdigest()
-            model_obj = PeftModel.from_pretrained(model_obj, adapter, is_trainable=False).get_base_model()
+            peft_obj = PeftModel.from_pretrained(model_obj, adapter, is_trainable=False)
+            conferir_lora(peft_obj, adapter)
+            model_obj = peft_obj.get_base_model()
             model_obj.to(self.device)
             from ..ponteiro import head_sha256, load_head
             if use_pointer:  # False: lê o adaptador pelas letras mesmo havendo cabeça (diagnóstico do E4)

@@ -75,3 +75,18 @@ def test_config_tem_revisoes_fixadas():
     assert set(cfg) >= {"clef_flash", "pplx_flash", "decider_4b", "strands_2b", "d1_2b"}
     for v in cfg.values():
         assert len(v["revisao"]) == 40 and v["backend"] in dec.BACKENDS
+
+
+def test_conferir_lora_falha_com_adaptador_zerado():
+    torch = pytest.importorskip("torch")
+    from lumi_decision.backends.hf import conferir_lora
+
+    class M(torch.nn.Module):
+        def __init__(self, b):
+            super().__init__()
+            self.lora_A = torch.nn.Parameter(torch.ones(2, 2))
+            self.lora_B = torch.nn.Parameter(torch.full((2, 2), b))
+
+    with pytest.raises(RuntimeError):
+        conferir_lora(M(0.0), "runs/x")
+    assert conferir_lora(M(0.5), "runs/x") == 1

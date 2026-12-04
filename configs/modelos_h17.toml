@@ -1,17 +1,17 @@
 # H17: modelos comparados nas decisões de agente. Revisões fixadas em 27/11/2026 (API do Hugging Face).
-# nativo = true usa a implementação do transformers (--native); false usa trust_remote_code (o Lumi).
+# nativo = true usa a implementação do transformers (--native); false usa trust_remote_code.
 # template: o chat template usado na leitura das letras (os de fora são exportados por scripts/exportar_template.py).
 
 [lumi]
 id = "ceia-br/lumi-4b"
 revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
-nativo = false
+nativo = true  # como no treino e no E3; com o código remoto o adaptador do lumi_h4 não carregava
 template = "artifacts/lumi/chat_template.jinja"
 
 [lumi_h4]
 id = "ceia-br/lumi-4b"
 revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
-nativo = false
+nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h4_log/adapter"
 
