@@ -507,3 +507,44 @@ coisas, falta testar o mesmo texto novo com as opções no formato "A.".
 
 Análise exploratória, sem critério escrito antes. Limites: só a variante 4, e o Lumi original avaliado sem
 adaptador nos mesmos casos do `dev`.
+
+---
+
+## H17: o Lumi no harness (escolher a ferramenta e o modelo)
+
+Na escolha de ferramenta, o Lumi original empata com os melhores modelos do mesmo porte no acerto, e é o único com
+a confiança calibrada. Isso faz dele o único que serve para "decidir sozinho ou passar adiante". No roteamento entre
+um modelo pequeno e um grande, nenhum modelo, nem o Lumi, acerta melhor que o acaso sem treino.
+
+Avaliei todos pela mesma leitura das letras, com o template de cada um e nas 2 ordens das opções. Na escolha de
+função usei 2.368 casos do BFCL (Berkeley Function Calling Leaderboard), e metade deles tem como resposta certa
+"nenhuma função serve".
+
+| BFCL | Lumi | Qwen3-4B | Gemma 4 E4B | LFM2-Tool |
+|---|---|---|---|---|
+| acerto geral | 79,9% | 77,2% | 79,7% | 52,0% |
+| acerto quando existe uma função certa | 91,4% | 94,4% | 96,9% | 57,8% |
+| acerto quando a certa é "nenhuma" | 66,9% | 58,0% | 60,5% | 45,7% |
+| ECE (calibração; menor é melhor) | 0,073 | 0,223 | 0,202 | 0,288 |
+| decide sozinho com confiança ≥ 0,7 | 82% dos casos, acerta 86% | 99%, acerta 78% | 100%, acerta 80% | 71%, acerta 61% |
+
+O Qwen e o Gemma escolhem melhor a função quando ela existe, mas inventam uma função quando nenhuma serve, e dizem
+quase 100% de certeza em tudo. O Lumi é mais cauteloso: reconhece mais vezes que nenhuma serve, e a confiança dele
+separa os casos difíceis (AUROC 0,77, contra 0,65 e 0,68). Com o limiar de 0,7 que o jev-gateway usa, o Lumi decide
+sozinho 82% dos casos e acerta 86% deles; com 0,9, decide 63% e acerta 91%. Para o Qwen e o Gemma o limiar quase
+não muda nada, porque a confiança deles está sempre no alto. É o argumento do RLCD aparecendo na prática.
+
+No roteamento (3.239 pedidos do LLMRouterBench em que o Qwen3-8B ou o Qwen3-235B acerta), mandar tudo para o pequeno
+acerta 65,5%, mandar tudo para o grande acerta 92,9%, e o roteador perfeito acertaria 100% gastando menos que o
+grande. O AUROC de todos os modelos para prever se o pequeno vai acertar ficou entre 0,47 e 0,59, ou seja, perto do
+acaso. Escolher quem executa precisa de treino, e é aí que entra o RL.
+
+Critério escrito antes de rodar: Lumi competitivo se ficar a no máximo 3 pontos do melhor modelo de porte parecido
+(ficou acima no geral e a −5,5 quando existe função); modelo com massa nas letras abaixo de 0,9 ou viés de ordem alto
+não é comparado pelas letras (o LFM3, com massa 0,87, e os dois LFM, com viés de ordem de 51% e 63%, ficam fora).
+Das ideias do jev-gateway: a checagem dupla não passou (no limiar 0,7 o acerto sobe 0,1 ponto e perde 5,4 pontos de
+casos decididos), e as descrições longas não mudaram o acerto (91,6% contra 91,4%). O `lumi_h4` deu exatamente os
+mesmos números do Lumi original, o que indica que o adaptador não foi carregado; fica fora até eu conferir.
+
+Limites: o BFCL é em inglês e público (pode ter sido visto no treino de algum modelo); o viés de ordem do Lumi é
+12,8%, maior que o do Gemma (4,1%).

@@ -43,6 +43,7 @@ Felhen e 0,034 na Telepatia).
 | H13b | Receita com prompt variado | Não entra: perde 6 pontos de cobertura no prompt de sempre |
 | H14 / H14b | Ajustar o treino curto | k = 300 com 6 épocas: o Felhen responde 45% em vez de 35% (3 sementes), mas as vistas perdem 1,1 ponto, 0,1 acima do limite. Ainda não entra |
 | H13c | O Lumi original no prompt novo | Cai mais que o nosso (−17,7 contra −2,9 nas vistas do Felhen). Parte da queda pode ser o formato "(A)" da variante |
+| H17 | O Lumi escolhendo ferramenta e modelo, contra Qwen3-4B, Gemma 4 e LFM | Na ferramenta (BFCL), empata no acerto (79,9%) e é o único calibrado (ECE 0,07 contra 0,20+): decide sozinho 82% dos casos acertando 86%. No roteamento, ninguém acerta acima do acaso sem treino |
 | H15 | RLCD do Clef (crédito parcial + referência) | Empata; a versão por amostragem dá o mesmo que a exata |
 
 ## Ele sabe o que não sabe?
