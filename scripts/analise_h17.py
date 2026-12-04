@@ -108,7 +108,9 @@ def main(argv=None):
     p.add_argument("--n-boot", type=int, default=2000)
     p.add_argument("--out", default="")
     a = p.parse_args(argv)
-    modelos = list(tomllib.loads((RAIZ / "configs" / "modelos_h17.toml").read_text(encoding="utf-8")))
+    # Os modelos da H17 (leitura das letras) e os decision models da H17b (cada um pela própria leitura).
+    modelos = [m for t in ("modelos_h17.toml", "decisores_h17.toml")
+               for m in tomllib.loads((RAIZ / "configs" / t).read_text(encoding="utf-8"))]
     rng = np.random.default_rng(0)
     t1 = ["| fonte | família | modelo | n | acurácia | ECE | AUROC | cobertura (10% de erro) | viés de ordem | massa nas letras |",
           "|---|---|---|---:|---:|---:|---:|---:|---:|---:|"]

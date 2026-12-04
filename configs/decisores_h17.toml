@@ -1,0 +1,39 @@
+# H17b: decision models abertos de porte parecido com o Lumi (conferidos no Hugging Face em 04/12/2026).
+# Todos recebem o pedido no formato "System One" (estado + perguntas tipadas com as opções) e devolvem uma
+# probabilidade por opção, cada um com o próprio código de leitura. `backend` diz qual (scripts/h17_decisores.py).
+# Kev-4B (jaredpalmer/kev-4b) ficou de fora: o código dele exige torch < 2.9 e o container tem um mais novo.
+
+[clef_flash]
+id = "Cloudflare/clef-flash"
+revisao = "22b75507981345858dd152fbd9a6f8c0c4068b0a"
+backend = "clef"
+parametros = "9,4B (Qwen3.5-9B)"
+licenca = "Apache-2.0"
+
+[pplx_flash]
+id = "perplexity-ai/pplx-decider-flash-v1.3"
+revisao = "3df8d577c17facbdc995536bfb65785f1582a1e6"
+backend = "pplx"
+parametros = "4,5B (Qwen3.5-4B)"
+licenca = "Apache-2.0"
+
+[decider_4b]
+id = "Mapika/decider-4b"
+revisao = "585473dec4fa93f0325c2bf02dda7273b61f44c1"
+backend = "decider"
+parametros = "4,2B (Qwen3.5-4B-Base)"
+licenca = "Apache-2.0"
+
+[strands_2b]
+id = "StrandsAgents/strands-decider-2B-hobson-v19"
+revisao = "d8b5ad779514179808a8c74213487e3fdd1a07e0"
+backend = "http"
+parametros = "2B (Qwen3.5-2B-Base + LoRA)"
+licenca = "Apache-2.0"
+
+[d1_2b]
+id = "LiquidAI/d1-2B"
+revisao = "8d1a2371d74692795ed438fef5c425f2978c80f0"
+backend = "d1"
+parametros = "1,9B (LFM3-VL-2B)"
+licenca = "LFM Open License v1.0"

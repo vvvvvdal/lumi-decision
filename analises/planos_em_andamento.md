@@ -46,3 +46,27 @@ função; (3) descrições das funções com até 600 caracteres em vez de 240 (
 pergunta sim/não "precisa de ferramenta agora?" (`bfcl_precisa`) tem que concordar com a escolha para ele decidir
 sozinho. Leitura: a checagem dupla vale a pena se, no mesmo limiar, o acerto quando decide subir pelo menos 2 pontos
 sem perder mais de 5 pontos de casos decididos; as descrições longas valem se o acerto subir com IC fora do zero.
+
+### H17b: decision models do mesmo porte no BFCL
+
+Na H17 comparei o Lumi com modelos de chat (Qwen, Gemma, LFM). Falta o que mais importa: outros decision models
+abertos, que fazem a mesma coisa que o Lumi (recebem o estado e as opções e devolvem uma probabilidade por opção).
+Os que achei no Hugging Face em 04/12/2026, com revisão fixada em `configs/decisores_h17.toml`:
+
+| Modelo | Tamanho | Licença |
+|---|---|---|
+| `Cloudflare/clef-flash` | 9,4B (Qwen3.5-9B) | Apache-2.0 |
+| `perplexity-ai/pplx-decider-flash-v1.3` | 4,5B (Qwen3.5-4B) | Apache-2.0 |
+| `Mapika/decider-4b` | 4,2B (Qwen3.5-4B-Base) | Apache-2.0 |
+| `StrandsAgents/strands-decider-2B-hobson-v19` | 2B (Qwen3.5-2B-Base) | Apache-2.0 |
+| `LiquidAI/d1-2B` | 1,9B (LFM3-VL-2B) | LFM Open License v1.0 |
+
+O Kev-4B ficou de fora porque o código dele exige torch < 2.9. Cada um roda pelo próprio código
+(`scripts/h17_decisores.py`), com o pedido no formato System One: o estado do caso, a mesma pergunta em PT e as
+opções como critérios, nas mesmas 2 ordens. A temperatura é a que cada um publica, porque comparo os modelos como
+são distribuídos. A leitura não é a mesma do Lumi (letras), então a comparação é entre sistemas.
+
+Critério (escrito antes de rodar): o mesmo da H17. O Lumi é competitivo se ficar a no máximo 3 pontos de acurácia do
+melhor decision model de até 4,5B, com IC pareado. O Clef-flash tem o dobro do tamanho e entra como referência de
+teto. Olho também ECE, AUROC e a curva de "decide sozinho" a 0,7. Como esses modelos podem ter treinado com dados
+parecidos com o BFCL, comparo `live_multiple` com `multiple` em cada um.
