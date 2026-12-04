@@ -5,7 +5,7 @@
 #SBATCH --mem=32G
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x-%j.out
-# H14b: k = 300 com 6 épocas nas 3 sementes, contra o h9r_k100 (analises/planos_em_andamento.md).
+# H14b: k = 300 com 6 épocas nas 3 sementes, contra o h9r_k100 (resultados/Experimentos.md, H14b).
 # Uso: sbatch slurm/analise_h14b.sbatch   (depois: cat analises/h14b_*.md)
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"

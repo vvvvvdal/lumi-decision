@@ -5,7 +5,7 @@
 #SBATCH --mem=16G
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x-%j.out
-# F2.1 (analises/plano_fase2.md): mistura balanceada x E3 da mesma semente (mesmo nº de atualizações).
+# F2.1 (resultados/Antes do RLCD - E0 a M2.md): mistura balanceada x E3 da mesma semente (mesmo nº de atualizações).
 #   sbatch --dependency=afterok:<job balanceado> slurm/f21_comparar.sbatch <SEMENTE>
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"

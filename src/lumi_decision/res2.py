@@ -1,4 +1,4 @@
-"""Reservadas v2 (analises/reservadas_v2.md): famílias reservadas novas com gabarito por construção.
+"""Reservadas v2 (resultados/Antes do RLCD - E0 a M2.md): famílias reservadas novas com gabarito por construção.
 
 Quatro famílias programáticas, escritas aqui em PT-BR, com sorteios determinísticos (sal do `splits.toml [res2]`):
 - `restricoes_oferta`: qual das 4 ofertas cumpre todas as condições do pedido (cada distratora viola uma);
@@ -116,7 +116,7 @@ OFERTA_DOMINIOS = {
 }
 OFERTA_PERGUNTA = "Qual das opções atende a todas as condições do pedido?"
 
-# Ajuste 1 do filtro de dificuldade (analises/reservadas_v2.md): condições numéricas ditas de forma indireta
+# Ajuste 1 do filtro de dificuldade (resultados/Antes do RLCD - E0 a M2.md): condições numéricas ditas de forma indireta
 # (o modelo tem de derivar o limite) e condições de categoria negativas. (domínio, atributo) -> função que
 # devolve o texto do pedido a partir do limite x; sorteio da forma em `_gera_restricoes`.
 OFERTA_INDIRETA = {

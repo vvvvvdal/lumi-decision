@@ -2,7 +2,8 @@
 
 O Lumi-4B escolhe uma opção e dá uma probabilidade para cada uma. A ideia do RLCD é treinar para que essa
 probabilidade seja honesta (quando diz 70%, acerta 70%), porque aí dá para responder "não sei" nos casos
-duvidosos. Os detalhes de cada experimento estão em `Experimentos.md`.
+duvidosos. Os detalhes de cada experimento estão em `Experimentos.md`, e a fase anterior (E0 a M2, de onde
+vieram a leitura pelas letras e a receita LoRA) em `Antes do RLCD - E0 a M2.md`.
 
 ## A receita que funciona hoje
 
@@ -83,7 +84,7 @@ versão empatou com a receita (H15).
 
 ## Em aberto
 
-- Os experimentos rodando agora (H16 e H17) estão em `analises/planos_em_andamento.md`.
+- Rodando agora: H16, H17b (decision models do mesmo porte) e o `lumi_h4` da H17 de novo, em `Em andamento.md`.
 - Confirmar a receita no `test` oficial e com mais famílias reservadas.
 - Robustez ao texto do prompt: talvez misturar mais o prompt de sempre no treino, ou usar muito mais variantes.
 - Testar se o "não sei" pela confiança percebe falta de informação (a `regra_beneficio`, com

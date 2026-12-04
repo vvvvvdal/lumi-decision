@@ -6,7 +6,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/%x-%j.out
-# M2 (analises/reservadas_v2.md): checkpoints existentes no dev das reservadas v2, todas as rotações, com a
+# M2 (resultados/Antes do RLCD - E0 a M2.md): checkpoints existentes no dev das reservadas v2, todas as rotações, com a
 # leitura registrada de cada um (o backend escolhe pelo adaptador).
 #   sbatch slurm/m2_res2.sbatch congelado e3_lora_r16 ...   ("congelado" = sem adaptador)
 # Saída: runs/res2dev_<nome>_r4 (restricoes, regra, ordem: 4 rotações) e runs/res2dev_<nome>_r3 (custo_plano).

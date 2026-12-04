@@ -1,4 +1,4 @@
-"""F3: famílias novas de decisão para o piloto de diversidade (analises/f3_fontes.md, plano_fase2.md).
+"""F3: famílias novas de decisão para o piloto de diversidade (resultados/Antes do RLCD - E0 a M2.md).
 
 Três fontes com licença permissiva, baixadas de URLs fixadas e conferidas por sha256:
 - PorSimplesSent (CC BY 4.0, PT-BR nativo): `pss_mais_simples`, qual de duas frases é mais fácil de ler.

@@ -5,7 +5,7 @@
 #SBATCH --mem=16G
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x-%j.out
-# F2.3a (analises/plano_fase2.md): pointer residual x controle (mesmo treino adicional só pelas letras), por semente.
+# F2.3a (resultados/Antes do RLCD - E0 a M2.md): pointer residual x controle (mesmo treino adicional só pelas letras), por semente.
 #   sbatch --dependency=afterok:<residual>:<controle> slurm/f23_comparar.sbatch <SEMENTE>
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"

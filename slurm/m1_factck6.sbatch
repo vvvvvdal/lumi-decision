@@ -6,7 +6,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=04:00:00
 #SBATCH --output=logs/%x-%j.out
-# Medida M1 (analises/plano_fase2.md): factck_veracidade (dev, reservada) nas 6 permutações das opções, com a
+# Medida M1 (resultados/Antes do RLCD - E0 a M2.md): factck_veracidade (dev, reservada) nas 6 permutações das opções, com a
 # leitura registrada de cada checkpoint (letras, pointer head ou residual: o backend escolhe pelo adaptador).
 #   sbatch slurm/m1_factck6.sbatch congelado e3_lora_r16 e4_ponteiro_s0 ...
 #   "congelado" = Lumi sem adaptador; qualquer outro nome = runs/<nome>/adapter. Saída: runs/factck6_<nome>.

@@ -6,7 +6,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=04:00:00
 #SBATCH --output=logs/%x-%j.out
-# F0a (analises/plano_fase2.md): por que a pointer head do E4 errou. Só avaliação.
+# F0a (resultados/Antes do RLCD - E0 a M2.md): por que a pointer head do E4 errou. Só avaliação.
 #  1) factck_veracidade nas 6 permutações: A0, E3, E4 pelas letras e E4 pela cabeça, com cruzamento q x k;
 #  2) juristcu_area e invoice_processing em 5 ordens (canônica, invertida, rotações 1-3), mesmas 4 leituras.
 set -uo pipefail

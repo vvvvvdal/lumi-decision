@@ -1,4 +1,4 @@
-"""Filtro de dificuldade das reservadas v2 (analises/reservadas_v2.md): só o Lumi congelado, fatia `dificuldade`.
+"""Filtro de dificuldade das reservadas v2 (resultados/Antes do RLCD - E0 a M2.md): só o Lumi congelado, fatia `dificuldade`.
 
     python scripts/analise_res2_dificuldade.py <pasta com res2dif_<família>>
 

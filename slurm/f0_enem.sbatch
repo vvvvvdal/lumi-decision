@@ -6,7 +6,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/%x-%j.out
-# F0b (analises/plano_fase2.md): piloto do ENEM (VestBench-Jev v1.3), metade "explorar" (a "confirmar" fica
+# F0b (resultados/Antes do RLCD - E0 a M2.md): piloto do ENEM (VestBench-Jev v1.3), metade "explorar" (a "confirmar" fica
 # intocada). Lumi congelado (A0), E3 (A1), E4 pela cabeça (B) e E4 pelas letras; duas ordens; sem geração.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"

@@ -5,7 +5,7 @@
 #SBATCH --mem=16G
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x-%j.out
-# Piloto F3 (analises/plano_fase2.md): braço diverso x controle (braço do F2.1) da mesma semente.
+# Piloto F3 (resultados/Antes do RLCD - E0 a M2.md): braço diverso x controle (braço do F2.1) da mesma semente.
 #   sbatch --dependency=afterok:<job diverso> slurm/f3p_comparar.sbatch <SEMENTE>
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"

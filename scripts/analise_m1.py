@@ -1,4 +1,4 @@
-"""Medida M1 (analises/plano_fase2.md): factck_veracidade nas 6 permutações, para todos os checkpoints.
+"""Medida M1 (resultados/Antes do RLCD - E0 a M2.md): factck_veracidade nas 6 permutações, para todos os checkpoints.
 
     python scripts/analise_m1.py <pasta>
 

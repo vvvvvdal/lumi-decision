@@ -17,7 +17,7 @@ numa única passada, sem gerar texto (linha Jev / System One).
 Depois de H1–H3, a mesma base foi usada para estudar RLCD, isto é, treinar o Lumi para que a confiança dele
 seja calibrada. O resumo está em [`resultados/Resultados finais - RLCD no Lumi.md`](resultados/Resultados%20finais%20-%20RLCD%20no%20Lumi.md),
 cada experimento em [`resultados/Experimentos.md`](resultados/Experimentos.md), o que ainda está rodando em
-[`analises/planos_em_andamento.md`](analises/planos_em_andamento.md) e as fontes em
+[`resultados/Em andamento.md`](resultados/Em%20andamento.md) e as fontes em
 [`resultados/Referências - RLCD no Lumi.md`](resultados/Refer%C3%AAncias%20-%20RLCD%20no%20Lumi.md).
 
 ## Mecanismo de readout
@@ -112,7 +112,7 @@ risco × cobertura, sensibilidade à ordem, latência).
 
 **Abordagem escolhida (13/11/2026): A1** (LoRA r=16 lido pelas letras, receita do E3, adaptador em
 `runs/e3_lora_r16/adapter`), com temperatura e limiar do `calib`. Justificativa em
-`analises/resultados_e0_e3.md`, seção "Decisão".
+[`resultados/Antes do RLCD - E0 a M2.md`](resultados/Antes%20do%20RLCD%20-%20E0%20a%20M2.md).
 
 ### Métrica principal e critério da H2 (fixados antes do treino)
 

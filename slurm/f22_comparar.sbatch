@@ -5,7 +5,7 @@
 #SBATCH --mem=16G
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x-%j.out
-# F2.2 (analises/plano_fase2.md): E3 sem treinar o LoRA do in_proj x E3 da mesma semente.
+# F2.2 (resultados/Antes do RLCD - E0 a M2.md): E3 sem treinar o LoRA do in_proj x E3 da mesma semente.
 #   sbatch --dependency=afterok:<job f22> slurm/f22_comparar.sbatch <SEMENTE>
 # Recusa comparar se o número real de atualizações não for o mesmo do E3 da mesma semente.
 set -uo pipefail

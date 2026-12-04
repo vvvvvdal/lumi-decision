@@ -515,7 +515,7 @@ def _roteamento_cases(cfg: dict) -> list[Case]:
 
 LOADERS = {"felhen": felhen_cases, "telepatia": telepatia_cases, "traces": traces_cases}
 # F3 (piloto de diversidade): fora de LOADERS para não mudar as auditorias e os dados dos treinos já feitos.
-# Reservadas v2 (analises/reservadas_v2.md): só avaliação, todas as famílias reservadas.
+# Reservadas v2 (resultados/Antes do RLCD - E0 a M2.md): só avaliação, todas as famílias reservadas.
 NEW_SOURCES = {"f3": _f3_cases, "res2": _res2_cases}
 # Fontes só de treino (não entram em `lumi-dados resumo` nem na avaliação).
 TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, langs={"Brazilian Portuguese"})}

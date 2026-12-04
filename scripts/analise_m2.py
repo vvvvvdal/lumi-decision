@@ -1,4 +1,4 @@
-"""M2 (analises/reservadas_v2.md): checkpoints existentes no dev das reservadas v2, e o critério com 7 reservadas.
+"""M2 (resultados/Antes do RLCD - E0 a M2.md): checkpoints existentes no dev das reservadas v2, e o critério com 7 reservadas.
 
     python scripts/analise_m2.py <pasta>
 

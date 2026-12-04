@@ -6,7 +6,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/%x-%j.out
-# Piloto F3 (analises/plano_fase2.md): avalia modelos no dev da fonte f3 (pss_mais_simples reservada,
+# Piloto F3 (resultados/Antes do RLCD - E0 a M2.md): avalia modelos no dev da fonte f3 (pss_mais_simples reservada,
 # massive_intencao e goemo_emocao vistas), duas ordens, sem geração.
 #   sbatch slurm/f3_avaliar.sbatch congelado f21_balanceado_s0 f3p_diverso_s1 ...
 #   "congelado" = Lumi sem adaptador; qualquer outro nome = runs/<nome>/adapter. Saída: runs/f3dev_<nome>.

@@ -6,7 +6,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x-%j.out
-# Reservadas v2 (analises/reservadas_v2.md): filtro de dificuldade. SÓ o Lumi congelado, só a fatia
+# Reservadas v2 (resultados/Antes do RLCD - E0 a M2.md): filtro de dificuldade. SÓ o Lumi congelado, só a fatia
 # `dificuldade` (50 grupos por família), em todas as rotações das opções. Saída: runs/res2dif_<família>.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"

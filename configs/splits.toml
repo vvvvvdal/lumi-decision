@@ -28,7 +28,7 @@ calib_frac = 0.10
 menu_size = 5
 
 [f3]
-# Piloto de diversidade (analises/f3_fontes.md). Seção nova com sal próprio: as seções acima não mudaram,
+# Piloto de diversidade (resultados/Antes do RLCD - E0 a M2.md). Seção nova com sal próprio: as seções acima não mudaram,
 # então o `salt` global continua o mesmo. Famílias reservadas registradas em 14/11/2026, antes de qualquer treino.
 salt = "lumi-decision-f3-v1"
 held_out_families = ["pss_mais_simples"]
@@ -36,9 +36,9 @@ dev_frac = 0.10
 calib_frac = 0.10
 
 [res2]
-# Reservadas v2 (analises/reservadas_v2.md): famílias programáticas com gabarito por construção, todas reservadas.
+# Reservadas v2 (resultados/Antes do RLCD - E0 a M2.md): famílias programáticas com gabarito por construção, todas reservadas.
 # Seção nova com sal próprio: as seções acima não mudam. As famílias só valem como reservadas depois do registro
-# (auditoria de atalhos + fatia de dificuldade com o Lumi congelado), anotado em analises/reservadas_v2.md.
+# (auditoria de atalhos + fatia de dificuldade com o Lumi congelado), anotado em resultados/Antes do RLCD - E0 a M2.md.
 salt = "lumi-decision-res2-v1"
 familias = ["restricoes_oferta", "regra_beneficio", "custo_plano", "ordem_eventos"]
 grupos_por_familia = 650

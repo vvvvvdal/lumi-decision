@@ -6,7 +6,7 @@
 #SBATCH --mem=32G
 #SBATCH --time=00:30:00
 #SBATCH --output=logs/%x-%j.out
-# E3b-r (analises/plano_fase2.md): confere o pareamento (mesmo nº real de atualizações) e roda o critério
+# E3b-r (resultados/Antes do RLCD - E0 a M2.md): confere o pareamento (mesmo nº real de atualizações) e roda o critério
 # original do E3b (3 reservadas, 2 ordens). O critério principal (reservadas v2) é calculado com
 # scripts/analise_m2.py sobre runs/res2dev_* (slurm/m2_res2.sbatch).
 #   sbatch --dependency=afterok:<e3b>:<ctrl> slurm/e3br_comparar.sbatch <SEMENTE>

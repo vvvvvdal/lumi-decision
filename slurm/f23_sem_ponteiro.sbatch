@@ -6,7 +6,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x-%j.out
-# Diagnóstico do F2.3a (analises/plano_fase2.md, protocolo F2.2): o adaptador residual lido só pelas letras
+# Diagnóstico do F2.3a (resultados/Antes do RLCD - E0 a M2.md): o adaptador residual lido só pelas letras
 # (--sem-ponteiro), no dev do Felhen, nas mesmas duas ordens. Separa o efeito da cabeça do efeito do LoRA que
 # treinou junto com ela.
 set -uo pipefail
