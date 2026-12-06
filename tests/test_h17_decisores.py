@@ -72,7 +72,7 @@ def test_main_com_backend_falso(tmp_path, monkeypatch):
 def test_config_tem_revisoes_fixadas():
     import tomllib
     cfg = tomllib.loads((RAIZ / "configs" / "decisores_h17.toml").read_text(encoding="utf-8"))
-    assert set(cfg) >= {"clef_flash", "pplx_flash", "decider_4b", "strands_2b", "d1_2b"}
+    assert set(cfg) >= {"clef_flash", "pplx_flash", "decider_4b", "strands_e2b", "d1_2b"}
     for v in cfg.values():
         assert len(v["revisao"]) == 40 and v["backend"] in dec.BACKENDS
 

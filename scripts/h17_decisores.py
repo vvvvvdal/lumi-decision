@@ -14,11 +14,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import tomllib
 from collections import defaultdict
 from pathlib import Path
+
+# d1: com o pacote `kernels` instalado, o `use_kernelized_func` do transformers recusa o código remoto do d1, e o
+# USE_HUB_KERNELS=0 não evita isso. Escondo o pacote antes de importar o transformers; ele cai no caminho em PyTorch.
+if os.environ.get("H17_SEM_KERNELS") == "1":
+    sys.modules["kernels"] = None
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
