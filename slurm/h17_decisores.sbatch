@@ -19,17 +19,12 @@ read -r ID REV BK <<< "$(python3 -c "
 import tomllib;v=tomllib.load(open('configs/decisores_h17.toml','rb'))['$M']
 print(v['id'], v['revisao'], v['backend'])")"
 N="${H17_N:-0}"
-SRV=""
-if [ "$BK" = http ]; then
-  # Servidor System One do próprio modelo (Strands), no mesmo nó; o runner fala com ele em H17_URL.
-  CK="$(lumi_exec python scripts/baixar_decisores.py "$M" | awk -v m="$M" '$1==m {print $2}')"
-  lumi_exec_bg strands-decider serve "$CK" --port 8008 --device cuda; SRV=$LUMI_BG_PID
-  for i in $(seq 1 120); do curl -sf http://127.0.0.1:8008/health >/dev/null && break; sleep 5; done
-  export H17_URL=http://127.0.0.1:8008
-fi
+# Os kernels que o pacote `kernels` baixa do Hub quebram com o torch do container (clef: símbolo indefinido no
+# mamba-ssm; d1: o `use_kernelized_func` recusa o código dele). Desligados, o transformers usa o pacote instalado
+# (causal-conv1d) ou o caminho em PyTorch. O pplx e o decider rodaram com eles e ficam como estão.
+case "$BK" in clef|d1) export USE_HUB_KERNELS=0 ;; esac
 for src in ${H17_FONTES:-bfcl}; do
   if [ "$N" -gt 0 ]; then OUT="runs/h17s_${M}_${src}_dev"; else OUT="runs/h17_${M}_${src}"; fi
   lumi_exec python scripts/h17_decisores.py "$M" --source "$src" --n "$N" --out "$OUT" || echo ">> FALHOU: $M $src"
 done
-[ -n "$SRV" ] && kill "$SRV" 2>/dev/null
 echo ">> pronto: $M"

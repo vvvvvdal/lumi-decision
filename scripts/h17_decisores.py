@@ -7,14 +7,13 @@ formato do `lumi-eval run` (`predicoes.jsonl`), então o `scripts/analise_h17.py
 
 Uso (no ambiente dos decisores, slurm/h17_decisores.sbatch):
     python scripts/h17_decisores.py clef_flash --source bfcl --out runs/h17_clef_flash_bfcl [--n 5]
-O backend `http` usa um servidor System One já no ar em H17_URL (padrão http://127.0.0.1:8008).
+O Strands roda pelo `load_decision_engine` do próprio pacote, sem o servidor (o `serve` quebra com o FastAPI do venv).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 import tomllib
@@ -105,19 +104,15 @@ def backend_d1(cfg):
     return lambda pedidos: [_respostas(m.system_one(p["state"], p["questions"])) for p in pedidos]
 
 
-def backend_http(cfg):
-    import urllib.request
-    url = os.environ.get("H17_URL", "http://127.0.0.1:8008").rstrip("/") + "/v1/systemone"
-
-    def um(p):
-        req = urllib.request.Request(url, data=json.dumps(p).encode(), headers={"content-type": "application/json"})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            return _respostas(json.loads(r.read()))
-    return lambda pedidos: [um(p) for p in pedidos]
+def backend_strands(cfg):
+    from strands_decider.core import Request
+    from strands_decider.decision import load_decision_engine
+    eng = load_decision_engine(str(_local(cfg)), device="cuda")
+    return lambda pedidos: [_respostas(eng.evaluate(Request.model_validate(p)).model_dump()) for p in pedidos]
 
 
 BACKENDS = {"clef": backend_clef, "pplx": backend_pplx, "decider": backend_decider, "d1": backend_d1,
-            "http": backend_http}
+            "strands": backend_strands}
 
 
 def selecionar(cases, split: str, n: int):

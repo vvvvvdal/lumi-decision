@@ -27,7 +27,7 @@ licenca = "Apache-2.0"
 [strands_2b]
 id = "StrandsAgents/strands-decider-2B-hobson-v19"
 revisao = "d8b5ad779514179808a8c74213487e3fdd1a07e0"
-backend = "http"
+backend = "strands"
 parametros = "2B (Qwen3.5-2B-Base + LoRA)"
 licenca = "Apache-2.0"
 
