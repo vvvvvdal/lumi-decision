@@ -310,6 +310,28 @@ Limites: um λ e um β só.
 
 ---
 
+## H16: mais famílias em português
+
+Não passou. Treinei o `h4_log` com o `eikos_pt` e o `f3` (intenção e emoção em PT) a mais, com os mesmos 508 passos,
+para ver se o problema do E3b era o idioma. Uma fonte sobe e a outra cai, e juntas dão quase zero.
+
+| Reservadas (sementes 0 e 1) | `h4_log` | `h4_pt` | Diferença | IC 95% |
+|---|---:|---:|---:|---|
+| Felhen: acurácia | 52,5% | 49,1% | −3,5 | [−5,3; −1,6] |
+| Felhen: ECE | 0,066 | 0,121 | +0,055 | [+0,026; +0,068] |
+| Telepatia: acurácia | 57,0% | 61,8% | +4,8 | [+3,6; +6,1] |
+| Telepatia: ECE | 0,080 | 0,048 | −0,031 | [−0,047; −0,001] |
+
+Nas vistas empata (−0,4 no Felhen e −0,2 na Telepatia). É o mesmo padrão do F3: as famílias de intenção e emoção
+ajudam onde a tarefa reservada se parece com elas (Telepatia) e atrapalham no Felhen. O ganho parece vir da
+semelhança da tarefa, não do português.
+
+Critério escrito antes de rodar: ajuda se as reservadas subirem com o IC fora do zero sem perder mais de 1 ponto nas
+vistas. As vistas passaram, mas as reservadas não sobem nas duas fontes. Limites: 2 sementes; não separei o
+`eikos_pt` do `f3`.
+
+---
+
 ## H17: o Lumi no harness
 
 Na escolha de ferramenta (BFCL, 2.368 casos, metade com resposta "nenhuma função serve"), o Lumi original empata no
@@ -333,8 +355,20 @@ Critério escrito antes de rodar: Lumi competitivo se ficar a no máximo 3 ponto
 acima no geral, a −5,5 quando existe função). Os dois LFM ficaram fora (viés de ordem de 51% e 63%; massa nas letras
 0,87 no LFM3). Das ideias do jev-gateway, a checagem dupla e as descrições longas não passaram.
 
-O `lumi_h4` deu números idênticos ao Lumi original porque o adaptador não carregava: na H17 o Lumi rodou pelo código
-remoto, e o treino usa a implementação nativa do transformers, com outros nomes de camada. Corrigi e pus uma trava
-que falha se o LoRA vier zerado; o `lumi` e o `lumi_h4` estão rodando de novo.
+Na primeira rodada o `lumi_h4` deu números idênticos ao Lumi original porque o adaptador não carregava: o Lumi rodou
+pelo código remoto, e o treino usa a implementação nativa do transformers, com outros nomes de camada. Corrigi, pus
+uma trava que falha se o LoRA vier zerado e rodei os dois de novo pela implementação nativa (o Lumi original foi de
+79,9% para 80,1%).
+
+| BFCL | Lumi | Lumi + `h4_log` | Diferença | IC 95% |
+|---|---:|---:|---:|---|
+| Acerto geral | 80,1% | 80,0% | −0,1 | [−0,9; +0,7] |
+| `live_multiple` (existe função certa) | 90,1% | 94,4% | +4,3 | [+3,2; +5,4] |
+| `live_irrelevance` (a certa é "nenhuma") | 64,6% | 59,5% | −5,1 | [−6,6; −3,6] |
+| Viés de ordem | 12,7% | 8,9% | | |
+| ECE | 0,073 | 0,080 | | |
+
+O SFT da H4 ensinou a escolher melhor entre as funções, mas piorou em dizer que nenhuma serve, e no total empata. A
+minha suspeita é que no Felhen e na Telepatia quase nunca a resposta certa é "nenhuma das opções"; ainda falta contar.
 
 Limites: BFCL em inglês e público; viés de ordem do Lumi 12,8% contra 4,1% do Gemma.

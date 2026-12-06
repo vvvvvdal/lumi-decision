@@ -2,16 +2,6 @@
 
 Planos escritos antes de rodar. Quando um termina, o resultado vai para `Experimentos.md`.
 
-## H16: mais famílias em português
-
-Sem exemplo nenhum de uma família nova o Lumi acerta pouco. O E3b treinou com o Eikos (87% em inglês) e não ajudou
-nas 3 reservadas; o idioma é o suspeito. `h4_pt` é o `h4_log` com `eikos_pt` e `f3` (intenção e emoção) a mais, com
-os mesmos 508 passos, sementes 0 e 1. A primeira tentativa falhou porque faltava o ENEM no cluster (o F3 confere se
-algum texto repete o ENEM); já está lá e rodou de novo.
-
-Critério (`comparar_h4.py --base log --novos pt --sementes 0,1`): ajuda se a acurácia das reservadas subir com o IC
-fora do zero sem perder mais de 1 ponto nas vistas. Se ajudar, rodo a receita a partir dele.
-
 ## H17b: decision models do mesmo porte no BFCL
 
 Na H17 comparei o Lumi com modelos de chat. Falta comparar com outros decision models abertos, que também recebem o
@@ -35,5 +25,5 @@ IC pareado. O Clef-flash tem o dobro do tamanho e entra como teto. Olho também 
 e comparo `live_multiple` com `multiple` em cada um, porque esses modelos podem ter treinado com dados parecidos com o
 BFCL.
 
-Junto rodam de novo o `lumi` e o `lumi_h4` da H17, agora pela implementação nativa (com o código remoto o adaptador
-não carregava).
+Na checagem com 5 casos por família, o `pplx_flash` e o `decider_4b` rodaram; o `clef_flash`, o `strands_2b` e o
+`d1_2b` falharam e estou vendo o erro.
