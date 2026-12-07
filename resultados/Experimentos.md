@@ -402,5 +402,8 @@ Troquei o Strands planejado (`hobson-v19`, formato de treino, sem o arquivo que 
 mesma organização. Para o d1 rodar, escondi o pacote `kernels` do transformers.
 
 Limites: a temperatura é a que cada um publica; o Lumi é lido pelas letras e os outros pelo próprio código. Uma
-semente. No `bfcl_longo` o `lumi_h4` deu números idênticos ao Lumi; suspeito que essa rodada seja anterior ao
-conserto do adaptador e vou rodar de novo.
+semente.
+
+No `bfcl_longo` (descrições longas) o `lumi_h4` tinha dado números idênticos ao Lumi: a rodada era de 04/12, anterior
+ao conserto do adaptador. Refeita em 07/12 pela implementação nativa, as respostas mudam em 386 de 4.736 e o
+resultado repete o do BFCL normal: empate (Lumi 79,9%, `lumi_h4` 80,1%).
