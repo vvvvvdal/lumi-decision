@@ -47,6 +47,7 @@ Felhen e 0,034 na Telepatia).
 | H17 | O Lumi escolhendo ferramenta e modelo, contra Qwen3-4B, Gemma 4 e LFM | Na ferramenta (BFCL), empata no acerto (79,9%) e é o único calibrado (ECE 0,07 contra 0,20+): decide sozinho 82% dos casos acertando 86%. No roteamento, ninguém acerta acima do acaso sem treino. Com o `h4_log` empata no total: +4,3 ao escolher a função e −5,1 ao dizer que nenhuma serve |
 | H15 | RLCD do Clef (crédito parcial + referência) | Empata; a versão por amostragem dá o mesmo que a exata |
 | H16 | Mais famílias em português | Não passou: +4,8 nas reservadas da Telepatia e −3,5 nas do Felhen. O ganho parece vir da semelhança da tarefa, não do idioma |
+| H17b | O Lumi contra decision models do mesmo porte no BFCL | Não passou: o `decider-4b` acerta +7,1 e o `d1-2B` +6,0; só o Clef-flash empata. Eles também são calibrados e acertam mais quando decidem sozinhos. Pode haver contaminação com o BFCL |
 
 ## Ele sabe o que não sabe?
 
@@ -85,7 +86,7 @@ versão empatou com a receita (H15).
 
 ## Em aberto
 
-- Rodando agora: H17b (decision models do mesmo porte), em `Em andamento.md`.
+- Rodando agora: conferir o `lumi_h4` no `bfcl_longo`, em `Em andamento.md`.
 - Confirmar a receita no `test` oficial e com mais famílias reservadas.
 - Robustez ao texto do prompt: talvez misturar mais o prompt de sempre no treino, ou usar muito mais variantes.
 - Testar se o "não sei" pela confiança percebe falta de informação (a `regra_beneficio`, com

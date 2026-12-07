@@ -372,3 +372,35 @@ O SFT da H4 ensinou a escolher melhor entre as funções, mas piorou em dizer qu
 minha suspeita é que no Felhen e na Telepatia quase nunca a resposta certa é "nenhuma das opções"; ainda falta contar.
 
 Limites: BFCL em inglês e público; viés de ordem do Lumi 12,8% contra 4,1% do Gemma.
+
+### H17b: contra decision models do mesmo porte
+
+Não passou: contra modelos feitos só para decidir, o Lumi perde. O melhor de até 4,5B (`decider_4b`) acerta 7,1
+pontos a mais, e o critério era ficar a no máximo 3. Cada modelo rodou pelo próprio código, nos mesmos 2.368 casos e
+nas mesmas 2 ordens (`scripts/h17_decisores.py`, `slurm/analise_h17.sbatch`, saída em `analises/h17b_bfcl.md`).
+
+| BFCL | Tamanho | Acerto | Diferença para o Lumi | IC 95% | Decide sozinho com confiança ≥ 0,7 |
+|---|---|---:|---:|---|---|
+| Lumi | 4B | 80,1% | | | 82%, acerta 86% |
+| `Mapika/decider-4b` | 4,2B | 87,2% | +7,1 | [+5,9; +8,2] | 91%, acerta 91% |
+| `LiquidAI/d1-2B` | 1,9B | 86,1% | +6,0 | [+4,8; +7,2] | 90%, acerta 90% |
+| `perplexity-ai/pplx-decider-flash-v1.3` | 4,5B | 83,8% | +3,7 | [+2,5; +4,9] | 95%, acerta 86% |
+| `StrandsAgents/strands-decider-E2B-gemma4-v2-2611` | E2B | 82,8% | +2,7 | [+1,7; +3,8] | 88%, acerta 87% |
+| `Cloudflare/clef-flash` | 9,4B | 79,4% | −0,7 | [−1,9; +0,5] | 94%, acerta 81% |
+
+Onde o Lumi perde: quando a certa é "nenhuma" (67,3% contra 77,1% do `decider_4b` e 74,6% do `d1`) e quando existe
+função certa (91,5% contra 96–97% de todos os decision models). O `h4_log` chega a 95,3% nesse segundo caso, mas cai
+no primeiro. A vantagem de calibração da H17 vale contra o Qwen e o Gemma, não contra esses modelos: o `decider_4b`
+e o `d1` decidem sozinhos mais casos e acertam mais quando decidem.
+
+Pelo motivo certo? Esses modelos podem ter treinado com dados parecidos com o BFCL. No `multiple` (o mais antigo)
+todos empatam com o Lumi (de +0,0 a +1,0), e a diferença aparece no `live_multiple` (+5,5 a +6,9) e nas
+categorias de "nenhuma". O `live` é de 2024 e esses modelos são de 2026, então a separação por data não descarta
+contaminação.
+
+Troquei o Strands planejado (`hobson-v19`, formato de treino, sem o arquivo que o pacote carrega) pelo E2B v2 da
+mesma organização. Para o d1 rodar, escondi o pacote `kernels` do transformers.
+
+Limites: a temperatura é a que cada um publica; o Lumi é lido pelas letras e os outros pelo próprio código. Uma
+semente. No `bfcl_longo` o `lumi_h4` deu números idênticos ao Lumi; suspeito que essa rodada seja anterior ao
+conserto do adaptador e vou rodar de novo.
