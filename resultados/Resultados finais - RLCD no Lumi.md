@@ -86,6 +86,7 @@ versão empatou com a receita (H15).
 
 ## Em aberto
 
+- Próximos passos (Fase 0, H18 a H20), em `Em andamento.md`.
 - Confirmar a receita no `test` oficial e com mais famílias reservadas.
 - Robustez ao texto do prompt: talvez misturar mais o prompt de sempre no treino, ou usar muito mais variantes.
 - Testar se o "não sei" pela confiança percebe falta de informação (a `regra_beneficio`, com
