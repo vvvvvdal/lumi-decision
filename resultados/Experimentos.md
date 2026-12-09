@@ -458,3 +458,69 @@ BFCL conta isso como irrelevância, e a nossa opção diz "nenhuma das funções
 mesma pergunta. Em 3 ou 4 o gabarito parece errado (`irrelevance_180`: escala de críquete com
 `sports_analyzer.get_schedule`). Nos outros, o "nenhuma" está certo e o Lumi errou.
 
+## H18: ferramentas e "nenhuma" no treino
+
+Não passou pelo critério escrito, mas é o melhor resultado no BFCL até agora. Treino a partir do `h4_log` com casos
+de escolha de função do ToolACE e do glaive, mais replay das famílias vistas (`slurm/h18_ferramentas.sbatch`, saídas em
+`analises/h18_bfcl.md` e `analises/h18_vistas.md`). Uma semente.
+
+| BFCL (2 ordens, 4.736) | Acerto | Diferença para o `lumi_h4` [IC 95%] | ECE | Com função | Quando é "nenhuma" | Diz "nenhuma" sem ser | Viés de ordem |
+|---|---:|---|---:|---:|---:|---:|---:|
+| `lumi_h4` | 80,0% | | 0,080 | 95,3% | 62,9% | 0,6% | 8,9% |
+| `n0` (0% de "nenhuma") | 70,0% | −10,0 [−11,1; −8,9] | 0,227 | 96,9% | 39,9% | 0,0% | 10,0% |
+| `n10` | 83,9% | +3,9 [+3,1; +4,8] | 0,113 | 95,8% | 70,6% | 1,2% | 4,1% |
+| `n20` | 84,6% | +4,6 [+3,8; +5,5] | 0,103 | 95,2% | 72,9% | 1,8% | 4,3% |
+| `n10e10` (10% fabricado + 10% falta informação) | **89,7%** | **+9,7 [+8,5; +11,0]** | 0,027 | 93,6% | 85,4% | 4,1% | 4,2% |
+| `decider_4b` (H17b) | 87,2% | +7,2 [+6,1; +8,2] | 0,032 | 96,2% | 77,1% | 1,9% | 3,0% |
+
+O `n10e10` é o braço que inclui o "nenhuma" de falta de informação: o pedido cortado antes de o assistente pedir os
+dados, com a função certa ainda no menu (2.082 casos), e conversas sem chamada (1.469). É o tipo de caso que a leitura
+dos erros da Fase 0 achou. No `live_irrelevance` ele vai a 84,7%, contra 64,6% do Lumi e 74,7% do decider.
+
+O `n0` mostra o problema que o Palhares descreveu: treinar escolha de função sem nenhum "nenhuma" faz o modelo nunca
+mais dizer "nenhuma" (0,0% de "diz nenhuma sem ser", 39,9% quando é) e cair 10 pontos.
+
+Critério:
+- BFCL ≥ +3 contra o `lumi_h4`: passa (+9,7);
+- `live_irrelevance` não abaixo do Lumi: passa (84,7% contra 64,6%);
+- vistas caem no máximo 1 ponto: passa (Felhen +0,3, Telepatia +4,4, traces +1,4);
+- ECE piora no máximo 0,02: **não passa**. Nas reservadas do Felhen vai de 0,078 para 0,125 (+0,047 [+0,021;
+  +0,071]). Na Telepatia melhora (−0,038).
+
+Pelo motivo certo? Só em parte:
+- o "diz nenhuma sem ser" sobe de 0,6% para 4,1%, e o critério pedia que não subisse. É o mesmo preço do viés com 25
+  rótulos da Fase 0 (4,0%), mas com 3 pontos a mais de acerto;
+- o ganho vem do "nenhuma". Na escolha da função ele perde um pouco: −1,2 no `multiple` e −1,8 no `live_multiple`
+  contra o `lumi_h4`;
+- nas reservadas da Telepatia todos os braços perdem de 5 a 7 pontos (n10e10: 60,6% → 55,3%). Como o `n0` perde o
+  mesmo, a causa é treinar com ferramentas, não o "nenhuma". O treino puxa o modelo para a tarefa nova e ele transfere
+  pior para família que nunca viu.
+
+Não rodei o braço com nomes mascarados (`n10m33`).
+
+## H19: degradação
+
+O adaptador inteiro degrada; metade dele, não. Medi no `lumi_h4` com o peso w do LoRA de 0 a 1, contra o Lumi
+original (`slurm/h19_degradacao.sbatch`, saída em `runs/h19_lumi_h4/resumo.md`). Trava: com w = 0 as decisões e a
+perplexidade repetem o Lumi; 79% dos textos gerados saem idênticos e o acerto muda −0,2 [−1,0; +0,5]. A linha
+w = 0 traz os valores absolutos; as outras, a diferença para ela.
+
+| w | Perplexidade (Δ%) | ENEM com geração (Δ pts) | ENEM por letras (Δ pts) | Felhen vistas | Telepatia vistas | Veredito |
+|---|---|---|---|---:|---:|---|
+| 0 | 11,149 | 74,0 | 71,8 | 72,3 | 52,0 | não degrada |
+| 0,25 | +0,0 [−0,0; +0,1] | +0,3 [−2,3; +3,0] | −0,5 [−2,2; +1,3] | +7,9 | +10,1 | inconclusivo |
+| 0,5 | +0,2 [+0,1; +0,3] | +0,0 [−3,3; +3,5] | −2,5 [−4,7; −0,2] | +12,8 | +17,7 | inconclusivo |
+| 0,75 | +0,6 [+0,4; +0,7] | −1,5 [−5,0; +2,0] | −3,5 [−5,8; −0,8] | +14,0 | +19,3 | inconclusivo |
+| 1 | +1,1 [+0,9; +1,3] | **−5,2 [−8,7; −1,7]** | −5,0 [−7,7; −2,2] | +14,7 | +20,5 | **degrada** |
+
+- O Lumi não esquece o português: a perplexidade sobe só 1,1%, longe do limite de 5%. O que cai é responder questão
+  de prova, com ou sem letras.
+- Não é só formato: o modelo continua explicando antes de responder (0% de "só a letra"), e a queda aparece também
+  na geração livre.
+- Com w = 0,5 fica 85% do ganho nas vistas (+12,8 de +14,7 no Felhen; +17,7 de +20,5 na Telepatia) sem perda
+  detectável na geração. Os ICs com 300 questões são largos (±3,4), então "inconclusivo" aqui quer dizer "não vi
+  queda", não "não há queda".
+- No BFCL o peso quase não importa (80,0% a 80,4%).
+
+A H19 no `n10e10` está rodando (job 39118, mesma varredura).
+

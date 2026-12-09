@@ -48,6 +48,8 @@ Felhen e 0,034 na Telepatia).
 | H15 | RLCD do Clef (crédito parcial + referência) | Empata; a versão por amostragem dá o mesmo que a exata |
 | H16 | Mais famílias em português | Não passou: +4,8 nas reservadas da Telepatia e −3,5 nas do Felhen. O ganho parece vir da semelhança da tarefa, não do idioma |
 | H17b | O Lumi contra decision models do mesmo porte no BFCL | Não passou: o `decider-4b` acerta +7,1 e o `d1-2B` +6,0; só o Clef-flash empata. Eles também são calibrados e acertam mais quando decidem sozinhos. Pode haver contaminação com o BFCL |
+| H18 | Dados de ferramenta (ToolACE, glaive) com "nenhuma" no treino | O braço com "nenhuma" de falta de informação dá 89,7% no BFCL (+9,7 sobre o `lumi_h4`, acima do `decider-4b`). Não passou: a ECE piora nas reservadas do Felhen, o "diz nenhuma sem ser" vai a 4,1% e as reservadas da Telepatia perdem 5 pontos. Sem "nenhuma" no treino, cai 10 pontos |
+| H19 | O LoRA tira capacidade geral? | Com o adaptador inteiro, sim: −5,2 no ENEM com geração. A perplexidade quase não muda. Com metade do peso não vi queda e ficam 85% do ganho
 
 ## Ele sabe o que não sabe?
 

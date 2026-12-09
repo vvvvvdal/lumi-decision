@@ -13,12 +13,18 @@ em ~10% das perguntas e dados de ferramenta (glaive, ToolACE). A literatura vai 
 
 "Nenhuma" é a certa em só 1,1% do treino; não há vazamento no treino curto; um viés no "nenhuma" leva o `lumi_h4` de
 80,3% para 86,5% no BFCL, mas ajustado no próprio BFCL; o viés de ordem do Lumi é de 3 a 10 vezes o dos decision
-models. Falta ler os erros do "nenhuma" à mão (0e).
+models. Com 25 rótulos o viés dá 86,2%. Muitos erros do "nenhuma" são falta de informação (0e).
 
 Consequência para a H18: além do `lumi_h4`, comparo os braços com o `lumi_h4` + viés no "nenhuma" ajustado com 25
 rótulos do BFCL, o mesmo número da recalibração da receita. Se o treino não ganhar disso, o ajuste barato basta.
 
-### H18: ferramentas e "nenhuma" no treino
+### H18: ferramentas e "nenhuma" no treino (feita; resultado em `Experimentos.md`)
+
+O `n10e10` deu 89,7% no BFCL (+9,7), mas não passou: a ECE piora 0,047 nas reservadas do Felhen e o "diz nenhuma
+sem ser" sobe para 4,1%. Todos os braços perdem 5 a 7 pontos nas reservadas da Telepatia.
+
+Plano original:
+
 
 Dados de escolha de função de fora do BFCL: ToolACE (`Team-ACE/ToolACE`, revisão `6bda777`) e glaive
 (`glaiveai/glaive-function-calling-v2`, revisão `e7f4b64`), as duas Apache-2.0 (loader `ferramentas`,
@@ -37,7 +43,13 @@ Critério, escrito antes de rodar. Passa se o melhor braço cumprir as quatro:
 Pelo motivo certo? A taxa de "diz nenhuma quando havia função" não pode subir junto, e o ganho tem que aparecer
 também no `live_multiple`, não só no `multiple`.
 
-### H19: degradação
+### H19: degradação (feita no `lumi_h4`; rodando no `n10e10`, job 39118)
+
+Com w = 1 o `lumi_h4` degrada (−5,2 no ENEM com geração); com w = 0,5 não vi queda e ficam 85% do ganho nas
+vistas.
+
+Plano original:
+
 
 Responde ao que o Palhares viu (`scripts/h19_degradacao.py`, `slurm/h19_degradacao.sbatch`). Comparo cada modelo,
 e cada peso w do adaptador (0; 0,25; 0,5; 0,75; 1), com o Lumi original nos mesmos textos e questões:
