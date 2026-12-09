@@ -446,5 +446,15 @@ pplx, d1) e 3,0% (decider). O Lumi troca em 12,7%, o `lumi_h4` em 8,9% e, na Tel
 Embaralhar a ordem no treino reduz, mas fica de 3 a 10 vezes acima deles. Os decision models também são mais
 calibrados que o Lumi no BFCL: ECE 0,032 no decider e 0,061 no d1, contra 0,073 no Lumi.
 
-Falta ler à mão os erros do "nenhuma" (`analises/fase0_erros_nenhuma.md`).
+**Com só 25 rótulos o viés quase não perde.** Ajustando o b com 25 casos do BFCL (`--n-ajuste 25`), o `lumi_h4` vai de
+80,3% para 86,2% (b = +2,00), com ECE 0,019. O acerto com função cai menos (95,5% → 92,0%) e o "diz nenhuma sem
+ser" sobe para 4,0%. É a mesma ideia da recalibração com 25 rótulos da receita, agora para o "nenhuma". Os 25 rótulos
+vêm do próprio BFCL; numa aplicação real, viriam dela.
+
+**Muitos "erros" do "nenhuma" são falta de informação, não falta de função.** Li 22 dos 30 sorteados
+(`analises/fase0_erros_nenhuma.md`). Em uns 10, a função escolhida serve para o pedido, mas faltam dados para chamá-la
+("I need a therapist" → `FindProvider`; "1 train ticket from Portland to Seattle" → `GetTrainTickets`, sem a data). O
+BFCL conta isso como irrelevância, e a nossa opção diz "nenhuma das funções serve para este pedido", o que não é a
+mesma pergunta. Em 3 ou 4 o gabarito parece errado (`irrelevance_180`: escala de críquete com
+`sports_analyzer.get_schedule`). Nos outros, o "nenhuma" está certo e o Lumi errou.
 
