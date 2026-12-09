@@ -33,8 +33,8 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .data import (FERRAMENTAS_MASCARA, FERRAMENTAS_NENHUMA, LOADERS, SPLITS_CONFIG, TRAIN_ONLY, drop_eval_overlap,
-                   load_cases, load_config, training_cases)
+from .data import (FERRAMENTAS_ESCLARECER, FERRAMENTAS_MASCARA, FERRAMENTAS_NENHUMA, LOADERS, SPLITS_CONFIG,
+                   TRAIN_ONLY, drop_eval_overlap, load_cases, load_config, training_cases)
 from .prompts import (ABSTER, LETTERS, candidate_tokens, option_char_ends, option_token_positions, order_options,
                       render, variante_treino, with_abstain)
 from .schema import Case
@@ -180,7 +180,7 @@ def training_set_for(cfg: "TrainConfig") -> list[Case]:
         splits = load_config()
         if "ferramentas" in splits:  # as frações do braço valem para o loader `ferramentas`
             splits["ferramentas"] = {**splits["ferramentas"], "nenhuma": cfg.ferramentas_nenhuma,
-                                     "mascara": cfg.ferramentas_mascara}
+                                     "mascara": cfg.ferramentas_mascara, "esclarecer": cfg.ferramentas_esclarecer}
         novos = build_training_set(cfg.novas_fontes, cfg.novas_cap, seed, splits=splits)
         vistos = build_training_set(cfg.sources, cfg.cap_per_family, seed, parse_source_caps(cfg.source_caps))
         return novos + replay_set(vistos, round(cfg.novas_replay * len(novos)), seed)
@@ -668,6 +668,7 @@ class TrainConfig:
     novas_replay: float = 1.0   # H18: junta round(novas_replay × n_novos) casos vistos (`replay_set` das `sources`)
     ferramentas_nenhuma: float = FERRAMENTAS_NENHUMA  # H18: fração com a certa tirada (gabarito "nenhuma")
     ferramentas_mascara: float = FERRAMENTAS_MASCARA  # H18: fração com os nomes das funções mascarados
+    ferramentas_esclarecer: float = FERRAMENTAS_ESCLARECER  # H18b: fração de "nenhuma" natural (falta info)
 
 
 class _Stop:
@@ -899,7 +900,9 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
         novos = [c for c in cases if c.source in cfg.novas_fontes]
         meta["h18"] = {"novos": len(novos), "replay": len(cases) - len(novos),
                        "nenhuma_fabricada": sum(bool(c.meta.get("nenhuma_fabricada")) for c in novos),
-                       "mascarados": sum(bool(c.meta.get("mascara")) for c in novos)}
+                       "mascarados": sum(bool(c.meta.get("mascara")) for c in novos),
+                       "falta_info": sum(bool(c.meta.get("falta_info")) for c in novos),
+                       "sem_chamada": sum(bool(c.meta.get("sem_chamada")) for c in novos)}
     if rlcd:  # H15: quantos exemplos têm crédito parcial (escala) de fato
         meta["rlcd_exemplos_com_escala"] = sum(any(0 < x < 1 for x in (e.credito or [])) for e in epochs[0][0])
     if pointer is not None and pointer.residual and state["passo"] == 0:

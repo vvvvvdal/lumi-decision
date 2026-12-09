@@ -467,6 +467,7 @@ FERRAMENTAS = {
 }
 FERRAMENTAS_NENHUMA = 0.10  # fração de casos com a função certa tirada (Hammer, 2410.04587: ótimo perto de 10%)
 FERRAMENTAS_MASCARA = 0.0   # fração de casos com os nomes das funções trocados por cadeias aleatórias (Hammer)
+FERRAMENTAS_ESCLARECER = 0.0  # H18b: fração de "nenhuma" natural (falta informação / sem chamada) no total
 _CJK = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
 _GLAIVE_TURNO = re.compile(r"(?:^|\n)[ \t]*(USER|ASSISTANT|FUNCTION RESPONSE):[ \t]?")
 _GLAIVE_CHAMADA = re.compile(r"<functioncall>\s*\{\s*\"name\"\s*:\s*\"([^\"]+)\"")
@@ -573,10 +574,33 @@ def _chamadas_toolace(text: str, nomes: list[str]) -> list[str | None] | None:
     return out
 
 
+_OUTRA_CHAMADA = re.compile(r"<functioncall>|\bto=\s*\w|\{\s*\"name\"\s*:")
+
+
+def _sinal_de_chamada(turnos: list[tuple[str, str]], nomes: list[str]) -> bool:
+    """Há chamada que o leitor não entendeu? (resposta de função, `AI to=f: {...}` e `{"name": ...}` do glaive, `f(`).
+    Citar o nome sem parênteses não conta ("faltam argumentos para chamar `f`" é justamente o caso que queremos)."""
+    if any(p not in _ROTULO for p, _ in turnos):
+        return True
+    fala = "\n".join(t for p, t in turnos if p == "assistant")
+    return bool(_OUTRA_CHAMADA.search(fala)) or any(re.search(re.escape(n) + r"\s*\(", fala) for n in nomes)
+
+
+def _primeiro_pedido(turnos: list[tuple[str, str]], tipo: str) -> dict | None:
+    """As falas até a primeira do usuário (inclusive), para um caso "nenhuma" natural; None se não der."""
+    j = next((k for k, (p, _) in enumerate(turnos) if p == "user"), None)
+    if j is None or any(p not in _ROTULO for p, _ in turnos[: j + 1]):
+        return None
+    estado = "\n".join(f"{_ROTULO[p]}: {t}" for p, t in turnos[: j + 1])
+    return None if _CJK.search(estado) else {"tipo": tipo, "estado": estado, "usuario": [turnos[j][1]]}
+
+
 def _registro_ferramenta(origem: str, i: int, row: dict) -> dict:
     """Uma linha da fonte -> {funções do menu, turnos até a 1ª chamada, função chamada} ou {"motivo": ...}.
-    O caso é o pedido até a PRIMEIRA chamada; conversas sem chamada ficam fora (a resposta sem chamada costuma ser
-    pedido de esclarecimento, e não "nenhuma serve"), para o "nenhuma" vir só da fabricação controlada."""
+    O caso principal é o pedido até a PRIMEIRA chamada. Em "natural" vai o caso "nenhuma" que a própria conversa dá
+    (H18b; o BFCL conta "falta informação para chamar" como "nenhuma"):
+    - `falta_info`: o assistente pediu esclarecimento antes de chamar; o caso para na primeira fala do usuário.
+    - `sem_chamada`: a conversa tem menu e nenhuma chamada (o assistente respondeu direto ou só pediu dados)."""
     funcs = [dict(f, name=f["name"].strip()) for f in _funcoes_do_sistema(row.get("system") or "")]
     if origem == "glaive":
         turnos, achar = _turnos_glaive(row.get("chat") or ""), _chamadas_glaive
@@ -595,7 +619,13 @@ def _registro_ferramenta(origem: str, i: int, row: dict) -> dict:
         if chamadas is not None:
             break
     else:
-        return reg | {"motivo": "sem chamada"}
+        reg["motivo"] = "sem chamada"
+        # Chamada que o leitor não entendeu viraria um "nenhuma" falso: só conversa sem nenhum sinal de chamada.
+        if not _sinal_de_chamada(turnos, nomes):
+            nat = _primeiro_pedido(turnos, "sem_chamada")
+            if nat:
+                reg["natural"] = nat
+        return reg
     if None in chamadas:
         return reg | {"motivo": "chamada fora do menu"}
     if len(set(chamadas)) > 1:
@@ -609,7 +639,13 @@ def _registro_ferramenta(origem: str, i: int, row: dict) -> dict:
     estado = "\n".join(f"{_ROTULO[p]}: {t}" for p, t in antes)
     if _CJK.search(estado):
         return reg | {"motivo": "idioma"}
-    return reg | {"gold": chamadas[0], "estado": estado, "usuario": usuario}
+    reg |= {"gold": chamadas[0], "estado": estado, "usuario": usuario}
+    # Houve resposta sem chamada entre o 1º pedido e a chamada: o 1º pedido sozinho não bastava.
+    if len(usuario) >= 2 and not _sinal_de_chamada(antes, nomes):
+        nat = _primeiro_pedido(antes, "falta_info")
+        if nat:
+            reg["natural"] = nat
+    return reg
 
 
 def textos_bfcl(cfg: dict | None = None, base: Path | None = None, conferir: bool = True) -> list[str]:
@@ -626,23 +662,33 @@ def textos_bfcl(cfg: dict | None = None, base: Path | None = None, conferir: boo
     return out
 
 
-def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | None = None, base: Path | None = None,
-                      bfcl_base: Path | None = None, conferir: bool = True) -> list[Case]:
+def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | None = None,
+                      esclarecer: float | None = None, base: Path | None = None, bfcl_base: Path | None = None,
+                      conferir: bool = True) -> list[Case]:
     """H18: escolha de função (ToolACE + glaive) como decisão tipada, no formato do `harness.bfcl_cases`.
 
     - Estado: as falas até a primeira chamada de função ("Usuário: ..."). Pergunta e opção "nenhuma" do BFCL.
     - Menu: a função chamada + k distratores (k de 3 a 7, sorteado por caso). Primeiro as outras funções do próprio
       menu da conversa, depois as do pool comum da mesma fonte (um pool só misturaria estilos de nome e daria um
       atalho). Nenhum distrator tem o nome da certa nem descrição parecida com a dela (cosseno TF-IDF >=
-      `similaridade_max`), para não haver duas respostas certas.
-    - "Nenhuma" no estilo Hammer: numa fração `nenhuma` dos casos (sorteio por id), a certa sai e entra mais um
-      distrator; o gabarito vira "nenhuma". O nº de opções é sempre k + 2, para não denunciar o gabarito. O sorteio é
-      por limiar no mesmo hash: os casos do braço de 10% estão todos no de 20%.
+      `similaridade_max`); os do pool também não podem lembrar o pedido (>= `similaridade_pedido_max`). Assim não há
+      duas respostas certas, nem um "nenhuma" falso.
+    - "Nenhuma" no estilo Hammer: numa fração `nenhuma` dos casos com chamada (sorteio por id), a certa sai e entra
+      mais um distrator; o gabarito vira "nenhuma". O nº de opções é sempre k + 2, para não denunciar o gabarito. O
+      sorteio é por limiar no mesmo hash: os casos do braço de 10% estão todos no de 20%.
+    - "Nenhuma" natural (H18b; o BFCL conta "falta informação para chamar" como "nenhuma"), numa fração `esclarecer`
+      do total de casos de cada fonte, separada da fabricada:
+      `falta_info` = conversa em que o assistente pediu esclarecimento antes de chamar, cortada na primeira fala do
+      usuário, com o mesmo menu do caso com chamada (a certa continua lá) e no mesmo grupo dele (mesmo split);
+      `sem_chamada` = conversa com menu e sem chamada, na primeira fala do usuário, com as funções dela + o pool.
+      Os que sobram fora da fração ficam `descartado` ("fora da fração de esclarecer"), para a auditoria contá-los.
+      A fração é um prefixo da mesma ordem por hash: os casos de 10% estão todos nos de 20%.
     - Máscara (Hammer): numa fração `mascara` dos casos, os nomes de TODAS as funções do menu viram cadeias aleatórias.
     - Descontaminação: pedido ou função que repete texto do BFCL (inteiro ou 13 palavras seguidas) sai; a função sai
       também do pool. No fim, `purge_ngrams` confere de novo os casos montados.
-    - Split train/dev por grupo (texto do estado) com o sal de `[ferramentas]` em configs/splits.toml; texto repetido
-      fica só na primeira ocorrência. Nada é reservado: é fonte só de treino (o dev é sanidade).
+    - Split train/dev por grupo com o sal de `[ferramentas]` em configs/splits.toml; texto repetido fica só na
+      primeira ocorrência (os casos com chamada vêm antes, então um texto com chamada nunca vira "nenhuma"). Nada é
+      reservado: é fonte só de treino (o dev é sanidade).
 
     `base`, `bfcl_base` e `conferir=False` só para testes."""
     from .harness import MAX_DESC, NENHUMA, PERGUNTA_BFCL, _descricao
@@ -651,8 +697,9 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
     salt = conf["salt"]
     nenhuma = conf.get("nenhuma", FERRAMENTAS_NENHUMA) if nenhuma is None else nenhuma
     mascara = conf.get("mascara", FERRAMENTAS_MASCARA) if mascara is None else mascara
-    if not (0.0 <= nenhuma < 1.0 and 0.0 <= mascara <= 1.0):
-        raise ValueError(f"frações inválidas: nenhuma={nenhuma}, mascara={mascara}")
+    esclarecer = conf.get("esclarecer", FERRAMENTAS_ESCLARECER) if esclarecer is None else esclarecer
+    if not (0.0 <= nenhuma < 1.0 and 0.0 <= mascara <= 1.0 and 0.0 <= esclarecer < 1.0):
+        raise ValueError(f"frações inválidas: nenhuma={nenhuma}, mascara={mascara}, esclarecer={esclarecer}")
     kmin, kmax = conf["distratores"]
     base = base or DATA_DIR / "ferramentas"
     regs = []
@@ -679,95 +726,167 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
                     p.setdefault(_chave_funcao(f["name"]), (f["name"], _descricao(f, MAX_DESC)))
         tfidf[origem] = _Tfidf([d for _, d in p.values()])
         pools[origem] = [v for k, v in sorted(p.items()) if k not in sujas and k != "nenhuma" and not _CJK.search(v[1])]
-    vistos, cases = set(), []
 
+    def sortear(cid, r, usuario, certa, n):
+        """Até n distratores: as funções da própria conversa primeiro, depois o pool da fonte."""
+        sim, pool, pedido = tfidf[r["origem"]], pools[r["origem"]], " ".join(usuario)
+        usadas = {_chave_funcao(certa[0])} if certa else set()
+        fs = [(f["name"], _descricao(f, MAX_DESC)) for f in sorted(r["funcs"], key=lambda f: f["name"])]
+        rng = random.Random(f"{salt}:{cid}")
+        proprias = [f for f in fs if not certa or f[0] != certa[0]]
+        rng.shuffle(proprias)
+        dist = []
+
+        def aceita(f, do_pool):
+            ch = _chave_funcao(f[0])
+            return (ch not in usadas and ch not in sujas
+                    and (not certa or sim.cos(certa[1], f[1]) < conf["similaridade_max"])
+                    and (not do_pool or sim.cos(pedido, f[1]) < conf["similaridade_pedido_max"]))
+
+        for f in proprias:
+            if len(dist) < n and aceita(f, False):
+                dist.append(f)
+                usadas.add(_chave_funcao(f[0]))
+        for _ in range(50 * n):
+            if len(dist) >= n or not pool:
+                break
+            f = pool[rng.randrange(len(pool))]
+            if aceita(f, True):
+                dist.append(f)
+                usadas.add(_chave_funcao(f[0]))
+        return dist
+
+    def montar(cid, menu, gold, meta):
+        """Máscara (numa fração) e ordem canônica por hash; devolve as opções e o gabarito."""
+        if bucket(cid, f"{salt}:mascara") < mascara:
+            rm, novos, tomados = random.Random(f"{salt}:mascara:{cid}"), {}, {NENHUMA[0]}
+            for nome, _ in menu:
+                novo = NENHUMA[0]
+                while novo in tomados:
+                    novo = rm.choice(string.ascii_lowercase) + "".join(
+                        rm.choices(string.ascii_lowercase + string.digits, k=rm.randint(5, 11)))
+                novos[nome] = novo
+                tomados.add(novo)
+            menu = [(novos[n], novos[n] + d[len(n):]) for n, d in menu]
+            gold = novos.get(gold, gold)
+            meta["mascara"] = True
+        menu = sorted(menu, key=lambda f: hashlib.sha256(f"{salt}:{cid}:{f[0]}".encode()).hexdigest())
+        meta["n_funcoes"] = len(menu)
+        return menu + [NENHUMA], gold
+
+    def caso(cid, grupo, r, estado, opcoes, gold, meta, motivo):
+        if motivo:
+            meta["descarte"] = motivo
+        return Case(id=cid, group_id=grupo, source="ferramentas", family=r["origem"],
+                    split=DISCARDED if motivo else ("dev" if bucket(grupo, salt) < conf["dev_frac"] else "train"),
+                    held_out=False, qtype="choice", state=estado, question=PERGUNTA_BFCL, options=opcoes, gold=gold,
+                    meta=meta)
+
+    def meta0(r):
+        return {"official_split": "train", "origem": r["origem"], "fonte": FERRAMENTAS[r["origem"]]["revision"]}
+
+    textos, cases, naturais = set(), [], []
+    # 1ª passada: os casos com chamada (e o "nenhuma" fabricado). Guarda o que os naturais vão precisar.
     for r in regs:
         cid = f"ferramentas:{r['origem']}:{r['i']}"
-        meta = {"official_split": "train", "origem": r["origem"], "fonte": FERRAMENTAS[r["origem"]]["revision"]}
-        estado = r.get("estado", "")
+        if r.get("motivo") == "sem chamada" and "natural" in r:
+            naturais.append((r, cid, None, None))  # o caso desta conversa é o natural
+            continue
+        meta, estado = meta0(r), r.get("estado", "")
         grupo = text_group("ferramentas", estado) if estado else cid
         motivo = r.get("motivo")
         if motivo is None and _chave_funcao(r["gold"]) in sujas:
             motivo = "função no BFCL"
         if motivo is None and (prot.contem(estado) or any(prot.contem(u) for u in r["usuario"])):
             motivo = "pedido no BFCL"
-        if motivo is None and grupo in vistos:
+        if motivo is None and grupo in textos:
             motivo = "texto repetido"
         opcoes, gold = [NENHUMA], NENHUMA[0]
         if motivo is None:
-            vistos.add(grupo)
-            fs = {f["name"]: (f["name"], _descricao(f, MAX_DESC)) for f in r["funcs"]}
-            certa, pool, sim = fs[r["gold"]], pools[r["origem"]], tfidf[r["origem"]]
-            usadas = {_chave_funcao(certa[0])}
+            textos.add(grupo)
+            certa = next((f["name"], _descricao(f, MAX_DESC)) for f in r["funcs"] if f["name"] == r["gold"])
             k = kmin + min(kmax - kmin, int(bucket(cid, f"{salt}:k") * (kmax - kmin + 1)))
-            rng = random.Random(f"{salt}:{cid}")
-            proprias = [fs[n] for n in sorted(fs) if n != certa[0]]
-            rng.shuffle(proprias)
-            dist = []
-
-            def aceita(f):
-                ch = _chave_funcao(f[0])
-                return ch not in usadas and ch not in sujas and sim.cos(certa[1], f[1]) < conf["similaridade_max"]
-
-            for f in proprias:
-                if len(dist) <= k and aceita(f):
-                    dist.append(f)
-                    usadas.add(_chave_funcao(f[0]))
-            for _ in range(50 * (k + 1)):
-                if len(dist) > k or not pool:
-                    break
-                f = pool[rng.randrange(len(pool))]
-                if aceita(f):
-                    dist.append(f)
-                    usadas.add(_chave_funcao(f[0]))
+            dist = sortear(cid, r, r["usuario"], certa, k + 1)
             if len(dist) <= k:
                 motivo = "poucos distratores"
             else:
                 fab = bucket(cid, f"{salt}:nenhuma") < nenhuma
-                menu = dist[: k + 1] if fab else dist[:k] + [certa]
-                gold = NENHUMA[0] if fab else certa[0]
-                if bucket(cid, f"{salt}:mascara") < mascara:
-                    rm, novos, tomados = random.Random(f"{salt}:mascara:{cid}"), {}, {NENHUMA[0]}
-                    for nome, _ in menu:
-                        novo = NENHUMA[0]
-                        while novo in tomados:
-                            novo = rm.choice(string.ascii_lowercase) + "".join(
-                                rm.choices(string.ascii_lowercase + string.digits, k=rm.randint(5, 11)))
-                        novos[nome] = novo
-                        tomados.add(novo)
-                    menu = [(novos[n], novos[n] + d[len(n):]) for n, d in menu]
-                    gold = novos.get(gold, gold)
-                    meta["mascara"] = True
-                menu.sort(key=lambda f: hashlib.sha256(f"{salt}:{cid}:{f[0]}".encode()).hexdigest())
-                opcoes = menu + [NENHUMA]
-                meta.update({"funcao_certa": certa[0], "nenhuma_fabricada": fab, "n_funcoes": len(menu)})
-        if motivo:
-            meta["descarte"] = motivo
-        cases.append(Case(
-            id=cid, group_id=grupo, source="ferramentas", family=r["origem"],
-            split=DISCARDED if motivo else ("dev" if bucket(grupo, salt) < conf["dev_frac"] else "train"),
-            held_out=False, qtype="choice", state=estado, question=PERGUNTA_BFCL, options=opcoes, gold=gold, meta=meta,
-        ))
+                meta.update({"funcao_certa": certa[0], "nenhuma_fabricada": fab})
+                opcoes, gold = montar(cid, dist[: k + 1] if fab else dist[:k] + [certa],
+                                      NENHUMA[0] if fab else certa[0], meta)
+                if r.get("natural"):  # falta_info: o mesmo menu do caso com chamada (com a certa)
+                    naturais.append((r, cid, grupo, (dist[:k] + [certa], certa)))
+        cases.append(caso(cid, grupo, r, estado, opcoes, gold, meta, motivo))
+
+    # 2ª passada: os "nenhuma" naturais, depois de todos os textos com chamada.
+    for r, cid_pai, grupo_pai, herdado in naturais:
+        nat = r["natural"]
+        cid = f"{cid_pai}:falta_info" if nat["tipo"] == "falta_info" else cid_pai
+        chave = text_group("ferramentas", nat["estado"])
+        meta = meta0(r) | {nat["tipo"]: True, "nenhuma_fabricada": False}
+        motivo, opcoes = None, [NENHUMA]
+        if prot.contem(nat["estado"]) or any(prot.contem(u) for u in nat["usuario"]):
+            motivo = "pedido no BFCL"
+        elif chave in textos:
+            motivo = "texto repetido"
+        else:
+            textos.add(chave)
+            if herdado:
+                menu, certa = herdado
+                meta["funcao_certa"] = certa[0]
+            else:
+                k = kmin + min(kmax - kmin, int(bucket(cid, f"{salt}:k") * (kmax - kmin + 1)))
+                menu = sortear(cid, r, nat["usuario"], None, k + 1)
+                if len(menu) <= k:
+                    motivo = "poucos distratores"
+            if motivo is None:
+                opcoes, _ = montar(cid, list(menu), NENHUMA[0], meta)
+        cases.append(caso(cid, grupo_pai or chave, r, nat["estado"], opcoes, NENHUMA[0], meta, motivo))
+
     purge_ngrams(cases, prot, "texto no BFCL (checagem final)")
+    # Fração dos naturais: e = naturais / (com chamada + naturais) em cada fonte; o resto fica de fora, contado.
+    for origem in FERRAMENTAS:
+        da = [c for c in cases if c.family == origem and c.split != DISCARDED]
+        nat = sorted((c for c in da if _natural(c)),
+                     key=lambda c: hashlib.sha256(f"{salt}:esclarecer:{c.id}".encode()).hexdigest())
+        cota = min(len(nat), round(esclarecer * (len(da) - len(nat)) / (1.0 - esclarecer)))
+        for c in nat[cota:]:
+            c.split, c.meta["descarte"] = DISCARDED, FORA_DA_FRACAO
     return cases
 
 
+FORA_DA_FRACAO = "fora da fração de esclarecer"
+
+
+def _natural(c: Case) -> str:
+    """"falta_info", "sem_chamada" ou "" (caso com chamada)."""
+    return "falta_info" if c.meta.get("falta_info") else ("sem_chamada" if c.meta.get("sem_chamada") else "")
+
+
 def ferramentas_audit(cfg: dict | None = None, **kw) -> dict:
-    """Contagens do loader `ferramentas` com as frações padrão, para registro antes da H18."""
+    """Contagens do loader `ferramentas` (frações padrão, salvo `kw`), para registro antes da H18."""
     cfg = cfg or load_config()
     cases = ferramentas_cases(cfg, **kw)
     ativos = [c for c in cases if c.split != DISCARDED]
+    rot = lambda c: f"{c.family}|{_natural(c)}" if _natural(c) else c.family  # noqa: E731
     return {
         "fontes": {o: {k: s[k] for k in ("repo", "revision", "licenca", "sha256")} for o, s in FERRAMENTAS.items()},
         "config": cfg["ferramentas"], "nenhuma": kw.get("nenhuma", FERRAMENTAS_NENHUMA),
-        "linhas": dict(Counter(c.family for c in cases)),
-        "por_split": {f"{o}|{sp}": n for (o, sp), n in sorted(Counter((c.family, c.split) for c in cases).items())},
-        "descartes": {f"{o}|{m}": n for (o, m), n in sorted(Counter((c.family, c.meta.get("descarte"))
+        "esclarecer": kw.get("esclarecer", FERRAMENTAS_ESCLARECER),
+        "linhas": dict(Counter(c.family for c in cases if not c.id.endswith(":falta_info"))),
+        "por_split": {f"{o}|{sp}": n for (o, sp), n in sorted(Counter((rot(c), c.split) for c in cases).items())},
+        "descartes": {f"{o}|{m}": n for (o, m), n in sorted(Counter((rot(c), c.meta.get("descarte"))
                                                                     for c in cases if c.split == DISCARDED).items())},
+        # Naturais que passaram por tudo (descontaminação, texto repetido, distratores): o teto de qualquer braço.
+        "naturais_disponiveis": dict(Counter(rot(c) for c in cases if _natural(c) and (
+            c.split != DISCARDED or c.meta.get("descarte") == FORA_DA_FRACAO))),
         "gabarito_nenhuma": sum(c.gold == "nenhuma" for c in ativos),
+        "nenhuma_fabricada": sum(bool(c.meta.get("nenhuma_fabricada")) for c in ativos),
+        "nenhuma_natural": dict(Counter(_natural(c) for c in ativos if _natural(c))),
         "mascarados": sum(bool(c.meta.get("mascara")) for c in ativos),
         "n_opcoes": dict(sorted(Counter(len(c.options) for c in ativos).items())),
-        "funcoes_certas_distintas": len({_chave_funcao(c.meta["funcao_certa"]) for c in ativos}),
+        "funcoes_certas_distintas": len({_chave_funcao(c.meta["funcao_certa"]) for c in ativos
+                                         if c.meta.get("funcao_certa")}),
     }
 
 

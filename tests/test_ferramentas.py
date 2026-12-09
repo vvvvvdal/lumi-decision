@@ -79,6 +79,20 @@ def bases(tmp_path_factory):
     ]
     glaive += [_glaive([GEMEA, GEMEA_V2], f"Fetch the zorblat now, attempt zb{i}k", "fetch_zorblat")
                for i in range(20)]                                                    # 87-106: gêmea no menu
+    glaive += [_glaive([GLAIVE_F[i % 30]], f"Tell me something about topic nc{i}w please")
+               for i in range(30)]                                                    # 107-136: sem chamada
+    glaive += [_glaive([GLAIVE_F[(i + 11) % 30], GLAIVE_F[(i + 13) % 30]], f"I want to process item cl{i}v",
+                       GLAIVE_F[(i + 11) % 30]["name"], meio="Which mode?") for i in range(10)]  # 137-146: esclarece
+    glaive += [
+        _glaive([GLAIVE_F[6]], BFCL_PERGUNTA),                                        # 147: sem chamada, texto do BFCL
+        _glaive([GLAIVE_F[7]], "Please handle request gq5n with care"),               # 148: igual a um caso com chamada
+        {"system": _glaive([GLAIVE_F[8]], "x")["system"],
+         "chat": "USER: do the thing\n\n\nASSISTANT: <functioncall> quebrada <|endoftext|>\n\n\n"},  # 149: ilegível
+        {"system": _glaive([GLAIVE_F[9]], "x")["system"],
+         "chat": "USER: compute it for me please\n\n\nASSISTANT: Sure.\nAI to=tool_g9x: {\"a\": 1} Done.\n\n\n"},  # 150
+        {"system": _glaive([GLAIVE_F[10]], "x")["system"],
+         "chat": "USER: can you handle wp7k for me\n\n\nASSISTANT: calling tool_g10x(a=1) now\n\n\n"},  # 151
+    ]
     toolace = [_toolace(TOOLACE_F[(3 * i) % 60: (3 * i) % 60 + 4] or TOOLACE_F[:4],
                         f"Could you get the tlc record number tq{i}z for me?",
                         f'[{TOOLACE_F[(3 * i) % 60]["name"]}(id="a, b", n=[1, 2])]') for i in range(19)]
@@ -88,6 +102,10 @@ def bases(tmp_path_factory):
         _toolace(TOOLACE_F[8:12], "Call something else", '[Unknown API(a=1)]'),
         _toolace(TOOLACE_F[12:15] + [_f("tool_t12", "dup")], "dup names", f'[{TOOLACE_F[12]["name"]}()]'),
     ]
+    toolace += [{"system": _toolace(TOOLACE_F[20 + i: 24 + i], "x", "[]")["system"],  # 23-32: sem chamada
+                 "conversations": [{"from": "user", "value": f"Is the record tn{i}c important to keep?"},
+                                   {"from": "assistant", "value": "None of the functions can answer that."}]}
+                for i in range(10)]
     base = tmp / "ferramentas"
     (base / "glaive").mkdir(parents=True)
     (base / "glaive" / "glaive-function-calling-v2.json").write_text(json.dumps(glaive), encoding="utf-8")
@@ -136,7 +154,9 @@ def test_descartes_com_motivo(bases):
     cs = carregar(bases)
     motivo = lambda i: cs[i].meta.get("descarte")  # noqa: E731
     assert motivo("ferramentas:glaive:80") == "sem funções no menu"
-    assert motivo("ferramentas:glaive:81") == "sem chamada"
+    assert motivo("ferramentas:glaive:81") == data.FORA_DA_FRACAO  # "nenhuma" natural, fora do braço padrão
+    for i in (149, 150, 151):  # chamada que o leitor não entendeu (<functioncall> quebrada, `AI to=`, `f(`): não vira
+        assert motivo(f"ferramentas:glaive:{i}") == "sem chamada"  # um "nenhuma" natural
     assert motivo("ferramentas:glaive:82") == "texto repetido"
     assert motivo("ferramentas:toolace:19") == "várias funções na mesma chamada"
     assert motivo("ferramentas:toolace:21") == "chamada fora do menu"
@@ -235,6 +255,60 @@ def test_mascara_troca_os_nomes_do_menu_inteiro(bases):
     assert 0 < n < len(ativos(parcial))
 
 
+def _nat(c):
+    return bool(c.meta.get("falta_info") or c.meta.get("sem_chamada"))
+
+
+def test_falta_info_corta_no_primeiro_turno_com_a_certa_no_menu(bases):
+    cs = carregar(bases, nenhuma=0.0, esclarecer=0.9)
+    f = cs["ferramentas:glaive:86:falta_info"]
+    pai = cs["ferramentas:glaive:86"]
+    assert f.split != data.DISCARDED and f.meta["falta_info"] and not f.meta["nenhuma_fabricada"]
+    assert f.state == "Usuário: Please run the glv5q thing" and f.gold == "nenhuma"
+    assert "tool_g5x" in [o[0] for o in f.options] and f.meta["funcao_certa"] == "tool_g5x"
+    assert {o[0] for o in f.options} == {o[0] for o in pai.options}  # o mesmo menu do caso com chamada
+    assert f.group_id == pai.group_id and f.split == pai.split  # mesmo grupo: nunca um no treino e o outro no dev
+    t = cs["ferramentas:toolace:20:falta_info"]
+    assert t.state == "Usuário: Need the tlc4w record" and "Tool T4" in [o[0] for o in t.options]
+    assert "ferramentas:glaive:3:falta_info" not in cs  # chamou de primeira: não há o que cortar
+    data.check_integrity(list(cs.values()))
+
+
+def test_sem_chamada_vira_nenhuma_com_as_funcoes_da_conversa(bases):
+    cs = carregar(bases, esclarecer=0.9)
+    s = cs["ferramentas:glaive:81"]
+    assert s.split != data.DISCARDED and s.meta["sem_chamada"] and s.gold == "nenhuma"
+    assert s.state == "Usuário: Book me a table for two" and "tool_g0x" in [o[0] for o in s.options]
+    assert 5 <= len(s.options) <= 9 and s.options[-1][0] == "nenhuma"
+    assert all(n.startswith("tool_g") for n, _ in s.options[:-1])  # pool da mesma fonte
+    assert cs["ferramentas:toolace:23"].meta["sem_chamada"] and cs["ferramentas:toolace:23"].gold == "nenhuma"
+    assert cs["ferramentas:glaive:148"].meta["descarte"] == "texto repetido"  # o texto com chamada vence
+
+
+def test_naturais_descontaminados(bases):
+    cs = carregar(bases, esclarecer=0.9)
+    assert cs["ferramentas:glaive:147"].meta["descarte"] == "pedido no BFCL"
+    assert "ferramentas:glaive:84:falta_info" not in cs  # caso com chamada contaminado não gera o natural
+    prot = data.TextosProtegidos(data.textos_bfcl(base=bases[1], conferir=False))
+    assert data.purge_ngrams(ativos(cs), prot, "x") == 0
+
+
+def test_fracao_de_esclarecer(bases):
+    por_e = {e: carregar(bases, esclarecer=e) for e in (0.0, 0.1, 0.2)}
+    for e, cs in por_e.items():
+        for origem in ("glaive", "toolace"):
+            at = [c for c in ativos(cs) if c.family == origem]
+            nat = [c for c in at if _nat(c)]
+            disp = [c for c in cs.values() if c.family == origem and _nat(c)
+                    and (c.split != data.DISCARDED or c.meta["descarte"] == data.FORA_DA_FRACAO)]
+            assert len(nat) == min(len(disp), round(e * (len(at) - len(nat)) / (1 - e)))
+            assert abs(len(nat) / len(at) - e) < 0.03 and all(c.gold == "nenhuma" for c in nat)
+    ids = {e: {c.id for c in ativos(cs) if _nat(c)} for e, cs in por_e.items()}
+    assert not ids[0.0] and ids[0.1] < ids[0.2]  # aninhado, como o "nenhuma" fabricado
+    com = lambda e: [(c.id, c.gold, c.options, c.split) for c in ativos(por_e[e]) if not _nat(c)]  # noqa: E731
+    assert com(0.0) == com(0.2)  # os casos com chamada não mudam com o braço
+
+
 def test_confere_o_sha256(bases):
     with pytest.raises(ValueError, match="revisão fixada"):
         data.ferramentas_cases(data.load_config(), base=bases[0], bfcl_base=bases[1])
@@ -261,11 +335,12 @@ def test_training_set_for_novas_fontes_com_replay(monkeypatch):
 
     monkeypatch.setattr(lora, "build_training_set", falso)
     cfg = lora.TrainConfig(novas_fontes=["ferramentas"], novas_cap=10, novas_replay=0.5, ferramentas_nenhuma=0.2,
-                           ferramentas_mascara=0.33)
+                           ferramentas_mascara=0.33, ferramentas_esclarecer=0.1)
     out = lora.training_set_for(cfg)
     assert out[:10] == novos and len(out) == 15 and all(c.source == "felhen" for c in out[10:])
     assert chamadas[0][:2] == (["ferramentas"], 10)
     assert chamadas[0][2]["ferramentas"]["nenhuma"] == 0.2 and chamadas[0][2]["ferramentas"]["mascara"] == 0.33
+    assert chamadas[0][2]["ferramentas"]["esclarecer"] == 0.1
     assert chamadas[1][0] == ["felhen", "telepatia", "traces"] and chamadas[1][1] == 4000  # as vistas do h4_log
     with pytest.raises(ValueError):
         lora.training_set_for(lora.TrainConfig(novas_fontes=["ferramentas"], adapt_familias=["s:x"], adapt_k=5))

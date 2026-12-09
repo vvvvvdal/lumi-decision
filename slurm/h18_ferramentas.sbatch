@@ -11,7 +11,8 @@
 # BFCL) e replay das famílias vistas (um caso visto para cada caso novo, como no H9r). Depois avalia dev e calib de
 # felhen, telepatia e traces (vistas e reservadas), calibra, mede o dev de ferramentas e compara com o h4_log.
 # O BFCL sai à parte: sbatch slurm/h17_harness.sbatch lumi_h18_BRACO (entradas em configs/modelos_h17.toml).
-# BRACO = n<% de "nenhuma">[m<% de nomes mascarados>]: n0, n10, n20, n10m33  ->  runs/h18_BRACO
+# BRACO = n<% de "nenhuma" fabricado>[e<% de "nenhuma" natural>][m<% de nomes mascarados>]  ->  runs/h18_BRACO
+#         ex.: n0, n10, n20, n10e10 (10% fabricado + 10% falta informação/sem chamada), n10m33
 # Uso:      sbatch slurm/h18_ferramentas.sbatch n10 [args extras do lumi-treino, ex.: --novas-cap 3000]
 # Sanidade: H18_N=20 sbatch slurm/h18_ferramentas.sbatch n10 --novas-cap 300 --max-steps 20 --save-every 10
 #           -> runs/h18s_n10 (20 passos; avalia 20 casos por família; sem comparação com o h4_log)
@@ -20,10 +21,11 @@ set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"
 source slurm/config.sh
 export HF_HUB_OFFLINE=1
-BRACO="${1:?braço: n0, n10, n20 ou n10m33}"; shift
-if [[ ! "$BRACO" =~ ^n([0-9]+)(m([0-9]+))?$ ]]; then echo ">> braço inválido: $BRACO (ex.: n10, n10m33)"; exit 2; fi
+BRACO="${1:?braço: n0, n10, n20, n10e10 ou n10m33}"; shift
+if [[ ! "$BRACO" =~ ^n([0-9]+)(e([0-9]+))?(m([0-9]+))?$ ]]; then echo ">> braço inválido: $BRACO (ex.: n10, n10e10, n10m33)"; exit 2; fi
 NENHUMA=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[1]}/100}")
-MASCARA=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[3]:-0}/100}")
+ESCLARECER=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[3]:-0}/100}")
+MASCARA=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[5]:-0}/100}")
 INIT=runs/h4_log/adapter
 N="${H18_N:-0}"
 if [ "$N" -gt 0 ]; then
@@ -32,14 +34,15 @@ else
   OUT="runs/h18_$BRACO"; SEL=""; DEV="--per-family ${H18_DEV:-500}"
 fi
 [ -f "$INIT/adapter_model.safetensors" ] || { echo ">> falta $INIT/adapter_model.safetensors (adaptador do h4_log)"; exit 2; }
-echo ">> braço $BRACO: nenhuma=$NENHUMA mascara=$MASCARA -> $OUT"
+echo ">> braço $BRACO: nenhuma=$NENHUMA esclarecer=$ESCLARECER mascara=$MASCARA -> $OUT"
 nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used --format=csv
 lumi_gpu_smoke || exit 1
 
 if [ ! -f "$OUT/CONCLUIDO" ]; then
   mkdir -p "$OUT"; rm -f "$OUT/PARAR"   # sobra de uma parada que não chegou a ser atendida
   lumi_exec_bg python -m lumi_decision.lora --out "$OUT" --init-adapter "$INIT" --novas-fontes ferramentas \
-    --novas-cap 5000 --novas-replay 1.0 --ferramentas-nenhuma "$NENHUMA" --ferramentas-mascara "$MASCARA" "$@"
+    --novas-cap 5000 --novas-replay 1.0 --ferramentas-nenhuma "$NENHUMA" --ferramentas-esclarecer "$ESCLARECER" \
+    --ferramentas-mascara "$MASCARA" "$@"
   PID=$LUMI_BG_PID
   # O Apptainer não repassa o SIGUSR1 ao Python (E3 36835); o treino checa o arquivo PARAR a cada passo.
   trap 'echo ">> SIGUSR1: pedindo parada ao treino ($OUT/PARAR)"; touch "$OUT/PARAR"; kill -USR1 $PID 2>/dev/null' USR1

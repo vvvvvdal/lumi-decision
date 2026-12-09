@@ -68,3 +68,10 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10m33/adapter"
+
+[lumi_h18_n10e10]  # H18b: 10% de "nenhuma" fabricado + 10% de "nenhuma" natural (falta informação / sem chamada)
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10/adapter"
