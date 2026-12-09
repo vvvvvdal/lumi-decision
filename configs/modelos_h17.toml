@@ -38,3 +38,33 @@ id = "LiquidAI/LFM3-1.7B"
 revisao = "1da06bec6a819da10b54c67e5c90972b46d81871"
 nativo = true
 template = "artifacts/h17/lfm3/chat_template.jinja"
+
+# H18: o h4_log continuado com escolha de função e replay (slurm/h18_ferramentas.sbatch). Um braço por fração de
+# "nenhuma" fabricado (0, 10% e 20%) e a máscara de nomes (33%) no melhor deles. Sem thinking, como o lumi_h4.
+[lumi_h18_n0]
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n0/adapter"
+
+[lumi_h18_n10]
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10/adapter"
+
+[lumi_h18_n20]
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n20/adapter"
+
+[lumi_h18_n10m33]  # máscara no braço de 10% (o ótimo do Hammer); se o melhor for outro, troque o nome e o adaptador
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10m33/adapter"

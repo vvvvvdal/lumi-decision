@@ -10,7 +10,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import random
 import re
+import string
 import sys
 import tomllib
 from collections import Counter, defaultdict
@@ -140,6 +143,45 @@ def purge_train(cases: list[Case]) -> None:
         elif c.split == "dev" and c.group_id in test_groups:
             c.meta["descarte"] = "texto também no teste"
             c.split = DISCARDED
+
+
+def _normalizar(text: str) -> str:
+    return " ".join(text.casefold().split())
+
+
+class TextosProtegidos:
+    """H18: textos de avaliação que nenhum caso de treino pode repetir, nem por inteiro (depois de normalizar) nem em
+    qualquer sequência de `n` palavras (a regra do `drop_eval_overlap`, para textos de fora das nossas fontes)."""
+
+    def __init__(self, textos, n: int = 13):
+        self.n = n
+        self.exatos = {_normalizar(t) for t in textos}
+        self.grams: set[int] = set()
+        for t in textos:
+            self.grams |= _shingles(t, n)
+
+    def contem(self, text: str) -> bool:
+        return _normalizar(text) in self.exatos or not self.grams.isdisjoint(_shingles(text, self.n))
+
+
+def _sem_nome(opcao: tuple[str, str]) -> str:
+    """"nome: descrição" -> "descrição" (a mesma função com outro nome também conta como repetida)."""
+    i, d = opcao
+    return d[len(i) + 2:] if d.startswith(f"{i}: ") else d
+
+
+def purge_ngrams(cases: list[Case], protegidos: TextosProtegidos, motivo: str) -> int:
+    """Como o `purge_train`, mas por sobreposição de n-gramas com textos de fora (H18: o BFCL inteiro). Caso ainda
+    ativo cujo estado ou alguma opção (com ou sem o nome) repete um texto protegido vira `descartado`. Devolve quantos."""
+    k = 0
+    for c in cases:
+        if c.split == DISCARDED:
+            continue
+        if protegidos.contem(c.state) or any(protegidos.contem(d) or protegidos.contem(_sem_nome((i, d)))
+                                             for i, d in c.options):
+            c.split, c.meta["descarte"] = DISCARDED, motivo
+            k += 1
+    return k
 
 
 # ---------------------------------------------------------------- Felhen
@@ -411,6 +453,324 @@ def eikos_audit(cfg: dict | None = None) -> dict:
     }
 
 
+# ---------------------------------------------------------------- ferramentas (H18, só treino)
+
+# Escolha de função de fora do BFCL. As duas são Apache-2.0 (cartão e API do Hugging Face, conferidos em 08/12/2026).
+# Revisão e sha256 do arquivo (LFS) fixados; baixar com `python scripts/baixar_ferramentas.py`.
+FERRAMENTAS = {
+    "toolace": {"repo": "Team-ACE/ToolACE", "revision": "6bda777c88d21e5a204703c1ee45597a8fa4f734",
+                "arquivo": "data.json", "licenca": "apache-2.0",
+                "sha256": "ba12c083fca7e8da48c67ad5b895e495447da7c66e39a2e19742c082e6cb537e"},
+    "glaive": {"repo": "glaiveai/glaive-function-calling-v2", "revision": "e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac",
+               "arquivo": "glaive-function-calling-v2.json", "licenca": "apache-2.0",
+               "sha256": "e9b5d671812b5ca2fbd7b625a37d5c99a19576c37252cdc806defe256aea6dad"},
+}
+FERRAMENTAS_NENHUMA = 0.10  # fração de casos com a função certa tirada (Hammer, 2410.04587: ótimo perto de 10%)
+FERRAMENTAS_MASCARA = 0.0   # fração de casos com os nomes das funções trocados por cadeias aleatórias (Hammer)
+_CJK = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
+_GLAIVE_TURNO = re.compile(r"(?:^|\n)[ \t]*(USER|ASSISTANT|FUNCTION RESPONSE):[ \t]?")
+_GLAIVE_CHAMADA = re.compile(r"<functioncall>\s*\{\s*\"name\"\s*:\s*\"([^\"]+)\"")
+_TOOLACE_CHAMADA = re.compile(r"^\[\s*[^\[\]()]+\(")
+_ROTULO = {"user": "Usuário", "assistant": "Assistente"}  # como o `harness._estado` do BFCL
+
+
+def _chave_funcao(nome: str) -> str:
+    """"get_weather", "Get Weather" e "getWeather" são a mesma função para o menu."""
+    return re.sub(r"[\W_]+", "", nome.casefold())
+
+
+class _Tfidf:
+    """Cosseno de palavras com peso TF-IDF (IDF do pool da fonte). Separa "mesma função com outro nome" de "mesmo
+    molde de descrição" ("Retrieve detailed information about..."), o que o cosseno de trigramas não faz."""
+
+    def __init__(self, textos):
+        self.df = Counter(w for t in textos for w in set(self.palavras(t)))
+        self.n = len(textos)
+        self.cache = {}
+
+    @staticmethod
+    def palavras(text: str) -> list[str]:
+        text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)  # camelCase -> palavras
+        return [w for w in re.findall(r"[a-z0-9]+", text.casefold()) if len(w) > 1]
+
+    def vetor(self, text: str) -> dict:
+        if text not in self.cache:
+            v = {w: c * math.log((self.n + 1) / (self.df.get(w, 0) + 1)) for w, c in Counter(self.palavras(text)).items()}
+            z = math.sqrt(sum(x * x for x in v.values()))
+            self.cache[text] = {w: x / z for w, x in v.items()} if z else {}
+        return self.cache[text]
+
+    def cos(self, a: str, b: str) -> float:
+        va, vb = self.vetor(a), self.vetor(b)
+        return sum(x * vb.get(w, 0.0) for w, x in va.items())
+
+
+def _json_ou_jsonl(path: Path) -> list:
+    text = path.read_text(encoding="utf-8")
+    return json.loads(text) if text.lstrip().startswith("[") else [json.loads(x) for x in text.splitlines() if x.strip()]
+
+
+def _funcoes_do_sistema(sistema: str) -> list[dict]:
+    """Funções em JSON no prompt de sistema: objetos soltos (glaive) ou uma lista (ToolACE)."""
+    dec, out, i = json.JSONDecoder(), [], 0
+    while True:
+        js = [k for k in (sistema.find("{", i), sistema.find("[", i)) if k >= 0]
+        if not js:
+            return out
+        try:
+            obj, i = dec.raw_decode(sistema, min(js))
+        except json.JSONDecodeError:
+            i = min(js) + 1
+            continue
+        for f in obj if isinstance(obj, list) else [obj]:
+            if (isinstance(f, dict) and isinstance(f.get("name"), str) and f["name"].strip()
+                    and ("description" in f or "parameters" in f)):
+                out.append(f)
+
+
+def _turnos_glaive(chat: str) -> list[tuple[str, str]]:
+    partes = _GLAIVE_TURNO.split(chat)
+    papel = {"USER": "user", "ASSISTANT": "assistant", "FUNCTION RESPONSE": "tool"}
+    return [(papel[partes[k]], partes[k + 1].replace("<|endoftext|>", "").strip()) for k in range(1, len(partes) - 1, 2)]
+
+
+def _chamadas_glaive(text: str, nomes: list[str]) -> list[str | None] | None:
+    achadas = _GLAIVE_CHAMADA.findall(text)
+    return [n if n in nomes else None for n in achadas] or None
+
+
+def _chamadas_toolace(text: str, nomes: list[str]) -> list[str | None] | None:
+    """`[Nome A(x=1), Nome B(y="a, b")]` -> ["Nome A", "Nome B"]. None se o turno não é uma chamada; None dentro da
+    lista para uma chamada a função fora do menu. Os nomes podem ter espaços, então casam pelo prefixo `nome(`."""
+    t = text.strip()
+    if not (t.endswith("]") and _TOOLACE_CHAMADA.match(t)):
+        return None
+    partes, cur, prof, aspas, esc = [], [], 0, None, False
+    for ch in t[1:-1]:
+        if esc:
+            esc = False
+        elif aspas:
+            if ch == "\\":
+                esc = True
+            elif ch == aspas:
+                aspas = None
+        elif ch in "\"'":
+            aspas = ch
+        elif ch in "([{":
+            prof += 1
+        elif ch in ")]}":
+            prof -= 1
+        elif ch == "," and prof == 0:
+            partes.append("".join(cur).strip())
+            cur = []
+            continue
+        cur.append(ch)
+    partes.append("".join(cur).strip())
+    out = []
+    for p in partes:
+        cands = [n for n in nomes if p.startswith(n + "(") and p.endswith(")")]
+        out.append(max(cands, key=len) if cands else None)
+    return out
+
+
+def _registro_ferramenta(origem: str, i: int, row: dict) -> dict:
+    """Uma linha da fonte -> {funções do menu, turnos até a 1ª chamada, função chamada} ou {"motivo": ...}.
+    O caso é o pedido até a PRIMEIRA chamada; conversas sem chamada ficam fora (a resposta sem chamada costuma ser
+    pedido de esclarecimento, e não "nenhuma serve"), para o "nenhuma" vir só da fabricação controlada."""
+    funcs = [dict(f, name=f["name"].strip()) for f in _funcoes_do_sistema(row.get("system") or "")]
+    if origem == "glaive":
+        turnos, achar = _turnos_glaive(row.get("chat") or ""), _chamadas_glaive
+    else:
+        papel = {"user": "user", "human": "user", "assistant": "assistant", "gpt": "assistant"}
+        turnos = [(papel.get(t.get("from"), "tool"), str(t.get("value", "")).strip()) for t in row.get("conversations") or []]
+        achar = _chamadas_toolace
+    reg = {"origem": origem, "i": i, "funcs": funcs}  # as funções entram no pool mesmo se a linha for descartada
+    nomes = [f["name"] for f in funcs]
+    if not funcs:
+        return reg | {"motivo": "sem funções no menu"}
+    if len({_chave_funcao(n) for n in nomes}) != len(nomes) or any(_chave_funcao(n) == "nenhuma" for n in nomes):
+        return reg | {"motivo": "nomes de função repetidos"}
+    for k, (papel_k, text) in enumerate(turnos):
+        chamadas = achar(text, nomes) if papel_k == "assistant" else None
+        if chamadas is not None:
+            break
+    else:
+        return reg | {"motivo": "sem chamada"}
+    if None in chamadas:
+        return reg | {"motivo": "chamada fora do menu"}
+    if len(set(chamadas)) > 1:
+        return reg | {"motivo": "várias funções na mesma chamada"}
+    antes = turnos[:k]
+    if any(p not in _ROTULO for p, _ in antes):
+        return reg | {"motivo": "resposta de função antes da chamada"}
+    usuario = [t for p, t in antes if p == "user"]
+    if not usuario:
+        return reg | {"motivo": "sem pedido do usuário"}
+    estado = "\n".join(f"{_ROTULO[p]}: {t}" for p, t in antes)
+    if _CJK.search(estado):
+        return reg | {"motivo": "idioma"}
+    return reg | {"gold": chamadas[0], "estado": estado, "usuario": usuario}
+
+
+def textos_bfcl(cfg: dict | None = None, base: Path | None = None, conferir: bool = True) -> list[str]:
+    """Os textos do BFCL inteiro (as 4 categorias, inclusive os casos descartados): o estado, cada fala sem o rótulo
+    e cada função com a descrição completa, com e sem o nome. É o que a descontaminação da H18 protege."""
+    from .harness import NENHUMA, bfcl_cases
+
+    out = []
+    for c in bfcl_cases(cfg, base=base, conferir=conferir, max_desc=10**9):
+        out.append(c.state)
+        out += [re.sub(r"^\w+: ", "", ln) for ln in c.state.splitlines() if ln.strip()]
+        fs = [o for o in c.options if o[0] != NENHUMA[0]]
+        out += [d for _, d in fs] + [s for s in map(_sem_nome, fs) if s.strip()]
+    return out
+
+
+def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | None = None, base: Path | None = None,
+                      bfcl_base: Path | None = None, conferir: bool = True) -> list[Case]:
+    """H18: escolha de função (ToolACE + glaive) como decisão tipada, no formato do `harness.bfcl_cases`.
+
+    - Estado: as falas até a primeira chamada de função ("Usuário: ..."). Pergunta e opção "nenhuma" do BFCL.
+    - Menu: a função chamada + k distratores (k de 3 a 7, sorteado por caso). Primeiro as outras funções do próprio
+      menu da conversa, depois as do pool comum da mesma fonte (um pool só misturaria estilos de nome e daria um
+      atalho). Nenhum distrator tem o nome da certa nem descrição parecida com a dela (cosseno TF-IDF >=
+      `similaridade_max`), para não haver duas respostas certas.
+    - "Nenhuma" no estilo Hammer: numa fração `nenhuma` dos casos (sorteio por id), a certa sai e entra mais um
+      distrator; o gabarito vira "nenhuma". O nº de opções é sempre k + 2, para não denunciar o gabarito. O sorteio é
+      por limiar no mesmo hash: os casos do braço de 10% estão todos no de 20%.
+    - Máscara (Hammer): numa fração `mascara` dos casos, os nomes de TODAS as funções do menu viram cadeias aleatórias.
+    - Descontaminação: pedido ou função que repete texto do BFCL (inteiro ou 13 palavras seguidas) sai; a função sai
+      também do pool. No fim, `purge_ngrams` confere de novo os casos montados.
+    - Split train/dev por grupo (texto do estado) com o sal de `[ferramentas]` em configs/splits.toml; texto repetido
+      fica só na primeira ocorrência. Nada é reservado: é fonte só de treino (o dev é sanidade).
+
+    `base`, `bfcl_base` e `conferir=False` só para testes."""
+    from .harness import MAX_DESC, NENHUMA, PERGUNTA_BFCL, _descricao
+
+    conf = cfg["ferramentas"]
+    salt = conf["salt"]
+    nenhuma = conf.get("nenhuma", FERRAMENTAS_NENHUMA) if nenhuma is None else nenhuma
+    mascara = conf.get("mascara", FERRAMENTAS_MASCARA) if mascara is None else mascara
+    if not (0.0 <= nenhuma < 1.0 and 0.0 <= mascara <= 1.0):
+        raise ValueError(f"frações inválidas: nenhuma={nenhuma}, mascara={mascara}")
+    kmin, kmax = conf["distratores"]
+    base = base or DATA_DIR / "ferramentas"
+    regs = []
+    for origem, spec in FERRAMENTAS.items():
+        path = base / origem / spec["arquivo"]
+        if conferir and sha256_file(path) != spec["sha256"]:
+            raise ValueError(f"{path} não é a revisão fixada de {spec['repo']} (sha256 diferente)")
+        regs += [_registro_ferramenta(origem, i, row) for i, row in enumerate(_json_ou_jsonl(path))]
+
+    prot = TextosProtegidos(textos_bfcl(cfg, base=bfcl_base, conferir=conferir), conf.get("ngrama", 13))
+    sujas = set()
+    for r in regs:  # função que repete texto do BFCL, com ou sem o nome (qualquer versão com esse nome), sai de tudo
+        for f in r["funcs"]:
+            d = _descricao(f, 10**9)
+            if prot.contem(d) or (_sem_nome((f["name"], d)).strip() and prot.contem(_sem_nome((f["name"], d)))):
+                sujas.add(_chave_funcao(f["name"]))
+    # Um pool por fonte: misturar daria um atalho de estilo (glaive em snake_case, ToolACE em "Title Case").
+    pools, tfidf = {}, {}
+    for origem in FERRAMENTAS:
+        p = {}
+        for r in regs:
+            if r["origem"] == origem:
+                for f in r["funcs"]:
+                    p.setdefault(_chave_funcao(f["name"]), (f["name"], _descricao(f, MAX_DESC)))
+        tfidf[origem] = _Tfidf([d for _, d in p.values()])
+        pools[origem] = [v for k, v in sorted(p.items()) if k not in sujas and k != "nenhuma" and not _CJK.search(v[1])]
+    vistos, cases = set(), []
+
+    for r in regs:
+        cid = f"ferramentas:{r['origem']}:{r['i']}"
+        meta = {"official_split": "train", "origem": r["origem"], "fonte": FERRAMENTAS[r["origem"]]["revision"]}
+        estado = r.get("estado", "")
+        grupo = text_group("ferramentas", estado) if estado else cid
+        motivo = r.get("motivo")
+        if motivo is None and _chave_funcao(r["gold"]) in sujas:
+            motivo = "função no BFCL"
+        if motivo is None and (prot.contem(estado) or any(prot.contem(u) for u in r["usuario"])):
+            motivo = "pedido no BFCL"
+        if motivo is None and grupo in vistos:
+            motivo = "texto repetido"
+        opcoes, gold = [NENHUMA], NENHUMA[0]
+        if motivo is None:
+            vistos.add(grupo)
+            fs = {f["name"]: (f["name"], _descricao(f, MAX_DESC)) for f in r["funcs"]}
+            certa, pool, sim = fs[r["gold"]], pools[r["origem"]], tfidf[r["origem"]]
+            usadas = {_chave_funcao(certa[0])}
+            k = kmin + min(kmax - kmin, int(bucket(cid, f"{salt}:k") * (kmax - kmin + 1)))
+            rng = random.Random(f"{salt}:{cid}")
+            proprias = [fs[n] for n in sorted(fs) if n != certa[0]]
+            rng.shuffle(proprias)
+            dist = []
+
+            def aceita(f):
+                ch = _chave_funcao(f[0])
+                return ch not in usadas and ch not in sujas and sim.cos(certa[1], f[1]) < conf["similaridade_max"]
+
+            for f in proprias:
+                if len(dist) <= k and aceita(f):
+                    dist.append(f)
+                    usadas.add(_chave_funcao(f[0]))
+            for _ in range(50 * (k + 1)):
+                if len(dist) > k or not pool:
+                    break
+                f = pool[rng.randrange(len(pool))]
+                if aceita(f):
+                    dist.append(f)
+                    usadas.add(_chave_funcao(f[0]))
+            if len(dist) <= k:
+                motivo = "poucos distratores"
+            else:
+                fab = bucket(cid, f"{salt}:nenhuma") < nenhuma
+                menu = dist[: k + 1] if fab else dist[:k] + [certa]
+                gold = NENHUMA[0] if fab else certa[0]
+                if bucket(cid, f"{salt}:mascara") < mascara:
+                    rm, novos, tomados = random.Random(f"{salt}:mascara:{cid}"), {}, {NENHUMA[0]}
+                    for nome, _ in menu:
+                        novo = NENHUMA[0]
+                        while novo in tomados:
+                            novo = rm.choice(string.ascii_lowercase) + "".join(
+                                rm.choices(string.ascii_lowercase + string.digits, k=rm.randint(5, 11)))
+                        novos[nome] = novo
+                        tomados.add(novo)
+                    menu = [(novos[n], novos[n] + d[len(n):]) for n, d in menu]
+                    gold = novos.get(gold, gold)
+                    meta["mascara"] = True
+                menu.sort(key=lambda f: hashlib.sha256(f"{salt}:{cid}:{f[0]}".encode()).hexdigest())
+                opcoes = menu + [NENHUMA]
+                meta.update({"funcao_certa": certa[0], "nenhuma_fabricada": fab, "n_funcoes": len(menu)})
+        if motivo:
+            meta["descarte"] = motivo
+        cases.append(Case(
+            id=cid, group_id=grupo, source="ferramentas", family=r["origem"],
+            split=DISCARDED if motivo else ("dev" if bucket(grupo, salt) < conf["dev_frac"] else "train"),
+            held_out=False, qtype="choice", state=estado, question=PERGUNTA_BFCL, options=opcoes, gold=gold, meta=meta,
+        ))
+    purge_ngrams(cases, prot, "texto no BFCL (checagem final)")
+    return cases
+
+
+def ferramentas_audit(cfg: dict | None = None, **kw) -> dict:
+    """Contagens do loader `ferramentas` com as frações padrão, para registro antes da H18."""
+    cfg = cfg or load_config()
+    cases = ferramentas_cases(cfg, **kw)
+    ativos = [c for c in cases if c.split != DISCARDED]
+    return {
+        "fontes": {o: {k: s[k] for k in ("repo", "revision", "licenca", "sha256")} for o, s in FERRAMENTAS.items()},
+        "config": cfg["ferramentas"], "nenhuma": kw.get("nenhuma", FERRAMENTAS_NENHUMA),
+        "linhas": dict(Counter(c.family for c in cases)),
+        "por_split": {f"{o}|{sp}": n for (o, sp), n in sorted(Counter((c.family, c.split) for c in cases).items())},
+        "descartes": {f"{o}|{m}": n for (o, m), n in sorted(Counter((c.family, c.meta.get("descarte"))
+                                                                    for c in cases if c.split == DISCARDED).items())},
+        "gabarito_nenhuma": sum(c.gold == "nenhuma" for c in ativos),
+        "mascarados": sum(bool(c.meta.get("mascara")) for c in ativos),
+        "n_opcoes": dict(sorted(Counter(len(c.options) for c in ativos).items())),
+        "funcoes_certas_distintas": len({_chave_funcao(c.meta["funcao_certa"]) for c in ativos}),
+    }
+
+
 # ---------------------------------------------------------------- provas (VestBench-Jev), só avaliação
 
 VESTBENCH = {"repo": "danielpedrozo/vestbench-jev", "revision": "64b3a109ff713c9e38018358b9fb465338d2c91d"}  # tag v1.3
@@ -518,7 +878,8 @@ LOADERS = {"felhen": felhen_cases, "telepatia": telepatia_cases, "traces": trace
 # Reservadas v2 (resultados/Antes do RLCD - E0 a M2.md): só avaliação, todas as famílias reservadas.
 NEW_SOURCES = {"f3": _f3_cases, "res2": _res2_cases}
 # Fontes só de treino (não entram em `lumi-dados resumo` nem na avaliação).
-TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, langs={"Brazilian Portuguese"})}
+TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, langs={"Brazilian Portuguese"}),
+              "ferramentas": ferramentas_cases}  # H18: escolha de função (ToolACE + glaive), descontaminada do BFCL
 # Fontes só de avaliação, fora do fine-tuning (provas). Não entram em LOADERS (nem nas auditorias de treino).
 EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
              "bfcl": _bfcl_cases, "bfcl_longo": _bfcl_longo_cases, "bfcl_precisa": _bfcl_precisa_cases,
@@ -585,6 +946,7 @@ def main(argv: list[str] | None = None) -> None:
     r = sub.add_parser("resumo")
     r.add_argument("fontes", nargs="*", default=list(LOADERS))
     sub.add_parser("auditar-eikos")
+    sub.add_parser("auditar-ferramentas")
     sub.add_parser("baixar-f3")
     sub.add_parser("auditar-f3")
     sub.add_parser("auditar-res2")
@@ -609,6 +971,8 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps(rep, indent=2, ensure_ascii=False))
     elif a.cmd == "auditar-eikos":
         print(json.dumps(eikos_audit(), indent=2, ensure_ascii=False))
+    elif a.cmd == "auditar-ferramentas":
+        print(json.dumps(ferramentas_audit(), indent=2, ensure_ascii=False))
     else:
         print(json.dumps(summary(a.fontes), indent=2, ensure_ascii=False))
 

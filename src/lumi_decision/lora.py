@@ -33,7 +33,8 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .data import LOADERS, SPLITS_CONFIG, TRAIN_ONLY, drop_eval_overlap, load_cases, load_config, training_cases
+from .data import (FERRAMENTAS_MASCARA, FERRAMENTAS_NENHUMA, LOADERS, SPLITS_CONFIG, TRAIN_ONLY, drop_eval_overlap,
+                   load_cases, load_config, training_cases)
 from .prompts import (ABSTER, LETTERS, candidate_tokens, option_char_ends, option_token_positions, order_options,
                       render, variante_treino, with_abstain)
 from .schema import Case
@@ -44,11 +45,12 @@ LORA_TARGETS = ["in_proj", "up_proj", "down_proj", "q_proj", "k_proj", "v_proj",
 # ------------------------------------------------------------------ dados
 
 def build_training_set(sources=("felhen", "telepatia", "traces"), cap_per_family: int = 4000,
-                       seed: int = 0, source_caps: dict | None = None) -> list[Case]:
+                       seed: int = 0, source_caps: dict | None = None, splits: dict | None = None) -> list[Case]:
     """Casos de treino (só split train, só famílias vistas), com teto determinístico por família.
     `source_caps` troca o teto por família de uma fonte (F3: {"felhen": 650, "f3": 1625}). Com a mesma semente,
-    o teto menor pega um prefixo da mesma ordenação: os 650 do Felhen estão entre os 1.300 do F2.1."""
-    cfg = load_config()
+    o teto menor pega um prefixo da mesma ordenação: os 650 do Felhen estão entre os 1.300 do F2.1.
+    `splits`: a configuração dos splits, se não for a do arquivo (H18: as frações do braço em `[ferramentas]`)."""
+    cfg = splits or load_config()
     out = []
     eval_cases = None
     for src in sources:
@@ -172,6 +174,16 @@ def replay_set(pool: list[Case], n: int, seed: int = 0) -> list[Case]:
 def training_set_for(cfg: "TrainConfig") -> list[Case]:
     """O conjunto de treino exatamente como o `train` monta (usado também pela contagem de orçamento)."""
     seed = cfg.seed if cfg.data_seed < 0 else cfg.data_seed
+    if cfg.novas_fontes:  # H18: fontes novas (ex.: ferramentas) por cima do --init-adapter, com replay das vistas
+        if cfg.adapt_k > 0:
+            raise ValueError("H18 (--novas-fontes) e H9 (--adapt-k) não se combinam")
+        splits = load_config()
+        if "ferramentas" in splits:  # as frações do braço valem para o loader `ferramentas`
+            splits["ferramentas"] = {**splits["ferramentas"], "nenhuma": cfg.ferramentas_nenhuma,
+                                     "mascara": cfg.ferramentas_mascara}
+        novos = build_training_set(cfg.novas_fontes, cfg.novas_cap, seed, splits=splits)
+        vistos = build_training_set(cfg.sources, cfg.cap_per_family, seed, parse_source_caps(cfg.source_caps))
+        return novos + replay_set(vistos, round(cfg.novas_replay * len(novos)), seed)
     if cfg.adapt_k > 0:  # H9: só os k grupos rotulados das famílias reservadas
         if cfg.adapt_selecao not in ("sorteio", "duvida"):
             raise ValueError(f"adapt_selecao inválida: {cfg.adapt_selecao}")
@@ -651,6 +663,11 @@ class TrainConfig:
     adapt_preds: list = field(default_factory=list)  # H9a: pastas com predicoes.jsonl do modelo de partida no pool
     adapt_faixa: int = 3        # H9a: a faixa de dúvida tem adapt_faixa × k grupos
     adapt_balancear: list = field(default_factory=list)  # H14: famílias (fonte:família) sorteadas por classe
+    novas_fontes: list = field(default_factory=list)  # H18: fontes novas (ex.: ferramentas) + replay das `sources`
+    novas_cap: int = 5000       # H18: teto por família das fontes novas (0 = todas)
+    novas_replay: float = 1.0   # H18: junta round(novas_replay × n_novos) casos vistos (`replay_set` das `sources`)
+    ferramentas_nenhuma: float = FERRAMENTAS_NENHUMA  # H18: fração com a certa tirada (gabarito "nenhuma")
+    ferramentas_mascara: float = FERRAMENTAS_MASCARA  # H18: fração com os nomes das funções mascarados
 
 
 class _Stop:
@@ -806,7 +823,9 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
         pointer = new_head(W.shape[1], cfg.head_dim, cfg.head_seed, residual=cfg.readout == "residual").to(W.device)
 
     cases = cases if cases is not None else training_set_for(cfg)
-    if cfg.adapt_k > 0:  # H9: registra os grupos usados, para a análise tirá-los da avaliação
+    # H9: registra os grupos reservados usados, para a análise tirá-los da avaliação. H18 também grava (lista vazia:
+    # nenhum grupo reservado entra), para o `scripts/analise_h9.py` comparar o braço com o h4_log do mesmo jeito.
+    if cfg.adapt_k > 0 or cfg.novas_fontes:
         (out / "adapt_grupos.json").write_text(json.dumps(adapt_registro([c for c in cases if c.held_out]), indent=1, ensure_ascii=False),
                                                encoding="utf-8")
     if cfg.abster_custo > 0:  # H5: "Não sei" vira a última opção de todo caso de treino
@@ -876,6 +895,11 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
             "congelados_max_abs_B": max(frozen.values()) if frozen else None,
             "passos_total": total, "micro_lotes_por_epoca": [len(p) for _, p, _ in epochs],
             "maior_prompt": max(len(e.ids) for e in epochs[0][0])}
+    if cfg.novas_fontes:  # H18: quanto "nenhuma" fabricado e quantos nomes mascarados entraram de fato
+        novos = [c for c in cases if c.source in cfg.novas_fontes]
+        meta["h18"] = {"novos": len(novos), "replay": len(cases) - len(novos),
+                       "nenhuma_fabricada": sum(bool(c.meta.get("nenhuma_fabricada")) for c in novos),
+                       "mascarados": sum(bool(c.meta.get("mascara")) for c in novos)}
     if rlcd:  # H15: quantos exemplos têm crédito parcial (escala) de fato
         meta["rlcd_exemplos_com_escala"] = sum(any(0 < x < 1 for x in (e.credito or [])) for e in epochs[0][0])
     if pointer is not None and pointer.residual and state["passo"] == 0:

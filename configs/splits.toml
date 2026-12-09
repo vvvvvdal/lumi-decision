@@ -48,3 +48,17 @@ grupos_dificuldade = 50
 # Ajuste 1 (15/11/2026): `restricoes_oferta` falhou no filtro de dificuldade (Lumi congelado 192/200, acima de 90%).
 # Gerador ajustado (4-5 condições, numéricas indiretas, categorias negativas) e fatia nova com este sal.
 restricoes_oferta = "lumi-decision-res2-v1-ajuste1"
+
+[ferramentas]
+# H18 (resultados/Em andamento.md): escolha de função de fora do BFCL (ToolACE + glaive-function-calling-v2), só treino.
+# Seção nova com sal próprio: as seções acima não mudam. Nada é reservado; o dev (por texto do pedido) é sanidade.
+# As frações de "nenhuma" e de máscara são do braço (lumi-treino --ferramentas-nenhuma/--ferramentas-mascara).
+salt = "lumi-decision-ferramentas-v1"
+dev_frac = 0.05
+# Distratores por caso (mínimo, máximo); no caso com "nenhuma" fabricado entra mais um no lugar da certa.
+distratores = [3, 7]
+# Distrator com descrição parecida com a da certa fica fora: cosseno de palavras com peso TF-IDF (IDF do pool da fonte).
+# Nas amostras, acima de 0,5 é quase sempre a mesma função com outro nome; 0,4 deixa margem.
+similaridade_max = 0.4
+# Descontaminação contra o BFCL: n palavras seguidas em comum.
+ngrama = 13
