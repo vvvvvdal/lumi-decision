@@ -106,3 +106,10 @@ def test_avaliar_tem_os_metodos():
     rows = _par("c0", "nenhuma", {"a": 0.5, "b": 0.2, "nenhuma": 0.3}, {"a": 0.4, "b": 0.2, "nenhuma": 0.4})
     nomes = [m for m, _, _ in ci.avaliar(rows, rows)]
     assert nomes == ["original", "media_ordens", "pride2", "vies_nenhuma", "pride2+vies"]
+
+
+def test_poucos_pega_n_casos_com_as_duas_ordens():
+    rows = [r for i in range(10) for r in _par(f"c{i}", "a", {"a": 0.6, "b": 0.3, "nenhuma": 0.1},
+                                               {"a": 0.6, "b": 0.3, "nenhuma": 0.1})]
+    sel = ci.poucos(rows, 3)
+    assert len(sel) == 6 and len({r["case_id"] for r in sel}) == 3

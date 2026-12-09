@@ -48,6 +48,13 @@ def metade_ajuste(case_id: str) -> bool:
     return int(hashlib.sha256(f"fase0:{case_id}".encode()).hexdigest(), 16) % 2 == 0
 
 
+def poucos(rows, n: int) -> list[dict]:
+    """Só os n primeiros casos (com todas as ordens) na ordem do hash: ajuste com poucos rótulos (ex.: 25)."""
+    ids = sorted({r["case_id"] for r in rows}, key=lambda c: hashlib.sha256(f"fase0n:{c}".encode()).hexdigest())[:n]
+    sel = set(ids)
+    return [r for r in rows if r["case_id"] in sel]
+
+
 def _renorm(r: dict, w: dict) -> dict:
     s = sum(w.values())
     p = {k: v / s for k, v in w.items()} if s > 0 else dict(r["probs"])
@@ -154,9 +161,11 @@ def avaliar(rows_ajuste, rows_aval) -> list[tuple[str, list[dict], str]]:
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("pares", nargs="*", default=PADRAO, help="NOME=dev.jsonl[,calib.jsonl]")
+    p.add_argument("--n-ajuste", type=int, default=0, help="usa só n casos do conjunto de ajuste (0 = todos)")
     p.add_argument("--out", default="")
     a = p.parse_args(argv)
-    L = ["# Fase 0c: correções na inferência, sem treino", "",
+    L = ["# Fase 0c: correções na inferência, sem treino"
+         + (f" (ajuste com {a.n_ajuste} casos)" if a.n_ajuste > 0 else ""), "",
          "| rodada | método | nota | n | acurácia | ECE | viés de ordem | acerto com função | acerto quando é \"nenhuma\" "
          "| diz \"nenhuma\" sem ser |", "|---|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     for par in a.pares:
@@ -171,6 +180,8 @@ def main(argv=None):
         else:
             ajuste = [r for r in dev if metade_ajuste(r["case_id"])]
             aval = [r for r in dev if not metade_ajuste(r["case_id"])]
+        if a.n_ajuste > 0:
+            ajuste = poucos(ajuste, a.n_ajuste)
         for met, rows, nota in avaliar(ajuste, aval):
             m = a17.medir(rows)
             alvo = alvo_nenhuma(rows)

@@ -407,3 +407,44 @@ semente.
 No `bfcl_longo` (descrições longas) o `lumi_h4` tinha dado números idênticos ao Lumi: a rodada era de 04/12, anterior
 ao conserto do adaptador. Refeita em 07/12 pela implementação nativa, as respostas mudam em 386 de 4.736 e o
 resultado repete o do BFCL normal: empate (Lumi 79,9%, `lumi_h4` 80,1%).
+
+## Fase 0: diagnóstico antes de treinar de novo
+
+Sem treino, só com dados e predições que já existiam (`slurm/fase0.sbatch`, saídas em `analises/fase0_*.md`).
+
+**"Nenhuma" quase não existe no treino.** No conjunto do `h4_log` (20.350 casos), a certa é "nenhuma" em 1,1% (219
+casos): 0% no Felhen, 3,6% na Telepatia e 30,4% no traces, que tem só 276 casos. Os decision models usam ~10%. Isso
+explica o SFT piorar no `live_irrelevance` (H17).
+
+**Não há vazamento no treino curto.** Nas 34 rodadas com `adapt_grupos.json` (H9 a H15), nenhum grupo de treino está
+no `test`. O pool pode pegar `descartado`, mas na prática os grupos sorteados vieram todos do `train`. Não mudei o
+código.
+
+**Um viés no "nenhuma" fecha quase todo o buraco no BFCL.** Somando b ao logit da opção "nenhuma", com b ajustado
+numa metade dos casos e medido na outra:
+
+| BFCL (metade de avaliação) | Acerto | ECE | Acerto com função | Acerto quando é "nenhuma" | Diz "nenhuma" sem ser |
+|---|---:|---:|---:|---:|---:|
+| `lumi_h4` | 80,3% | 0,077 | 95,5% | 63,7% | 0,2% |
+| `lumi_h4` + viés (b = +2,75) | 86,5% | 0,017 | 88,5% | 84,3% | 8,2% |
+| Lumi + viés (b = +2,00) | 83,5% | 0,043 | 84,0% | 82,9% | 11,3% |
+| `decider-4b` (H17b, sem ajuste) | 87,2% | 0,032 | 96,2% | 77,1% | 1,9% |
+
+No Qwen e no Gemma o mesmo viés quase não muda nada (+0,6 e +0,1), porque eles dão quase 100% para a escolha. O
+Lumi sabe que a função não serve, mas dá pouco peso ao "nenhuma", como esperado de quem treinou com 1,1% dele.
+
+Pelo motivo certo? Em parte não: metade do BFCL é "nenhuma", e o b foi ajustado no próprio BFCL, então ele aprende
+essa proporção. O preço aparece no "diz nenhuma sem ser", de 0,2% para 8,2%, o erro que o jev-gateway chama de
+perigoso. Os decision models não receberam ajuste nenhum. Para valer como receita, o b precisa vir de poucos rótulos
+ou de outra fonte.
+
+**Média das 2 ordens:** +1,0 a +1,5 ponto no BFCL e +2,8 na Telepatia, com custo ×2. **PriDe com 2 ordens:** quase
+nada (±0,5).
+
+**Viés de ordem.** Os decision models trocam a resposta ao inverter as opções em 0% (Clef), 1,2% a 1,8% (strands,
+pplx, d1) e 3,0% (decider). O Lumi troca em 12,7%, o `lumi_h4` em 8,9% e, na Telepatia, o `h4_log` em 24,7%.
+Embaralhar a ordem no treino reduz, mas fica de 3 a 10 vezes acima deles. Os decision models também são mais
+calibrados que o Lumi no BFCL: ECE 0,032 no decider e 0,061 no d1, contra 0,073 no Lumi.
+
+Falta ler à mão os erros do "nenhuma" (`analises/fase0_erros_nenhuma.md`).
+

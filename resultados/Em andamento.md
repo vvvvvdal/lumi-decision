@@ -9,19 +9,14 @@ temperatura, como eu; a diferença é dado: de 1,6M a 17M exemplos, de 100 a 200
 em ~10% das perguntas e dados de ferramenta (glaive, ToolACE). A literatura vai no mesmo sentido (Hammer
 2410.04587, When2Call 2504.18851, PIF 2406.01026, PriDe 2309.03882, ProMoT 2211.00635). Ordem:
 
-### Fase 0: diagnóstico sem treino (`slurm/fase0.sbatch`)
+### Fase 0: feita (resultado em `Experimentos.md`)
 
-- 0a. Quanto "nenhuma" existe no treino do `h4_log` (`scripts/contar_nenhuma.py`). Se for raro, explica o −5,1 no
-  `live_irrelevance`.
-- 0b. O treino curto (H9 em diante) tira grupos do `descartado`, que nas reservadas do Felhen é texto do `test`
-  (`scripts/checar_vazamento_h9.py`). O `dev` está limpo, porque as análises tiram esses grupos dos dois lados; o
-  risco é para o `test`, que ainda não usei. Se houver interseção, corrijo o pool antes de qualquer conta no `test`.
-- 0c. Correções na inferência sobre predições que já existem (`scripts/correcoes_inferencia.py`): média das 2 ordens,
-  tirar o viés de posição das letras (PriDe com 2 ordens) e um viés no "nenhuma" ajustado no calib. Mostra quanto do
-  buraco é só limiar ou viés.
-- 0d. Viés de ordem dos decision models da H17b, para comparar com o do Lumi (12,7%).
-- 0e. Ler à mão 30 erros do Lumi no "nenhuma" do BFCL (`scripts/erros_nenhuma.py`): a Epoch achou rótulo invertido em
-  2 de 5 itens auditados de `irrelevance`.
+"Nenhuma" é a certa em só 1,1% do treino; não há vazamento no treino curto; um viés no "nenhuma" leva o `lumi_h4` de
+80,3% para 86,5% no BFCL, mas ajustado no próprio BFCL; o viés de ordem do Lumi é de 3 a 10 vezes o dos decision
+models. Falta ler os erros do "nenhuma" à mão (0e).
+
+Consequência para a H18: além do `lumi_h4`, comparo os braços com o `lumi_h4` + viés no "nenhuma" ajustado com 25
+rótulos do BFCL, o mesmo número da recalibração da receita. Se o treino não ganhar disso, o ajuste barato basta.
 
 ### H18: ferramentas e "nenhuma" no treino
 
