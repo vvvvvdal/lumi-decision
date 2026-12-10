@@ -5,6 +5,7 @@
 - `bfcl_cases`: escolher a função certa no BFCL (Berkeley Function Calling Leaderboard, v3), categorias `multiple`,
   `live_multiple`, `irrelevance` e `live_irrelevance`. Opções = as funções oferecidas (nome + descrição) e
   "nenhuma"; o gabarito é a função da resposta esperada, ou "nenhuma" nas categorias de irrelevância.
+  Com `fixacao=BFCL_PT`, a mesma coisa no BFCL v3 com os pedidos traduzidos para pt-PT (fonte `bfcl_pt`).
 """
 
 from __future__ import annotations
@@ -34,6 +35,20 @@ BFCL_SHA256 = {
     "possible_answer/BFCL_v3_multiple.json": "244e00ce9395df948bcafc7bee64e8f9c87ef70887587d83cae45b13699f3047",
     "possible_answer/BFCL_v3_live_multiple.json": "97e90d59c5bd76c55a2920ce93e5566e9046307d3f558578f085f9d3a56c3084",
 }
+# BFCL v3 com os pedidos do usuário traduzidos para pt-PT (gemma-4-31B-it); funções (nomes e descrições) e gabaritos
+# iguais aos do inglês, mesmos ids. Tirou os casos que falharam na checagem da tradução (multiple 197/200,
+# live_multiple 1010/1053, irrelevance 238/240, live_irrelevance 852/882). Mensagens de sistema ficam em inglês.
+BFCL_PT = {"repo": "jgalego/bfcl-pt-pt", "revision": "1df66cf0e2f9c75ef169744c953ae9eef8ea78a9",
+           "licenca": "Apache-2.0"}
+BFCL_PT_SHA256 = {
+    "BFCL_v3_multiple.json": "10f12326864fc4c9c9e4ac824fc88649aaa0a2102f0a698501de90e786221d10",
+    "BFCL_v3_live_multiple.json": "ac434910bceb74d0cc7e1eeb24e8d77e203b6f0d09ad461d58cdc76be25ad788",
+    "BFCL_v3_irrelevance.json": "3950cb996337ca28e77f12e568f14625d8efdac0b5f3f092f8e5b24013c65101",
+    "BFCL_v3_live_irrelevance.json": "0817b4755469bb1c5106fe6620ec57f4651ae18a6b784dc0bb2b728c79b79960",
+    "possible_answer/BFCL_v3_multiple.json": "8f13723b4b380496710484fe6ff931146903a2a7cedab6e7efeffe2e85a146d4",
+    "possible_answer/BFCL_v3_live_multiple.json": "74496458f5003fecbf39f59c4066a48f4171fb242361f64b7d02c503441b8b09",
+}
+SHA256_FIXADOS = {"bfcl": BFCL_SHA256, "bfcl_pt": BFCL_PT_SHA256}  # conferidos no `lumi-dados baixar`
 NENHUMA = ("nenhuma", "Nenhuma: nenhuma das funções serve para este pedido.")
 PERGUNTA_BFCL = ("Qual função o assistente deve chamar para atender este pedido? Se nenhuma das funções servir, "
                  "escolha a opção \"nenhuma\".")
@@ -58,15 +73,17 @@ def _estado(turnos) -> str:
 
 
 def bfcl_cases(cfg: dict | None = None, base: Path | None = None, conferir: bool = True, max_desc: int = MAX_DESC,
-               fonte: str = "bfcl") -> list[Case]:
-    """Casos de avaliação do BFCL. `base` só para testes (padrão: `data/bfcl`). Casos com funções repetidas, com o
-    gabarito fora do menu, sem nenhuma função ou com mais opções do que letras viram `descartado` com o motivo."""
+               fonte: str = "bfcl", fixacao: dict = BFCL, sha256: dict = BFCL_SHA256,
+               prefixo: str = "bfcl") -> list[Case]:
+    """Casos de avaliação do BFCL. `base`: a pasta dos arquivos (padrão: `data/bfcl`). `fixacao` e `sha256`: a revisão
+    e o sha256 de cada arquivo (padrão: o BFCL em inglês). Ids `<prefixo>:<id do BFCL>`. Casos com funções repetidas,
+    com o gabarito fora do menu, sem nenhuma função ou com mais opções do que letras viram `descartado` com o motivo."""
     base = base or DATA_DIR / "bfcl"
     cases = []
     for fam, (arq, arq_gab) in BFCL_ARQUIVOS.items():
         for a in filter(None, (arq, arq_gab)):
-            if conferir and sha256_file(base / a) != BFCL_SHA256[a]:
-                raise ValueError(f"{base / a} não é o arquivo da revisão fixada do BFCL (sha256)")
+            if conferir and sha256_file(base / a) != sha256[a]:
+                raise ValueError(f"{base / a} não é o arquivo da revisão fixada de {fixacao['repo']} (sha256)")
         gab = {}
         if arq_gab:
             for r in _linhas(base / arq_gab):
@@ -85,11 +102,11 @@ def bfcl_cases(cfg: dict | None = None, base: Path | None = None, conferir: bool
                 motivo = f"mais de {len(LETTERS)} opções"
             elif gold not in {o[0] for o in opcoes}:
                 motivo = "gabarito fora do menu"
-            meta = {"fonte": BFCL["revision"], "n_funcoes": len(funcs)}
+            meta = {"fonte": fixacao["revision"], "n_funcoes": len(funcs)}
             if motivo:
                 meta["descarte"] = motivo
             cases.append(Case(
-                id=f"bfcl:{r['id']}", group_id=f"bfcl:{r['id']}", source=fonte, family=fam,
+                id=f"{prefixo}:{r['id']}", group_id=f"{prefixo}:{r['id']}", source=fonte, family=fam,
                 split=DISCARDED if motivo else "dev", held_out=True, qtype="choice", state=_estado(r["question"]),
                 question=PERGUNTA_BFCL, options=opcoes, gold=gold if not motivo or gold in nomes else NENHUMA[0],
                 meta=meta,

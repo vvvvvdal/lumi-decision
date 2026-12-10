@@ -61,6 +61,14 @@ SOURCES = {
                   "BFCL_v3_live_irrelevance.json", "possible_answer/BFCL_v3_multiple.json",
                   "possible_answer/BFCL_v3_live_multiple.json"],
     },
+    # H17 (Apache-2.0): o mesmo BFCL v3 com os pedidos em pt-PT; só avaliação. Ver `harness.BFCL_PT`.
+    "bfcl_pt": {
+        "repo": "jgalego/bfcl-pt-pt", "repo_type": "dataset",
+        "revision": "1df66cf0e2f9c75ef169744c953ae9eef8ea78a9",
+        "files": ["BFCL_v3_multiple.json", "BFCL_v3_live_multiple.json", "BFCL_v3_irrelevance.json",
+                  "BFCL_v3_live_irrelevance.json", "possible_answer/BFCL_v3_multiple.json",
+                  "possible_answer/BFCL_v3_live_multiple.json"],
+    },
     "lumi": {
         "repo": "ceia-br/lumi-4b", "repo_type": "model",
         "revision": "27b30f40b930fd05cee5e1c1f8790f70fa5b816d",
@@ -86,6 +94,8 @@ def sha256_file(path: Path) -> str:
 def download(names: list[str] | None = None) -> list[dict]:
     from huggingface_hub import hf_hub_download
 
+    from .harness import SHA256_FIXADOS
+
     records = []
     for name in names or list(SOURCES):
         spec = SOURCES[name]
@@ -93,8 +103,12 @@ def download(names: list[str] | None = None) -> list[dict]:
         for filename in spec["files"]:
             path = Path(hf_hub_download(spec["repo"], filename, repo_type=spec["repo_type"],
                                         revision=spec["revision"], local_dir=dest))
+            sha = sha256_file(path)
+            esperado = SHA256_FIXADOS.get(name, {}).get(filename)
+            if esperado and sha != esperado:
+                raise ValueError(f"{path}: sha256 {sha}, esperado {esperado} (revisão {spec['revision']})")
             records.append({"source": name, "repo": spec["repo"], "revision": spec["revision"],
-                            "file": filename, "bytes": path.stat().st_size, "sha256": sha256_file(path)})
+                            "file": filename, "bytes": path.stat().st_size, "sha256": sha})
             print(f"{name}: {filename}", flush=True)
     manifest = DATA_DIR / "manifesto.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
@@ -982,6 +996,12 @@ def _bfcl_longo_cases(cfg: dict) -> list[Case]:
     return bfcl_cases(cfg, max_desc=MAX_DESC_LONGO, fonte="bfcl_longo")
 
 
+def _bfcl_pt_cases(cfg: dict) -> list[Case]:
+    from .harness import BFCL_PT, BFCL_PT_SHA256, bfcl_cases
+    return bfcl_cases(cfg, base=DATA_DIR / "bfcl_pt", fonte="bfcl_pt", fixacao=BFCL_PT, sha256=BFCL_PT_SHA256,
+                      prefixo="bfcl_pt")
+
+
 def _bfcl_precisa_cases(cfg: dict) -> list[Case]:
     from .harness import bfcl_precisa_cases
     return bfcl_precisa_cases(cfg)
@@ -1001,7 +1021,8 @@ TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, lan
               "ferramentas": ferramentas_cases}  # H18: escolha de função (ToolACE + glaive), descontaminada do BFCL
 # Fontes só de avaliação, fora do fine-tuning (provas). Não entram em LOADERS (nem nas auditorias de treino).
 EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
-             "bfcl": _bfcl_cases, "bfcl_longo": _bfcl_longo_cases, "bfcl_precisa": _bfcl_precisa_cases,
+             "bfcl": _bfcl_cases, "bfcl_longo": _bfcl_longo_cases, "bfcl_pt": _bfcl_pt_cases,
+             "bfcl_precisa": _bfcl_precisa_cases,
              "roteamento": _roteamento_cases}  # H17: escolher a função (src/lumi_decision/harness.py)
 
 

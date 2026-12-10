@@ -21,7 +21,7 @@ import numpy as np
 from lumi_decision import metrics
 
 RAIZ = Path(__file__).resolve().parents[1]
-FONTES = ("bfcl", "traces")
+FONTES = ("bfcl", "bfcl_pt", "traces")  # bfcl_pt: o BFCL com os pedidos em pt-PT (harness.BFCL_PT)
 
 
 def carregar(p: Path) -> list[dict]:
@@ -144,7 +144,7 @@ def main(argv=None):
           "|---|---|---:|---:|---:|"]
     t4 = ["| fonte | modelo | checagem dupla | limiar | decide sozinho | acerto quando decide |",
           "|---|---|---|---:|---:|---:|"]
-    for fonte in ("bfcl", "bfcl_longo"):
+    for fonte in ("bfcl", "bfcl_longo", "bfcl_pt"):
         for m in modelos:
             f = Path(a.runs) / f"{a.prefixo}_{m}_{fonte}" / "predicoes.jsonl"
             if not f.exists():
