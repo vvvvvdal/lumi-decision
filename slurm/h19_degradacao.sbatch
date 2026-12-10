@@ -39,7 +39,7 @@ if [ "$N" -gt 0 ]; then
   OUT="runs/h19s_${NOME}"; BASE=runs/h19s_lumi
   EXTRA="--n-docs $N --n-gerativo $N --por-familia $N --overwrite"
 else
-  OUT="runs/h19_${NOME}"; BASE=runs/h19_lumi
+  OUT="runs/h19${H19_SUF:-}_${NOME}"; BASE="runs/h19${H19_SUF:-}_lumi"  # H19_SUF: outra pasta (ex.: ENEM com 763)
   EXTRA="--n-docs ${H19_DOCS:-256} --n-gerativo ${H19_NGEN:-300} --por-familia ${H19_POR_FAMILIA:-0}"
 fi
 [ -f data/h19/fineweb2_por_test.jsonl ] || { echo ">> falta data/h19/fineweb2_por_test.jsonl (rode o 'preparar' no PC e copie)"; exit 1; }
