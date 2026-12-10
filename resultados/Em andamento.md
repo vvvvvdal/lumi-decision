@@ -43,10 +43,11 @@ Critério, escrito antes de rodar. Passa se o melhor braço cumprir as quatro:
 Pelo motivo certo? A taxa de "diz nenhuma quando havia função" não pode subir junto, e o ganho tem que aparecer
 também no `live_multiple`, não só no `multiple`.
 
-### H19: degradação (feita no `lumi_h4`; rodando no `n10e10`, job 39118)
+### H19: degradação (feita no `lumi_h4` e no `n10e10`)
 
-Com w = 1 o `lumi_h4` degrada (−5,2 no ENEM com geração); com w = 0,5 não vi queda e ficam 85% do ganho nas
-vistas.
+Com w = 1 os dois degradam no ENEM com geração (−5,2 e −4,3). No `lumi_h4`, w = 0,5 não perde nada. No `n10e10`,
+w = 0,5 dá 86,8% no BFCL e recupera as reservadas da Telepatia, mas cai 2,7 no ENEM (inconclusivo); só w = 0,25 fica
+sem perda.
 
 Plano original:
 

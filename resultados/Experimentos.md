@@ -522,5 +522,28 @@ w = 0 traz os valores absolutos; as outras, a diferença para ela.
   queda", não "não há queda".
 - No BFCL o peso quase não importa (80,0% a 80,4%).
 
-A H19 no `n10e10` está rodando (job 39118, mesma varredura).
+### H19 no `n10e10`
+
+O `n10e10` degrada mais que o `lumi_h4`, e não existe um peso que fique bom em tudo. Mesma varredura (job 39118,
+`runs/h19_lumi_h18_n10e10/resumo.md`). Diferenças contra o Lumi original:
+
+| w | Perplexidade | ENEM com geração | ENEM por letras | BFCL | Felhen vistas | Telepatia vistas | Telepatia reservadas | Veredito |
+|---|---|---|---|---:|---:|---:|---:|---|
+| 0,25 | +0,1% | +0,7 [−2,2; +3,5] | −1,0 [−2,7; +0,8] | 83,7 (+3,6) | +8,7 | +11,5 | +5,0 | inconclusivo |
+| 0,5 | +0,6% | −2,7 [−5,7; +0,2] | −3,3 [−5,5; −1,2] | 86,8 (+6,7) | +13,3 | +20,5 | +5,9 | inconclusivo |
+| 0,75 | +1,3% | −2,0 [−5,8; +1,8] | −5,0 [−7,8; −2,0] | 88,8 (+8,7) | +15,1 | +23,7 | +2,9 | inconclusivo |
+| 1 | +2,5% | **−4,3 [−8,3; −0,7]** | −6,5 [−9,5; −3,3] | 89,7 (+9,6) | +15,0 | +24,9 | −0,4 | **degrada** |
+
+- Com w = 1 degrada como o `lumi_h4` no ENEM (−4,3 contra −5,2), e a perplexidade sobe o dobro (+2,5% contra +1,1%),
+  ainda longe do limite de 5%.
+- A perda nas reservadas da Telepatia é do peso cheio. Com w = 0,5 elas ficam 5,9 acima do Lumi, contra −0,4 com
+  w = 1. Diminuir o peso recupera parte da transferência.
+- Com w = 0,5 o BFCL fica em 86,8%, praticamente o do `decider-4b` (87,2%), mas o ENEM com geração cai 2,7, com o IC
+  encostando no zero. No `lumi_h4` o mesmo w = 0,5 não perdia nada; os dados de ferramenta puxam o modelo para mais
+  longe.
+- Com w = 0,25 quase não há perda (ENEM +0,7, letras −1,0), e ainda ganha +3,6 no BFCL e +5,0 nas reservadas da
+  Telepatia.
+
+Pelo motivo certo? Não medi a ECE nem o "diz nenhuma sem ser" por peso; o resumo só traz acerto. Com 300 questões o IC
+do ENEM tem ±3 pontos: para decidir entre 0,25 e 0,5 preciso das 763.
 
