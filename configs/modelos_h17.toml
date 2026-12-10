@@ -82,3 +82,17 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e10m33/adapter"
+
+[lumi_h21_b01]  # H21: n10e10 + âncora em texto (KL para o Lumi original em FineWeb-2 PT), beta 0,1
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10_b01/adapter"
+
+[lumi_h21_b1]  # H21: n10e10 + âncora em texto, beta 1
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10_b1/adapter"

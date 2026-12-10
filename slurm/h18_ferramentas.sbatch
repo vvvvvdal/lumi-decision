@@ -16,6 +16,9 @@
 # Uso:      sbatch slurm/h18_ferramentas.sbatch n10 [args extras do lumi-treino, ex.: --novas-cap 3000]
 # Sanidade: H18_N=20 sbatch slurm/h18_ferramentas.sbatch n10 --novas-cap 300 --max-steps 20 --save-every 10
 #           -> runs/h18s_n10 (20 passos; avalia 20 casos por família; sem comparação com o h4_log)
+# H21 (âncora em texto, KL para o Lumi original em FineWeb-2 PT):
+#           sbatch slurm/h18_ferramentas.sbatch n10e10 --ancora-texto-beta 0.1   -> runs/h18_n10e10_b01
+#           (H18_SUF=_x troca o sufixo; com beta > 0 e sem o arquivo da âncora, falha logo no começo do job)
 # Reentrante como o e3_lora_h2: perto do limite de tempo salva o checkpoint; ressubmeta o MESMO comando.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"
@@ -27,14 +30,28 @@ NENHUMA=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[1]}/100}")
 ESCLARECER=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[3]:-0}/100}")
 MASCARA=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[5]:-0}/100}")
 INIT=runs/h4_log/adapter
+# H21: âncora em texto. Lê --ancora-texto-beta / --ancora-texto-arquivo dos argumentos extras (que vão inteiros ao
+# treino) só para checar o arquivo e nomear a pasta; com beta > 0 o sufixo padrão é _b<beta sem ponto> (0.1 -> _b01).
+BETA=0; ANCORA=data/h19/fineweb2_por_ancora.jsonl; prev=""
+for a in "$@"; do
+  case "$prev" in --ancora-texto-beta) BETA="$a";; --ancora-texto-arquivo) ANCORA="$a";; esac
+  case "$a" in --ancora-texto-beta=*) BETA="${a#*=}";; --ancora-texto-arquivo=*) ANCORA="${a#*=}";; esac
+  prev="$a"
+done
+ANCORA_ON=$(LC_ALL=C awk "BEGIN{print ($BETA > 0) ? 1 : 0}") || { echo ">> --ancora-texto-beta inválido: $BETA"; exit 2; }
+SUF="${H18_SUF-}"
+if [ "$ANCORA_ON" = 1 ]; then
+  [ -f "$ANCORA" ] || { echo ">> --ancora-texto-beta $BETA, mas falta o arquivo da âncora: $ANCORA"; exit 2; }
+  [ -n "$SUF" ] || SUF="_b${BETA//./}"
+fi
 N="${H18_N:-0}"
 if [ "$N" -gt 0 ]; then
-  OUT="runs/h18s_$BRACO"; SEL="--per-family $N"; DEV="--per-family $N"
+  OUT="runs/h18s_$BRACO$SUF"; SEL="--per-family $N"; DEV="--per-family $N"
 else
-  OUT="runs/h18_$BRACO"; SEL=""; DEV="--per-family ${H18_DEV:-500}"
+  OUT="runs/h18_$BRACO$SUF"; SEL=""; DEV="--per-family ${H18_DEV:-500}"
 fi
 [ -f "$INIT/adapter_model.safetensors" ] || { echo ">> falta $INIT/adapter_model.safetensors (adaptador do h4_log)"; exit 2; }
-echo ">> braço $BRACO: nenhuma=$NENHUMA esclarecer=$ESCLARECER mascara=$MASCARA -> $OUT"
+echo ">> braço $BRACO: nenhuma=$NENHUMA esclarecer=$ESCLARECER mascara=$MASCARA âncora_beta=$BETA -> $OUT"
 nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used --format=csv
 lumi_gpu_smoke || exit 1
 

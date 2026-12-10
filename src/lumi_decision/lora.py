@@ -18,6 +18,9 @@ Ordem das opções: sorteada por exemplo e por época (`shuffle<semente+época>`
 Alvos do LoRA no Nemotron-H nativo: `in_proj` do Mamba, `up_proj`/`down_proj` do MLP, `q/k/v/o_proj` da
 atenção. NÃO `out_proj` do Mamba: no treino o kernel fundido recebe `self.out_proj.weight` direto e um LoRA
 ali não receberia gradiente (conferido no transformers 5.22.2; o E2 checa de novo).
+
+H21 (âncora em texto, `--ancora-texto-beta` > 0): a cada atualização, + beta · KL(p_Lumi || p_modelo) médio por
+posição em documentos do FineWeb-2 PT (`ancora_texto_loss`), com p_Lumi = o modelo com o adaptador desligado.
 """
 
 from __future__ import annotations
@@ -595,6 +598,89 @@ def batch_loss(model, batch: list[Example], pad_id: int, head_fp32=None, pointer
     return torch.stack(losses).sum(), hits, mass / len(batch)
 
 
+# ------------------------------------------------------------------ H21: âncora em texto
+
+ANCORA_TEXTO_ARQUIVO = "data/h19/fineweb2_por_ancora.jsonl"
+
+
+def ancora_caminho(arquivo: str) -> Path:
+    """Caminho relativo vale a partir da raiz do repositório (como o resto de `data/`)."""
+    from . import REPO_ROOT
+
+    p = Path(arquivo)
+    return p if p.is_absolute() else REPO_ROOT / p
+
+
+def ancora_docs(path, seed: int) -> list[dict]:
+    """H21: os documentos da âncora (`{"id","text",...}` por linha) na ordem do rodízio, por hash da semente."""
+    docs = [json.loads(linha) for linha in Path(path).read_text(encoding="utf-8").splitlines() if linha.strip()]
+    if not docs:
+        raise ValueError(f"nenhum documento em {path}")
+    return sorted(docs, key=lambda d: hashlib.sha256(f"{seed}:ancora:{d['id']}".encode()).hexdigest())
+
+
+def ancora_lote(docs: list, passo: int, lote: int) -> list:
+    """Os `lote` documentos do passo `passo` (0, 1, ...): rodízio pela ordem de `ancora_docs`, recomeça no fim.
+    Depende só do passo, então retomar do checkpoint pega os mesmos documentos."""
+    return [docs[(passo * lote + j) % len(docs)] for j in range(lote)]
+
+
+def ancora_ids(tokenize, texto: str, max_tokens: int, bos=None) -> list[int]:
+    """Como a perplexidade da H19 (`scripts/h19_degradacao.py`): os primeiros `max_tokens` tokens, BOS na frente."""
+    ids = list(tokenize(texto))[:max_tokens]
+    return ([bos] + ids) if isinstance(bos, int) else ids
+
+
+def kl_texto(model, ids: list[int], head_fp32, bloco: int = 256):
+    """H21: soma, nas posições do documento, de KL(p_Lumi || p_modelo) sobre o vocabulário inteiro, e o nº de
+    posições. p_Lumi = o modelo com o adaptador DESLIGADO (`disable_adapter`: tira todo o LoRA, inclusive o que veio do
+    --init-adapter, ou seja, o Lumi original), em modo eval e sem gradiente; p_modelo = com o adaptador, no modo em que
+    o modelo estiver (no treino, com o dropout do LoRA), com gradiente.
+
+    Uma sequência por vez, sem padding (o Lumi não repassa a máscara aos mixers), `use_cache=False` como no treino.
+    O LM head em FP32 é aplicado em blocos de `bloco` posições, como o `nll_doc` da H19: [bloco, vocabulário] por vez."""
+    import torch
+
+    body, W = body_and_head(model)
+    x = torch.tensor([ids], device=W.device)
+    m = torch.ones_like(x)
+
+    def estados():
+        out = body(input_ids=x, attention_mask=m, use_cache=False)
+        return (out[0] if isinstance(out, tuple) else out.last_hidden_state)[0]
+
+    was = model.training
+    model.eval()  # a referência é o Lumi determinístico (sem dropout), como o `ref_scores` da H15
+    try:
+        with torch.no_grad(), model.disable_adapter():
+            h_ref = estados()
+    finally:
+        model.train(was)
+    h = estados()
+    Wf = head_fp32 if head_fp32 is not None else W.float()
+    total = h.new_zeros((), dtype=torch.float32)
+    for i in range(0, len(ids), bloco):
+        with torch.no_grad():
+            lp_ref = torch.log_softmax(h_ref[i: i + bloco].float() @ Wf.T, dim=-1)
+        lp = torch.log_softmax(h[i: i + bloco].float() @ Wf.T, dim=-1)
+        total = total + (lp_ref.exp() * (lp_ref - lp)).sum()
+    return total, len(ids)
+
+
+def ancora_texto_loss(model, docs_ids: list[list[int]], head_fp32, beta: float, bloco: int = 256):
+    """H21: beta · (média por posição, juntando os documentos do lote, de KL(p_Lumi || p_modelo)). Devolve
+    (termo da perda, KL médio). Documento com menos de 1 token não entra."""
+    docs_ids = [d for d in docs_ids if len(d) >= 1]
+    if not docs_ids:
+        raise ValueError("lote da âncora sem tokens")
+    soma, n = 0.0, 0
+    for ids in docs_ids:
+        s, k = kl_texto(model, ids, head_fp32, bloco)
+        soma, n = soma + s, n + k
+    kl = soma / n
+    return beta * kl, float(kl.detach())
+
+
 def apply_lora(model, r: int = 16, alpha: int = 32, dropout: float = 0.05, targets=None):
     from peft import LoraConfig, get_peft_model
 
@@ -669,6 +755,14 @@ class TrainConfig:
     ferramentas_nenhuma: float = FERRAMENTAS_NENHUMA  # H18: fração com a certa tirada (gabarito "nenhuma")
     ferramentas_mascara: float = FERRAMENTAS_MASCARA  # H18: fração com os nomes das funções mascarados
     ferramentas_esclarecer: float = FERRAMENTAS_ESCLARECER  # H18b: fração de "nenhuma" natural (falta info)
+    ancora_texto_beta: float = 0.0  # H21: peso do KL(p_Lumi || p_modelo) em texto português; 0 = desligado
+    ancora_texto_tokens: int = 512  # H21: primeiros tokens de cada documento da âncora
+    ancora_texto_lote: int = 2      # H21: documentos da âncora por atualização
+    ancora_texto_arquivo: str = ANCORA_TEXTO_ARQUIVO  # H21: jsonl {"id","text",...} (relativo à raiz do repo)
+
+
+# Campos acrescentados depois de haver checkpoints: na retomada, o que falta no checkpoint antigo vale o padrão.
+CAMPOS_NOVOS = ("ancora_texto_beta", "ancora_texto_tokens", "ancora_texto_lote", "ancora_texto_arquivo")
 
 
 class _Stop:
@@ -774,6 +868,8 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
         raise ValueError("H13 (--variar-prompt) só com --readout letras: a pointer head assume o prompt de sempre")
     if cfg.readout not in ("letras", "ponteiro", "residual"):
         raise ValueError(f"readout desconhecido: {cfg.readout}")
+    if cfg.ancora_texto_beta < 0 or cfg.ancora_texto_tokens < 1 or cfg.ancora_texto_lote < 1:
+        raise ValueError("H21: --ancora-texto-beta >= 0, --ancora-texto-tokens >= 1 e --ancora-texto-lote >= 1")
     rlcd = cfg.loss.startswith("rlcd")
     if rlcd and cfg.readout != "letras":
         raise ValueError("H15 (--loss rlcd*) só com --readout letras")
@@ -854,6 +950,20 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
         schedule = schedule[: cfg.max_steps]
     total = len(schedule)
     fp = data_fingerprint(cases, [p for _, p, _ in epochs])
+    anc_docs, anc_info = None, None
+    if cfg.ancora_texto_beta > 0:  # H21: só aqui o arquivo é lido; desligada, nada muda (nem o hash dos dados)
+        anc_path = ancora_caminho(cfg.ancora_texto_arquivo)
+        anc_sha = hashlib.sha256(anc_path.read_bytes()).hexdigest()
+        anc_docs = ancora_docs(anc_path, cfg.seed)
+        fp = hashlib.sha256(f"{fp}|ancora:{anc_sha}".encode()).hexdigest()
+        anc_bos = getattr(tok, "bos_token_id", None)
+        anc_tok = lambda t: tok(t, add_special_tokens=False)["input_ids"]  # noqa: E731
+        anc_info = {"arquivo": str(anc_path), "sha256": anc_sha, "n_docs": len(anc_docs),
+                    "beta": cfg.ancora_texto_beta, "tokens_por_doc": cfg.ancora_texto_tokens,
+                    "docs_por_passo": cfg.ancora_texto_lote, "bos_token_id": anc_bos,
+                    "docs_usados": min(len(anc_docs), total * cfg.ancora_texto_lote),
+                    "voltas_no_arquivo": total * cfg.ancora_texto_lote / len(anc_docs),
+                    "referencia": "modelo com o adaptador desligado (Lumi original, sem o --init-adapter)"}
 
     params = [p for p in model.parameters() if p.requires_grad]
     if pointer is None:
@@ -872,7 +982,9 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
         from peft import set_peft_model_state_dict
         from safetensors.torch import load_file
         old = json.loads((ckpt / "estado.json").read_text())
-        if old.get("config") != asdict(cfg) or old.get("dados_sha256") != fp:
+        padrao = asdict(TrainConfig())
+        old_cfg = {**{k: padrao[k] for k in CAMPOS_NOVOS}, **(old.get("config") or {})}
+        if old_cfg != asdict(cfg) or old.get("dados_sha256") != fp:
             raise SystemExit(f"checkpoint em {ckpt} é de outra configuração ou outros dados; use outra pasta.\n"
                              f"antes: {old.get('config')} {old.get('dados_sha256')}\nagora: {asdict(cfg)} {fp}")
         set_peft_model_state_dict(model, load_file(str(ckpt / "adapter_model.safetensors"), device=str(W.device)))
@@ -903,6 +1015,8 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
                        "mascarados": sum(bool(c.meta.get("mascara")) for c in novos),
                        "falta_info": sum(bool(c.meta.get("falta_info")) for c in novos),
                        "sem_chamada": sum(bool(c.meta.get("sem_chamada")) for c in novos)}
+    if anc_info is not None:
+        meta["h21_ancora_texto"] = anc_info
     if rlcd:  # H15: quantos exemplos têm crédito parcial (escala) de fato
         meta["rlcd_exemplos_com_escala"] = sum(any(0 < x < 1 for x in (e.credito or [])) for e in epochs[0][0])
     if pointer is not None and pointer.residual and state["passo"] == 0:
@@ -922,6 +1036,7 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
 
     model.train()
     t0, toks = time.time(), 0
+    kl_janela = []  # H21: KL de cada passo desde a última linha do log
     with (out / "treino.jsonl").open("a", encoding="utf-8") as log:
         while state["passo"] < total:
             ep, gi = schedule[state["passo"]]
@@ -944,6 +1059,14 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
                 (loss_sum / n_ex).backward()  # média sobre o lote EFETIVO desta atualização
                 loss_t, hits_t, mass_t = loss_t + float(loss_sum.detach()), hits_t + hits, mass_t + mass * len(b)
                 toks += sum(len(e.ids) for e in b)
+            kl_t = None
+            if anc_docs is not None:  # H21: + beta·KL(p_Lumi || p_modelo) nos documentos deste passo
+                lote = ancora_lote(anc_docs, state["passo"], cfg.ancora_texto_lote)
+                termo, kl_t = ancora_texto_loss(
+                    model, [ancora_ids(anc_tok, d["text"], cfg.ancora_texto_tokens, anc_bos) for d in lote], head32,
+                    cfg.ancora_texto_beta)
+                termo.backward()
+                kl_janela.append(kl_t)
             gn = torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
             opt.step()
             sched.step()
@@ -955,6 +1078,10 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
                        "norma_grad": float(gn), "tokens_s": toks / max(1e-9, time.time() - t0),
                        "mem_gb": torch.cuda.max_memory_allocated() / 1e9 if torch.cuda.is_available() else None}
                 rec.update({key: v / n_ex for key, v in abst.items()})  # H5: taxa de abstenção e recompensa
+                if kl_t is not None:  # H21: `perda` continua só a das opções; a âncora vem à parte
+                    rec.update({"kl_texto": kl_t, "kl_texto_janela": sum(kl_janela) / len(kl_janela),
+                                "perda_ancora": cfg.ancora_texto_beta * kl_t})
+                    kl_janela.clear()
                 log.write(json.dumps(rec) + "\n")
                 log.flush()
                 print(json.dumps(rec), flush=True)
