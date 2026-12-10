@@ -251,6 +251,10 @@ def test_resumo_de_ponta_a_ponta(tmp_path):
         _escrever(run / nome / "gerativo.jsonl", gen)
         _escrever(run / nome / "decisao_felhen_dev" / "predicoes.jsonl",
                   [_linha(c, o, "C", "C", source="felhen") for c in ids for o in ("canonical", "reversed")])
+        # BFCL: metade com "nenhuma" certa; no w1 ele diz "nenhuma" também em 1 de cada 4 casos com função
+        _escrever(run / nome / "decisao_bfcl_dev" / "predicoes.jsonl",
+                  [_linha(c, o, "nenhuma" if i % 2 else "f", "nenhuma" if i % 2 or (nome == "w1" and i % 4 == 0)
+                          else "f", source="bfcl") for i, c in enumerate(ids) for o in ("canonical", "reversed")])
     h19.cmd_resumo(argparse.Namespace(run=str(run), base=None, out=str(run / "resumo.md")))
     res = json.loads((run / "resumo.json").read_text(encoding="utf-8"))
     w1 = res["por_w"]["w1"]
@@ -263,7 +267,11 @@ def test_resumo_de_ponta_a_ponta(tmp_path):
     assert c["decisao"]["felhen|reservadas"]["delta"] == 0
     assert c["veredito"] == "degrada"
     assert "contra_referencia" not in res["por_w"]["w0"]
-    assert "| w1 |" in (run / "resumo.md").read_text(encoding="utf-8")
+    assert res["por_w"]["w0"]["decisao"]["bfcl|reservadas"]["nenhuma_falsa"] == 0
+    assert w1["decisao"]["bfcl|reservadas"]["nenhuma_falsa"] == pytest.approx(0.5)
+    assert w1["decisao"]["bfcl|reservadas"]["acc_nenhuma"] == 1.0
+    md = (run / "resumo.md").read_text(encoding="utf-8")
+    assert "| w1 |" in md and "diz \"nenhuma\" sem ser" in md and "ECE felhen|reservadas" in md
 
 
 def test_resumo_trava_w0_contra_base(tmp_path):

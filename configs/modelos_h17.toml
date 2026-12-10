@@ -75,3 +75,10 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e10/adapter"
+
+[lumi_h18_n10e10m33]  # H18c: o n10e10 com os nomes das funções trocados por cadeias aleatórias em 33% dos casos
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10m33/adapter"

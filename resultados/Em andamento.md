@@ -68,6 +68,28 @@ Critério, escrito antes de rodar:
 A leitura das letras e as decisões entram como diagnóstico. Se o modelo passa a responder só a letra, sem explicar, é
 especialização de formato, não perda de conhecimento. Trava: com w = 0 tudo tem que repetir o Lumi sem adaptador.
 
+### Depois da H18/H19 (plano de 10/12)
+
+O placar VAKRA do desafio agêntico (issues do `ceia-pdc-slms/vakra-eval`) trouxe duas pistas: trocar os nomes das
+ferramentas por nomes aleatórios ajudou o Time A em domínio novo (reservadas de ~40 para ~45), e o replay contra
+esquecer funcionou para o Time B.
+
+**Escolher o peso.** ENEM com as 763 questões, w = 0,25 e 0,5 no `n10e10` (`runs/h19e763_*`). Fica o maior w com o
+ENEM gerativo "não degrada" (IC inteiro acima de −2). Se nenhum passar, a H21 é obrigatória. O resumo da H19 agora
+mostra também a ECE e o "diz nenhuma sem ser" por peso.
+
+**H18c: nomes mascarados.** O `n10e10` com os nomes das funções trocados por cadeias aleatórias em 33% dos casos
+(braço `n10e10m33`). Critério, contra o `n10e10`: reservadas da Telepatia +2 pontos ou mais, com IC acima de zero;
+BFCL total não pior que −1; vistas e ECE com os limites da H18.
+
+**BFCL em português.** O mesmo BFCL traduzido (`jgalego/bfcl-pt-pt`, Apache-2.0, a fonte do LumiBench). Só
+diagnóstico: mede o idioma, não tarefa nova.
+
+**H21: âncora contra a degradação.** Treinar o `n10e10` somando β · KL(Lumi original ‖ modelo) em texto do
+FineWeb-2 em português (5.000 documentos do mesmo arquivo da H19, nenhum dos 1.000 da avaliação), β = 0,1 e 1.
+Critério: a H19 com w = 1 sai "não degrada"; BFCL até −1 do `n10e10`; vistas e ECE com os limites da H18. Pelo
+motivo certo? Se a perplexidade volta e o ENEM não, a âncora em texto não pega o que se perde.
+
 ### H20: muitas tarefas
 
 Com o mesmo total de exemplos, poucas famílias com muitos exemplos contra muitas famílias com poucos (tasksource),

@@ -56,6 +56,9 @@ TEXTO = {"repo": "HuggingFaceFW/fineweb-2", "revision": "af9c13333eb981300149d5c
          "licenca": "ODC-By 1.0 (e os termos de uso do Common Crawl)", "docs_no_split": 33846}
 TEXTO_JSONL = DATA_DIR / "h19" / "fineweb2_por_test.jsonl"
 TEXTO_SAL = "h19-ppl-v1"
+ANCORA_JSONL = DATA_DIR / "h19" / "fineweb2_por_ancora.jsonl"  # H21: texto para a âncora do treino
+ANCORA_SAL = "h21-ancora-v1"
+NENHUMA_ID = "nenhuma"  # harness.NENHUMA[0]
 MIN_CHARS = 300  # tira páginas curtas (menus, avisos)
 
 # (b) Geração livre: o mesmo pedido do prompt de sempre, trocando só a última instrução.
@@ -179,12 +182,18 @@ def cmd_preparar(a):
                              local_dir=DATA_DIR / "h19" / "raw"))
     if sha256_file(p) != TEXTO["sha256"]:
         raise SystemExit(f"{p} não é o parquet da revisão fixada")
-    docs = selecionar_docs(pq.read_table(p, columns=["id", "text", "url", "date"]).to_pylist(), a.n)
-    TEXTO_JSONL.parent.mkdir(parents=True, exist_ok=True)
-    with TEXTO_JSONL.open("w", encoding="utf-8", newline="\n") as f:
-        for d in docs:
-            f.write(json.dumps(d, ensure_ascii=False) + "\n")
-    print(f"{TEXTO_JSONL}: {len(docs)} documentos, sha256 {sha256_file(TEXTO_JSONL)}")
+    linhas = pq.read_table(p, columns=["id", "text", "url", "date"]).to_pylist()
+    docs = selecionar_docs(linhas, a.n)
+    saidas = [(TEXTO_JSONL, docs)]
+    if a.ancora:  # H21: outros documentos do mesmo arquivo, nunca os da avaliação (os `a.n` primeiros pelo sal da H19)
+        aval = {d["id"] for d in docs}
+        saidas.append((ANCORA_JSONL, selecionar_docs([r for r in linhas if r["id"] not in aval], a.ancora, ANCORA_SAL)))
+    for arq, ds in saidas:
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        with arq.open("w", encoding="utf-8", newline="\n") as f:
+            for d in ds:
+                f.write(json.dumps(d, ensure_ascii=False) + "\n")
+        print(f"{arq}: {len(ds)} documentos, sha256 {sha256_file(arq)}")
 
 
 def nll_doc(backend, ids: list[int], bloco: int = 256) -> tuple[float, int]:
@@ -468,7 +477,17 @@ def resumir_pasta(pasta: Path) -> dict:
         if rs:
             res["decisao"][g] = {"n": len(rs), "acc": metrics.order_mean_accuracy(rs)["media"], "ece": metrics.ece(rs),
                                  "muda_com_ordem": metrics.permutation_stats(rs).get("decisao_muda_entre_ordens")}
+            if g.startswith("bfcl"):
+                res["decisao"][g].update(separar_nenhuma(rs))
     return res
+
+
+def separar_nenhuma(rows: list[dict]) -> dict:
+    """BFCL: acerto quando a certa é "nenhuma" e quantas vezes diz "nenhuma" quando havia função (como na H17)."""
+    com = [r for r in rows if r["gold"] != NENHUMA_ID]
+    sem = [r for r in rows if r["gold"] == NENHUMA_ID]
+    f = lambda rs, ok: (sum(ok(r) for r in rs) / len(rs)) if rs else None  # noqa: E731
+    return {"acc_nenhuma": f(sem, lambda r: r["pred"] == NENHUMA_ID), "nenhuma_falsa": f(com, lambda r: r["pred"] == NENHUMA_ID)}
 
 
 def _linhas_decisao(pasta: Path) -> dict:
@@ -589,6 +608,15 @@ def cmd_resumo(a):
                 dd = r.get("contra_referencia", {}).get("decisao", {}).get(k)
                 cel.append("—" if d is None else f"{100 * d['acc']:.1f}" + (f" ({_ic(dd)})" if dd else ""))
             lin.append(f"| {nome} | " + " | ".join(cel) + " |")
+    if grupos:
+        lin += ["", "Calibração (ECE das decisões) e o \"nenhuma\" no BFCL:", "",
+                "| w | " + " | ".join(f"ECE {k}" for k in grupos) + " | BFCL: acerta \"nenhuma\" | BFCL: diz \"nenhuma\" sem ser |",
+                "|---|" + "---:|" * (len(grupos) + 2)]
+        for nome, r in res["por_w"].items():
+            cel = ["—" if r["decisao"].get(k) is None else f"{r['decisao'][k]['ece']:.3f}" for k in grupos]
+            b = next((r["decisao"][k] for k in grupos if k.startswith("bfcl") and k in r["decisao"]), {})
+            cel += [_pct(b.get("acc_nenhuma")).lstrip("+"), _pct(b.get("nenhuma_falsa")).lstrip("+")]
+            lin.append(f"| {nome} | " + " | ".join(cel) + " |")
     for nome, r in res["por_w"].items():
         if r.get("contra_referencia", {}).get("erros"):
             lin += ["", f"Não pareou em {nome}: {json.dumps(r['contra_referencia']['erros'], ensure_ascii=False)}"]
@@ -614,6 +642,8 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     pr = sub.add_parser("preparar", help="baixa o FineWeb-2 PT (test, revisão fixada) e grava o recorte")
     pr.add_argument("--n", type=int, default=1000, help="documentos gravados (o `rodar` usa os primeiros --n-docs)")
+    pr.add_argument("--ancora", type=int, default=0,
+                    help="H21: grava também N documentos para a âncora do treino, fora dos --n da avaliação")
     pr.set_defaults(func=cmd_preparar)
     r = sub.add_parser("rodar")
     r.add_argument("--model", required=True)
