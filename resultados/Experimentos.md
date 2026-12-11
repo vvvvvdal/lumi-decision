@@ -547,3 +547,66 @@ O `n10e10` degrada mais que o `lumi_h4`, e não existe um peso que fique bom em 
 Pelo motivo certo? Não medi a ECE nem o "diz nenhuma sem ser" por peso; o resumo só traz acerto. Com 300 questões o IC
 do ENEM tem ±3 pontos: para decidir entre 0,25 e 0,5 preciso das 763.
 
+
+## Depois da H18/H19: peso, nomes mascarados, BFCL em português e âncora (10–11/12)
+
+Nada passou no critério escrito antes. O ganho no BFCL se mantém em português; a âncora em texto zera a perplexidade,
+mas não segura o ENEM.
+
+### O peso, com as 763 questões
+
+Job 39165, `runs/h19e763_lumi_h18_n10e10/resumo.md`. Diferenças contra o Lumi original:
+
+| w | Perplexidade | ENEM com geração | ENEM por letras | BFCL | ECE Felhen reservadas | "nenhuma" sem ser | Veredito |
+|---|---|---|---|---:|---:|---:|---|
+| 0,25 | +0,1% | −0,7 [−2,4; +1,0] | +0,1 [−1,0; +1,3] | 83,7 | 0,118 | 2,6% | inconclusivo |
+| 0,5 | +0,6% | −1,7 [−3,7; +0,4] | −1,0 [−2,5; +0,5] | 86,8 | 0,115 | 2,6% | inconclusivo |
+
+Pela regra (o maior w com o IC inteiro acima de −2), nenhum passa: o w = 0,25 erra por 0,4 ponto. Fico sem peso
+escolhido. Com 763 questões o IC ainda tem ±1,7, então não dá para afirmar que w = 0,25 não perde nada, só que perde
+pouco. Com peso menor, o "diz nenhuma sem ser" cai de 4,1% para 2,6%.
+
+### H18c: nomes mascarados não ajudam
+
+`n10e10m33` (job 39167), contra o `n10e10`, sem os grupos do treino:
+
+- reservadas da Telepatia: **−2,5 [−3,3; −1,7]**; o critério pedia +2;
+- BFCL: 89,9% (+0,2), viés de ordem 3,8%;
+- vistas e reservadas do Felhen: empate.
+
+Não passou. Pelo motivo certo? Era de esperar: as reservadas da Telepatia são de processar fatura, não têm nome de
+função nenhum. No Time A o ganho foi em domínio novo de ferramenta; aqui o domínio de ferramenta é o próprio BFCL,
+e nele a máscara empata.
+
+### BFCL em português
+
+Jobs 39171–39173 (`bfcl_pt`, 2290 casos × 2 ordens):
+
+| Modelo | Inglês | Português | Δ contra `lumi_h4` no PT |
+|---|---:|---:|---|
+| `lumi` | 80,1% | 79,3% | −0,3 [−1,2; +0,7] |
+| `lumi_h4` | 80,0% | 79,6% | — |
+| `n10e10` | 89,7% | 88,8% | +9,2 [+7,9; +10,5] |
+
+O ganho do `n10e10` vale com o pedido em português; perde menos de 1 ponto com a tradução. Não rodei os decisores nele.
+
+### H21: âncora em texto
+
+`n10e10` com β · KL(Lumi ‖ modelo) em FineWeb-2 PT (jobs 39175–39180). H19 com w = 1, 300 questões, contra o Lumi:
+
+| Braço | Perplexidade | ENEM com geração | ENEM por letras | BFCL | Telepatia reservadas | Veredito |
+|---|---|---|---|---:|---:|---|
+| `n10e10` (β = 0) | +2,5% | −4,3 [−8,3; −0,7] | −6,5 [−9,5; −3,3] | 89,7 | −0,4 | degrada |
+| β = 0,1 | +0,6% | −5,5 [−9,0; −1,8] | −6,2 [−9,0; −3,0] | 89,7 | −0,1 | degrada |
+| β = 1 | +0,0% | −3,0 [−6,8; +0,8] | −5,3 [−8,2; −2,5] | 89,6 | +0,5 | inconclusivo |
+
+- O KL no texto cai de 0,017 para 0,004 ao longo do treino com β = 1 (com β = 0,1 fica em ~0,018). Mesmos passos e
+  mesma velocidade do `n10e10`.
+- O BFCL não muda (89,6%), e com β = 1 as reservadas do Felhen melhoram: NLL −0,046 [−0,068; −0,024], ECE de
+  `juristcu_area` −0,018 [−0,034; −0,002]. Isso ataca justamente o ponto em que a H18 falhou.
+- O critério pedia "não degrada" com w = 1. Não passou.
+
+Pelo motivo certo? É o caso que eu tinha previsto: a perplexidade volta a zero e o ENEM por letras continua −5,3. A
+âncora em texto segura a língua, não o jeito de responder prova. O que se perde está na leitura das letras em questão
+de múltipla escolha, justamente o formato do treino. O próximo braço é replay com as respostas do próprio Lumi em
+questões de prova fora do ENEM.

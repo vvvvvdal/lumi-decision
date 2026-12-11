@@ -70,6 +70,10 @@ especialização de formato, não perda de conhecimento. Trava: com w = 0 tudo t
 
 ### Depois da H18/H19 (plano de 10/12)
 
+Rodado em 10–11/12, resultados em `Experimentos.md`. Nada passou. O que fica: o peso 0,25 perde pouco no ENEM, mas não
+dá para dizer que não perde; a âncora em texto não segura o ENEM. Próximo: replay com as respostas do próprio Lumi em
+questões de prova fora do ENEM (o mesmo formato de letras do treino).
+
 O placar VAKRA do desafio agêntico (issues do `ceia-pdc-slms/vakra-eval`) trouxe duas pistas: trocar os nomes das
 ferramentas por nomes aleatórios ajudou o Time A em domínio novo (reservadas de ~40 para ~45), e o replay contra
 esquecer funcionou para o Time B.

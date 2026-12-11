@@ -50,6 +50,10 @@ Felhen e 0,034 na Telepatia).
 | H17b | O Lumi contra decision models do mesmo porte no BFCL | Não passou: o `decider-4b` acerta +7,1 e o `d1-2B` +6,0; só o Clef-flash empata. Eles também são calibrados e acertam mais quando decidem sozinhos. Pode haver contaminação com o BFCL |
 | H18 | Dados de ferramenta (ToolACE, glaive) com "nenhuma" no treino | O braço com "nenhuma" de falta de informação dá 89,7% no BFCL (+9,7 sobre o `lumi_h4`, acima do `decider-4b`). Não passou: a ECE piora nas reservadas do Felhen, o "diz nenhuma sem ser" vai a 4,1% e as reservadas da Telepatia perdem 5 pontos. Sem "nenhuma" no treino, cai 10 pontos |
 | H19 | O LoRA tira capacidade geral? | Com o adaptador inteiro, sim: −5,2 no ENEM com geração. A perplexidade quase não muda. No `lumi_h4`, com metade do peso não vi queda e ficam 85% do ganho. No `n10e10` metade do peso ainda perde 2,7 no ENEM (inconclusivo) e dá 86,8% no BFCL |
+| H18c | Nomes de função mascarados (33%) | Não passou: as reservadas da Telepatia caem 2,5 em vez de subir; o BFCL fica igual (89,9%) |
+| H19b | Peso do adaptador com as 763 questões do ENEM | Nenhum peso passa a regra: w = 0,25 perde −0,7 [−2,4; +1,0], w = 0,5 perde −1,7 [−3,7; +0,4] |
+| BFCL-PT | O BFCL com o pedido em português | O ganho vale: 88,8% contra 79,6% do `lumi_h4` (+9,2) |
+| H21 | Âncora em texto (KL para o Lumi) no treino | A perplexidade volta a zero, mas o ENEM por letras ainda cai 5,3. Não passou. Com β = 1 melhora a calibração nas reservadas do Felhen |
 
 ## Ele sabe o que não sabe?
 
