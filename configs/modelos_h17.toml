@@ -96,3 +96,17 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e10_b1/adapter"
+
+[lumi_h22_prova]  # H22: n10e10 + âncora nas respostas do próprio Lumi em provas fora do ENEM, beta 1
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10_b1_replay_lumi/adapter"
+
+[lumi_h22_misto]  # H22: metade prova, metade FineWeb (a âncora da H21), beta 1
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10_b1_replay_misto/adapter"

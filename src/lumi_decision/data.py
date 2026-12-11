@@ -907,8 +907,23 @@ def ferramentas_audit(cfg: dict | None = None, **kw) -> dict:
 # ---------------------------------------------------------------- provas (VestBench-Jev), só avaliação
 
 VESTBENCH = {"repo": "danielpedrozo/vestbench-jev", "revision": "64b3a109ff713c9e38018358b9fb465338d2c91d"}  # tag v1.3
-VESTBENCH_PARQUET_SHA256 = {"enem": "d4e0f263241795190ca45cf13b4ea57791eac8fd2f6e12eb2f3d19280f7ad91e"}
-VESTBENCH_JSONL_SHA256 = {"enem": "84c6f33c4af354750b3781c1becfc5a09fd53b60dc4943407f4373a302c51a82"}  # saída de convert_vestbench
+VESTBENCH_PARQUET_SHA256 = {
+    "enem": "d4e0f263241795190ca45cf13b4ea57791eac8fd2f6e12eb2f3d19280f7ad91e",
+    # H22: provas fora do ENEM, só para o replay com as respostas do Lumi (scripts/h22_replay.py)
+    "comvest": "860bbc70a446b33ba31b93afb5a42592f742fb38363a9cca4d8b1994c19fba29",
+    "fuvest": "ddde4946c26d7e69a0de90619129a35f0f68801ddf27a98bd1bd4cabc3224d2a",
+    "oab": "bd4c7921f9948de79a43eccff8f2720105f18d3d8944ae44217fc17d6528740d",
+    "poscomp": "b325efc6ec0572e93f25527d2344290d4c7a5e8233530293a5fb087321cc42ea",
+    "revalida": "a5be86676d31f33b737a93cde69c3dea02111e93eba6507db547469e4bf3d825",
+}
+VESTBENCH_JSONL_SHA256 = {  # saída de convert_vestbench
+    "enem": "84c6f33c4af354750b3781c1becfc5a09fd53b60dc4943407f4373a302c51a82",
+    "comvest": "638e7621b57b245f1b71f569da2f4d8bc17eab0134f9f3324a7251bec2e84ef2",
+    "fuvest": "c15f803dcdc99c81cca043fe99dc1a67c0579aba6e1973f0a839b415ed16d5cf",
+    "oab": "baca6bfcdd27215344eb00a93dd57159414276cac4dd0926154cb11945d70ef9",
+    "poscomp": "4c455ac03b096cceb880667a8f3e2b1b799e0100601baaa97fd7f9a302f8db5a",
+    "revalida": "185cc8e2fe106366fffbd6d21d1823018d41ae66ce8ddecf297297f99a1a68f9",
+}
 VESTBENCH_SALT = "vestbench-metades-v1"  # metade "explorar" x metade "confirmar" (intocada até as receitas congelarem)
 # Alternativa que cita outras por posição ("A e C.", "todas as anteriores") muda de sentido ao inverter a ordem.
 _POSICIONAL = re.compile(

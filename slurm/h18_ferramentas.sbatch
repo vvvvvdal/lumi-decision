@@ -42,7 +42,8 @@ ANCORA_ON=$(LC_ALL=C awk "BEGIN{print ($BETA > 0) ? 1 : 0}") || { echo ">> --anc
 SUF="${H18_SUF-}"
 if [ "$ANCORA_ON" = 1 ]; then
   [ -f "$ANCORA" ] || { echo ">> --ancora-texto-beta $BETA, mas falta o arquivo da âncora: $ANCORA"; exit 2; }
-  [ -n "$SUF" ] || SUF="_b${BETA//./}"
+  # H22: outro arquivo de âncora entra no nome (ex.: _b1_replay_lumi), para não cair na pasta da H21
+  [ -n "$SUF" ] || { SUF="_b${BETA//./}"; [ "$ANCORA" = data/h19/fineweb2_por_ancora.jsonl ] || SUF="${SUF}_$(basename "$ANCORA" .jsonl)"; }
 fi
 N="${H18_N:-0}"
 if [ "$N" -gt 0 ]; then

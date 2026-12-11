@@ -94,6 +94,22 @@ FineWeb-2 em português (5.000 documentos do mesmo arquivo da H19, nenhum dos 1.
 Critério: a H19 com w = 1 sai "não degrada"; BFCL até −1 do `n10e10`; vistas e ECE com os limites da H18. Pelo
 motivo certo? Se a perplexidade volta e o ENEM não, a âncora em texto não pega o que se perde.
 
+### H22: replay com as respostas do próprio Lumi (plano de 11/12)
+
+A âncora em texto da H21 trouxe a perplexidade de volta, mas o ENEM por letras continuou −5,3. O que se perde é o
+jeito de responder prova. Mesma âncora (β · KL para o Lumi original em cada token), trocando o texto da web por
+questões de prova fora do ENEM com a resposta que o próprio Lumi deu: 1500 questões de Comvest, Fuvest, OAB, POSCOMP e
+Revalida (VestBench-Jev v1.3), 300 de cada. Ficam fora `enem`, `enem_challenge` e `bluex`, além de 23 questões que
+repetem 13-gramas do ENEM. 2/3 no pedido livre da H19 com a geração do Lumi, 1/3 no prompt de sempre com a letra que
+ele escolhe. Ideia do SDFT (2402.13669), na versão com KL.
+
+Braços, a partir do `n10e10` com β = 1 e 1024 tokens por documento: `h22_prova` (só prova) e `h22_misto` (metade
+prova, metade o FineWeb da H21).
+
+Critério, contra o Lumi com as 763 questões e w = 1: passa se o ENEM com geração sair "não degrada" (IC inteiro acima
+de −2), com o BFCL até −1 do `n10e10` e vistas e ECE nos limites da H18. Pelo motivo certo? Se voltam as letras e não
+a geração, a âncora pegou o formato e não o raciocínio. Se nada volta, o KL médio por posição dilui a letra.
+
 ### H20: muitas tarefas
 
 Com o mesmo total de exemplos, poucas famílias com muitos exemplos contra muitas famílias com poucos (tasksource),
