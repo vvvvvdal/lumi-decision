@@ -628,7 +628,7 @@ Contra o `n10e10`, sem os grupos do treino, nos dois braços:
 - reservadas da Telepatia: +1,5 [+0,6; +2,4];
 - vistas: empate.
 
-Pelo critério não passou: o IC do ENEM com geração ainda encosta em −3. Mas é o melhor resultado até aqui. O ENEM por
+Pelo critério não passou: o IC do ENEM com geração ainda desce abaixo de −2 (até −3,5). Mas é o melhor resultado até aqui. O ENEM por
 letras voltou inteiro, o BFCL ficou igual com o adaptador cheio, e a ECE das reservadas do Felhen, onde a H18 tinha
 falhado, melhorou. Com w = 1 a H22 perde menos no ENEM que o `n10e10` com w = 0,5 (−1,7) e mantém os 89,7% do BFCL.
 
