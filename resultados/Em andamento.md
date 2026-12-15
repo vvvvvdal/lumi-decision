@@ -112,6 +112,18 @@ Critério, contra o Lumi com as 763 questões e w = 1: passa se o ENEM com gera�
 de −2), com o BFCL até −1 do `n10e10` e vistas e ECE nos limites da H18. Pelo motivo certo? Se voltam as letras e não
 a geração, a âncora pegou o formato e não o raciocínio. Se nada volta, o KL médio por posição dilui a letra.
 
+### H22b: repetir com sementes e os decisores em português (plano de 15/12)
+
+A H22 é uma semente só. Rodo o `h22_prova` com as sementes 1 e 2 (mesmos dados e passos), com H19 de 763 questões e
+w = 1 e com o BFCL. Critério: a média das 3 sementes no ENEM com geração acima de −2 e nenhuma semente "degrada". Se
+passar, a receita congela e só então rodo a metade "confirmar" do ENEM (819 questões, intocada), uma vez.
+
+Junto, o `decider-4b` e o `d1-2B` no BFCL em português. Se eles caírem mais que o Lumi com a tradução, reforça a
+suspeita de que viram o BFCL em inglês.
+
+E, só com análise: um limite de confiança para o "nenhuma" (abaixo dele, passa adiante em vez de recusar), para ver
+quanto do "diz nenhuma sem ser" de 4,2% some.
+
 ### H20: muitas tarefas
 
 Com o mesmo total de exemplos, poucas famílias com muitos exemplos contra muitas famílias com poucos (tasksource),
