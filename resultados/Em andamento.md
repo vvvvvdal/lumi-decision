@@ -96,6 +96,8 @@ motivo certo? Se a perplexidade volta e o ENEM não, a âncora em texto não peg
 
 ### H22: replay com as respostas do próprio Lumi (plano de 11/12)
 
+Rodado em 13–15/12 (resultados em `Experimentos.md`): o melhor até aqui, ainda inconclusivo no ENEM com geração.
+
 A âncora em texto da H21 trouxe a perplexidade de volta, mas o ENEM por letras continuou −5,3. O que se perde é o
 jeito de responder prova. Mesma âncora (β · KL para o Lumi original em cada token), trocando o texto da web por
 questões de prova fora do ENEM com a resposta que o próprio Lumi deu: 1500 questões de Comvest, Fuvest, OAB, POSCOMP e

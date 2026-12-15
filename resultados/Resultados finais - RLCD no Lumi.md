@@ -54,6 +54,7 @@ Felhen e 0,034 na Telepatia).
 | H19b | Peso do adaptador com as 763 questões do ENEM | Nenhum peso passa a regra: w = 0,25 perde −0,7 [−2,4; +1,0], w = 0,5 perde −1,7 [−3,7; +0,4] |
 | BFCL-PT | O BFCL com o pedido em português | O ganho vale: 88,8% contra 79,6% do `lumi_h4` (+9,2) |
 | H21 | Âncora em texto (KL para o Lumi) no treino | A perplexidade volta a zero, mas o ENEM por letras ainda cai 5,3. Não passou. Com β = 1 melhora a calibração nas reservadas do Felhen |
+| H22 | Âncora nas respostas do próprio Lumi em provas fora do ENEM | Melhor até agora: o ENEM por letras volta (−0,3) e o com geração cai só 1,5 [−3,5; +0,3], com o BFCL em 89,8%. Ainda inconclusivo pelo critério. Melhora as reservadas do Felhen (+2,6) e a ECE delas |
 
 ## Ele sabe o que não sabe?
 

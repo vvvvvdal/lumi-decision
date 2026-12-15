@@ -610,3 +610,28 @@ Pelo motivo certo? É o caso que eu tinha previsto: a perplexidade volta a zero 
 âncora em texto segura a língua, não o jeito de responder prova. O que se perde está na leitura das letras em questão
 de múltipla escolha, justamente o formato do treino. O próximo braço é replay com as respostas do próprio Lumi em
 questões de prova fora do ENEM.
+
+## H22: replay com as respostas do próprio Lumi (13–15/12)
+
+A âncora da H21 nas respostas que o Lumi original deu a 1497 questões de Comvest, Fuvest, OAB, POSCOMP e Revalida
+(jobs 39248–39254). O ENEM fica de fora e serve de teste. H19 com as 763 questões, w = 1, contra o Lumi:
+
+| Braço | Perplexidade | ENEM com geração | ENEM por letras | BFCL | Veredito |
+|---|---|---|---|---:|---|
+| `n10e10` (β = 0, 300 questões) | +2,5% | −4,3 [−8,3; −0,7] | −6,5 [−9,5; −3,3] | 89,7 | degrada |
+| H21, β = 1 (300 questões) | +0,0% | −3,0 [−6,8; +0,8] | −5,3 [−8,2; −2,5] | 89,6 | inconclusivo |
+| `h22_prova` | +0,3% | −1,5 [−3,5; +0,3] | −0,3 [−1,9; +1,3] | 89,8 | inconclusivo |
+| `h22_misto` | +0,0% | −1,2 [−3,1; +0,8] | −0,7 [−2,5; +0,9] | 89,6 | inconclusivo |
+
+Contra o `n10e10`, sem os grupos do treino, nos dois braços:
+- reservadas do Felhen: acerto +2,6 [+0,6; +4,7] e ECE −0,027 [−0,051; −0,006];
+- reservadas da Telepatia: +1,5 [+0,6; +2,4];
+- vistas: empate.
+
+Pelo critério não passou: o IC do ENEM com geração ainda encosta em −3. Mas é o melhor resultado até aqui. O ENEM por
+letras voltou inteiro, o BFCL ficou igual com o adaptador cheio, e a ECE das reservadas do Felhen, onde a H18 tinha
+falhado, melhorou. Com w = 1 a H22 perde menos no ENEM que o `n10e10` com w = 0,5 (−1,7) e mantém os 89,7% do BFCL.
+
+Pelo motivo certo? Voltou o que a âncora cobre diretamente (o formato de letra); a geração voltou só em parte. O
+misto não muda nada além de zerar a perplexidade. O Lumi acerta 59% nas provas do replay, então a âncora puxa para
+as respostas dele, certas ou não.
