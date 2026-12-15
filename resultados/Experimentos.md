@@ -635,3 +635,19 @@ falhado, melhorou. Com w = 1 a H22 perde menos no ENEM que o `n10e10` com w = 0,
 Pelo motivo certo? Voltou o que a âncora cobre diretamente (o formato de letra); a geração voltou só em parte. O
 misto não muda nada além de zerar a perplexidade. O Lumi acerta 59% nas provas do replay, então a âncora puxa para
 as respostas dele, certas ou não.
+
+### O "diz nenhuma sem ser" com um limite de confiança
+
+Regra de uso, sem treino: se a decisão é "nenhuma" com confiança abaixo do limite, ele passa adiante em vez de
+recusar. BFCL, 2500 casos com função e 2236 sem (as duas ordens):
+
+| Limite | `lumi_h4`: nenhuma sem ser | acerta nenhuma | passa adiante | H22: nenhuma sem ser | acerta nenhuma | passa adiante |
+|---|---:|---:|---:|---:|---:|---:|
+| sem limite | 0,6% | 62,9% | 0% | 4,2% | 85,6% | 0% |
+| 0,7 | 0,3% | 53,8% | 4,4% | 1,9% | 80,5% | 3,6% |
+| 0,8 | 0,2% | 49,2% | 6,6% | 1,2% | 78,3% | 5,0% |
+| 0,9 | 0,2% | 41,1% | 10,5% | 0,8% | 73,7% | 7,4% |
+
+Com limite 0,8, o "nenhuma sem ser" cai de 4,2% para 1,2%, e a H22 ainda acerta 78% dos "nenhuma" (o `lumi_h4`
+acertava 63% sem limite), passando adiante 5% dos casos. Ressalva: escolhi o limite olhando o próprio dev, então é
+otimista. Para valer, o limite sai do calib.
