@@ -651,3 +651,30 @@ recusar. BFCL, 2500 casos com função e 2236 sem (as duas ordens):
 Com limite 0,8, o "nenhuma sem ser" cai de 4,2% para 1,2%, e a H22 ainda acerta 78% dos "nenhuma" (o `lumi_h4`
 acertava 63% sem limite), passando adiante 5% dos casos. Ressalva: escolhi o limite olhando o próprio dev, então é
 otimista. Para valer, o limite sai do calib.
+
+### H22b: três sementes e os decisores em português (15–16/12)
+
+Jobs 39470–39477. ENEM com 763 questões e w = 1, contra o Lumi:
+
+| Semente | Perplexidade | ENEM com geração | ENEM por letras | BFCL | Veredito |
+|---|---|---|---|---:|---|
+| 0 | +0,3% | −1,5 [−3,5; +0,3] | −0,3 [−1,9; +1,3] | 89,8 | inconclusivo |
+| 1 | +0,4% | −1,3 [−3,2; +0,5] | −0,2 [−1,6; +1,3] | 89,0 | inconclusivo |
+| 2 | +0,3% | −0,8 [−2,6; +1,0] | −1,0 [−2,6; +0,5] | 89,4 | inconclusivo |
+| média | | **−1,2** | −0,5 | 89,4 | |
+
+**Passou** no critério escrito antes: média −1,2, acima de −2, e nenhuma semente "degrada". A receita congela.
+
+O que não se repetiu: o ganho nas reservadas do Felhen (+2,6 na semente 0) some nas outras duas (−0,4 e +0,6, empate).
+A Telepatia reservada varia muito: +1,5, −0,3 e +7,1. Esses ganhos eram da semente, não da âncora.
+
+BFCL em português, as duas ordens:
+
+| Modelo | Inglês | Português | Queda |
+|---|---:|---:|---:|
+| `n10e10` | 89,7% | 88,8% | −0,9 |
+| `decider-4b` | 87,2% | 86,5% | −0,7 |
+| `d1-2B` | 86,1% | 85,1% | −1,0 |
+
+Os decisores caem o mesmo que o Lumi com a tradução. Não reforça a suspeita de que viram o BFCL; continua sem
+prova para nenhum lado. O Lumi segue à frente em português: +2,3 sobre o `decider-4b`.
