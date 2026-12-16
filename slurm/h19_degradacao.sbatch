@@ -14,6 +14,7 @@
 # Varredura: H19_WS=0,0.25,0.5,0.75,1 sbatch slurm/h19_degradacao.sbatch lumi_h4  (mesma pasta; pula os w já feitos)
 # Sanidade: H19_N=5 sbatch slurm/h19_degradacao.sbatch MODELO -> runs/h19s_<nome> (roda antes os testes da H19; 5 docs,
 #           5 questões, 5 casos por família; com adaptador, w=0 e 1)
+# Confirmação final: H19_SPLIT=confirmar H19_NGEN=819 H19_SUF=c819 (uma vez, receita congelada).
 # Mais rápido: H19_NGEN (questões do ENEM, padrão 300), H19_POR_FAMILIA (decisões, padrão 0 = todas), H19_DOCS (256).
 # Reentrante: se cair pelo tempo, ressubmeta o mesmo comando. O resumo compara com runs/h19_lumi (ou h19s_lumi) se existir.
 set -uo pipefail
@@ -40,7 +41,7 @@ if [ "$N" -gt 0 ]; then
   EXTRA="--n-docs $N --n-gerativo $N --por-familia $N --overwrite"
 else
   OUT="runs/h19${H19_SUF:-}_${NOME}"; BASE="runs/h19${H19_SUF:-}_lumi"  # H19_SUF: outra pasta (ex.: ENEM com 763)
-  EXTRA="--n-docs ${H19_DOCS:-256} --n-gerativo ${H19_NGEN:-300} --por-familia ${H19_POR_FAMILIA:-0}"
+  EXTRA="--n-docs ${H19_DOCS:-256} --n-gerativo ${H19_NGEN:-300} --split-gerativo ${H19_SPLIT:-explorar} --por-familia ${H19_POR_FAMILIA:-0}"
 fi
 [ -f data/h19/fineweb2_por_test.jsonl ] || { echo ">> falta data/h19/fineweb2_por_test.jsonl (rode o 'preparar' no PC e copie)"; exit 1; }
 if [ ! -f data/vestbench/enem.jsonl ]; then

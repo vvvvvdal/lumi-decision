@@ -368,7 +368,7 @@ def comparaveis(a, n_docs_arquivo: int) -> dict:
             "texto": {**TEXTO, "jsonl_sha256": sha256_file(TEXTO_JSONL), "docs_no_arquivo": n_docs_arquivo},
             "n_docs": a.n_docs, "max_tokens_doc": a.max_tokens_doc,
             "gerativo": None if a.sem_gerativo else {"versao": VERSAO_LIVRE, "pedido": PEDIDO_LIVRE,
-                                                     "fonte": "vestbench_enem", "split": "explorar",
+                                                     "fonte": "vestbench_enem", "split": a.split_gerativo,
                                                      "n": a.n_gerativo, "ordens": a.ordens,
                                                      "max_new_tokens": a.max_new_tokens},
             "decisao": {"fontes": a.fontes, "por_familia": a.por_familia, "ordens": a.ordens}}
@@ -405,7 +405,7 @@ def cmd_rodar(a):
         raise SystemExit(f"{out} tem medidas de outra configuração; use outra pasta ou --overwrite.\n"
                          f"antes: {old.get('impressao')}\nagora: {fp}")
     template = load_template(Path(a.template))
-    enem = [] if a.sem_gerativo else _casos("vestbench_enem", "explorar", a.n_gerativo)
+    enem = [] if a.sem_gerativo else _casos("vestbench_enem", a.split_gerativo, a.n_gerativo)
     ordens = a.ordens.split(",")
     decisoes = {(f, s): _casos(f, s, a.por_familia) for f, s in _fontes(a.fontes)}
     backend = make_backend("hf", model=a.model, revision=a.revision, dtype=a.dtype, trust_remote_code=not a.native,
@@ -655,7 +655,9 @@ def main(argv=None):
     r.add_argument("--template", default=str(RAIZ / "artifacts" / "lumi" / "chat_template.jinja"))
     r.add_argument("--n-docs", type=int, default=256)
     r.add_argument("--max-tokens-doc", type=int, default=1024)
-    r.add_argument("--n-gerativo", type=int, default=300, help="questões do ENEM (explorar), sorteadas por hash")
+    r.add_argument("--n-gerativo", type=int, default=300, help="questões do ENEM, sorteadas por hash")
+    r.add_argument("--split-gerativo", default="explorar", choices=["explorar", "confirmar"],
+                   help="metade do ENEM; a confirmar só roda uma vez, com a receita congelada")
     r.add_argument("--max-new-tokens", type=int, default=384)
     r.add_argument("--sem-gerativo", action="store_true", help="pula o ENEM (ex.: o VestBench não está no /raid)")
     r.add_argument("--ordens", default="canonical,reversed")

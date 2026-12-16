@@ -124,6 +124,13 @@ suspeita de que viram o BFCL em inglês.
 E, só com análise: um limite de confiança para o "nenhuma" (abaixo dele, passa adiante em vez de recusar), para ver
 quanto do "diz nenhuma sem ser" de 4,2% some.
 
+### Confirmação final: a metade intocada do ENEM (16/12)
+
+A H22b passou e a receita congelou (`n10e10` + âncora nas respostas do Lumi, β = 1). Rodo uma vez só a metade
+"confirmar" do ENEM (819 questões, nunca usada até aqui) no Lumi e nas 3 sementes, w = 1, pasta `runs/h19c819_*`. Mesma
+regra: média das 3 sementes no ENEM com geração acima de −2 e nenhuma "degrada". Sai o que sair, é o número do
+relatório; não volto a ajustar nada olhando para ele.
+
 ### H20: muitas tarefas
 
 Com o mesmo total de exemplos, poucas famílias com muitos exemplos contra muitas famílias com poucos (tasksource),
