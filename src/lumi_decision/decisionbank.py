@@ -12,7 +12,7 @@ Qwen também escolheu aquela opção (os dois concordam). O gabarito é essa op�
 Ficam fora as famílias que se confundem com o que a gente mede ou já treina:
 - ferramenta, roteamento e agente (`toolace`, `glaive_tools`, `routing`, `agenttraj`, `mind2web`): é a H18 e o BFCL;
 - checagem de fatos (`fever`, `liar2`): é o tipo da reservada `factck_veracidade` do Felhen.
-A sobreposição de texto com qualquer avaliação sai depois, no `lora.build_training_set` (`drop_eval_overlap`).
+Sai também o texto que repete (igual ou 13-grama) alguma avaliação: as das nossas fontes, o ENEM, o BFCL e o MetaTool.
 """
 
 from __future__ import annotations
@@ -123,6 +123,26 @@ def baixar() -> list[Path]:
     return caminhos_padrao()
 
 
+# Além das avaliações das fontes de LOADERS (o `lora.build_training_set` já tira essas), o texto não pode repetir o
+# ENEM, o BFCL nem o MetaTool, que medem a H20.
+PROTEGE = ("vestbench_enem", "bfcl", "metatool")
+
+
+def tirar_sobreposicao(por: dict[str, list[Case]], cfg: dict | None = None) -> int:
+    """Tira (no lugar) os casos com texto igual ou 13-grama em comum com alguma avaliação. Devolve quantos."""
+    from .data import LOADERS, drop_eval_overlap, load_cases, load_config
+
+    cfg = cfg or load_config()
+    outros = [c for s in list(LOADERS) + list(PROTEGE) for c in load_cases(s, cfg)]
+    todos = [c for cs in por.values() for c in cs]
+    n = drop_eval_overlap(todos, outros)
+    for f in list(por):
+        por[f] = [c for c in por[f] if c.split == "train"]
+        if not por[f]:
+            del por[f]
+    return n
+
+
 def elegiveis(paths=None) -> tuple[dict[str, list[Case]], dict[str, int]]:
     """{família: casos elegíveis} e a contagem dos motivos de descarte."""
     por, motivos = {}, {}
@@ -201,6 +221,7 @@ def main(argv=None):
         print([str(x) for x in baixar()])
         return
     por, motivos = elegiveis()
+    motivos["texto em avaliação"] = tirar_sobreposicao(por)
     resumo = gravar(selecionar(por, a.n_total, a.n_poucas))
     resumo["elegiveis_por_familia"] = {f: len(cs) for f, cs in sorted(por.items())}
     resumo["descartes"] = motivos

@@ -54,3 +54,19 @@ def test_elegiveis_le_so_a_parte_decider(tmp_path):
     por, motivos = db.elegiveis([p])
     assert {f: len(cs) for f, cs in por.items()} == {"db_sst2": 1}
     assert motivos == {"licença": 1, "ferramenta (H18/BFCL)": 1}
+
+
+def test_tira_texto_de_avaliacao(monkeypatch):
+    from lumi_decision import data
+    from lumi_decision.schema import Case
+
+    texto = "um dois tres quatro cinco seis sete oito nove dez onze doze treze catorze"
+    aval = Case(id="x:1", group_id="x:1", source="x", family="f", split="dev", held_out=True, qtype="choice",
+                state=texto, question="?", options=[("a", "a"), ("b", "b")], gold="a")
+    monkeypatch.setattr(data, "LOADERS", {})
+    monkeypatch.setattr(data, "load_cases", lambda s, cfg=None: [aval] if s == "bfcl" else [])
+    repetido = db.caso({**linha(0), "state": "prefixo " + texto})
+    novo = db.caso(linha(1))
+    por = {"db_sst2": [repetido, novo], "db_cola": [db.caso({**linha(2, fam="cola"), "state": texto})]}
+    assert db.tirar_sobreposicao(por, cfg={}) == 2
+    assert por == {"db_sst2": [novo]}

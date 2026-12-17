@@ -69,6 +69,12 @@ SOURCES = {
                   "BFCL_v3_live_irrelevance.json", "possible_answer/BFCL_v3_multiple.json",
                   "possible_answer/BFCL_v3_live_multiple.json"],
     },
+    # H20 (só treino): a parte `decider` do DecisionBank; os sha256 das partes e os filtros ficam em `decisionbank.py`.
+    "decisionbank": {
+        "repo": "jgeuter/DecisionBank", "repo_type": "dataset",
+        "revision": "fbeee67758966fe78bfb008b28fc771924c0bc71",
+        "files": [f"data/DecisionBank-625k/train-{i:05d}-of-00012.jsonl" for i in range(12)],
+    },
     "lumi": {
         "repo": "ceia-br/lumi-4b", "repo_type": "model",
         "revision": "27b30f40b930fd05cee5e1c1f8790f70fa5b816d",
