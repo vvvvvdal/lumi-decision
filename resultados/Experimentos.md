@@ -678,3 +678,23 @@ BFCL em português, as duas ordens:
 
 Os decisores caem o mesmo que o Lumi com a tradução. Não reforça a suspeita de que viram o BFCL; continua sem
 prova para nenhum lado. O Lumi segue à frente em português: +2,3 sobre o `decider-4b`.
+
+### Confirmação final: a metade intocada do ENEM (16–17/12)
+
+As 819 questões "confirmar", usadas pela primeira vez, com a receita congelada (jobs 39574–39577). O Lumi acerta 69,7%
+com geração. Diferenças contra ele, w = 1:
+
+| Semente | Perplexidade | ENEM com geração | ENEM por letras | Veredito |
+|---|---|---|---|---|
+| 0 | +0,3% | −0,7 [−2,5; +1,2] | −0,3 [−1,8; +1,2] | inconclusivo |
+| 1 | +0,4% | +0,9 [−0,9; +2,7] | +0,1 [−1,3; +1,5] | não degrada |
+| 2 | +0,3% | +0,3 [−1,6; +2,1] | −0,2 [−1,6; +1,1] | não degrada |
+| média | | **+0,2** | −0,1 | |
+
+**Passou.** Na metade intocada, o modelo treinado responde o ENEM igual ao Lumi original: média +0,2, duas sementes com
+"não degrada" e nenhuma com "degrada". Nas 763 questões de exploração a média tinha sido −1,2; a diferença está dentro
+do IC das duas metades.
+
+Resultado final da fase de ferramentas: o Lumi decision com dados de ferramenta e âncora nas próprias respostas acerta
+89,4% no BFCL (média de 3 sementes), contra 87,2% do `decider-4b`. Também ganha em português e não perde capacidade
+geral no ENEM.
