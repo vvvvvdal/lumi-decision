@@ -133,7 +133,50 @@ A H22b passou e a receita congelou (`n10e10` + âncora nas respostas do Lumi, β
 regra: média das 3 sementes no ENEM com geração acima de −2 e nenhuma "degrada". Sai o que sair, é o número do
 relatório; não volto a ajustar nada olhando para ele.
 
-### H20: muitas tarefas
+### Um benchmark de ferramenta que ele nunca viu (plano de 17/12)
 
-Com o mesmo total de exemplos, poucas famílias com muitos exemplos contra muitas famílias com poucos (tasksource),
-medindo nas reservadas, no BFCL e no ENEM. A curadoria fica com o Palhares.
+O BFCL é o único teste de ferramenta até aqui. Para saber se o ganho é de "decidir ferramenta" e não do BFCL, preciso
+de outro. O When2Call (NVIDIA) não serve: a parte de múltipla escolha sai inteira do BFCL v2 Live.
+
+Uso o MetaTool (ICLR 2024, MIT, revisão fixada): pedidos de usuário com as ferramentas dos plugins do ChatGPT, só
+avaliação. Duas tarefas com as mesmas 995 perguntas, 10 ferramentas e "nenhuma" no menu:
+- `similares`: a certa está entre 9 parecidas;
+- `confiabilidade`: a certa foi tirada, a resposta é "nenhuma".
+
+No arquivo a certa vem sempre em 1º; sorteio a ordem por caso (hash fixo). Antes de rodar, confiro 13-gramas contra o
+ToolACE e o glaive.
+
+Rodo o `lumi`, o `lumi_h4`, as 3 sementes da H22, o `decider-4b` e o `d1-2B`. Leitura, escrita antes: se a H22 ficar
+à frente do `decider-4b` nas duas tarefas, como no BFCL, o ganho é de decidir ferramenta. Se ficar atrás, era do BFCL.
+
+### H20: muitas tarefas (plano de 17/12)
+
+Os decision models treinam com muitos datasets (o `decider-4b`, uns 120); nós, com três fontes. Pergunta: com o mesmo
+total, muitas famílias ensinam mais que poucas?
+
+Dados: a parte `decider` do DecisionBank (79 famílias). A curadoria do Palhares (`e5_dados.md`) usou a `j11_generator`,
+que tem só 6 famílias. Da dele mantenho a revisão, os sha256 e a lista de licenças. Saem:
+- as famílias de ferramenta, roteamento e agente, que são a H18 e o BFCL;
+- as de checagem de fatos (`fever`, `liar2`), parecidas com a reservada `factck_veracidade`;
+- as linhas em que o rótulo original e o do Qwen discordam (alvo com menos de 0,75 numa opção);
+- textos que aparecem em avaliação (como na H18).
+
+Braços, a receita da H22 (`n10e10`, âncora nas respostas do Lumi, β = 1) com 10 mil exemplos de decisão a mais:
+- `h20_poucas`: 10 famílias × 1000;
+- `h20_muitas`: todas as que passarem, cota igual.
+
+Critério, semente 0: passa se o `h20_muitas` ganhar do `h20_poucas` nas reservadas do Felhen com IC pareado acima de
+zero, sem perder na Telepatia reservada. Também sem perder BFCL (até −1 da H22) nem ENEM (não "degrada", 763
+questões). Se passar, repito com as sementes 1 e 2 antes de concluir, porque na H22b as reservadas variaram muito entre
+sementes. Pelo motivo certo? Olho o ganho por família reservada: se vier todo de uma família parecida com alguma
+do DecisionBank, é transferência de tarefa vizinha e não de diversidade.
+
+Ressalva: isso treina o Lumi com parte dos dados do próprio `decider-4b`.
+
+### H23: mais dados de ferramenta (plano de 17/12)
+
+A H22 usa 10 mil exemplos de ferramenta (5 mil do ToolACE, 5 mil do glaive). Depois da descontaminação sobram 28 mil.
+Braço `h23_todas`: a mesma receita com os 28 mil.
+
+Critério: passa se o BFCL subir pelo menos +1 sobre a média das 3 sementes da H22 (89,4%), mais que a variação entre
+elas (0,8), sem cair no MetaTool nem "degradar" no ENEM. Se não subir, 10 mil já é o teto desta receita.

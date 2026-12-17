@@ -1017,6 +1017,16 @@ def _bfcl_pt_cases(cfg: dict) -> list[Case]:
                       prefixo="bfcl_pt")
 
 
+def _h20_cases(nome: str) -> list[Case]:
+    from .decisionbank import h20_cases
+    return h20_cases(nome)()
+
+
+def _metatool_cases(cfg: dict) -> list[Case]:
+    from .harness import metatool_cases
+    return metatool_cases(cfg)
+
+
 def _bfcl_precisa_cases(cfg: dict) -> list[Case]:
     from .harness import bfcl_precisa_cases
     return bfcl_precisa_cases(cfg)
@@ -1033,11 +1043,14 @@ LOADERS = {"felhen": felhen_cases, "telepatia": telepatia_cases, "traces": trace
 NEW_SOURCES = {"f3": _f3_cases, "res2": _res2_cases}
 # Fontes só de treino (não entram em `lumi-dados resumo` nem na avaliação).
 TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, langs={"Brazilian Portuguese"}),
-              "ferramentas": ferramentas_cases}  # H18: escolha de função (ToolACE + glaive), descontaminada do BFCL
+              "ferramentas": ferramentas_cases,  # H18: escolha de função (ToolACE + glaive), descontaminada do BFCL
+              # H20: muitas x poucas famílias de decisão (DecisionBank, parte decider), já selecionadas em disco
+              "db_poucas": lambda cfg: _h20_cases("poucas"), "db_muitas": lambda cfg: _h20_cases("muitas")}
 # Fontes só de avaliação, fora do fine-tuning (provas). Não entram em LOADERS (nem nas auditorias de treino).
 EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
              "bfcl": _bfcl_cases, "bfcl_longo": _bfcl_longo_cases, "bfcl_pt": _bfcl_pt_cases,
              "bfcl_precisa": _bfcl_precisa_cases,
+             "metatool": _metatool_cases,  # benchmark de ferramenta fora do BFCL (harness.METATOOL)
              "roteamento": _roteamento_cases}  # H17: escolher a função (src/lumi_decision/harness.py)
 
 
@@ -1102,6 +1115,7 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("fontes", nargs="*", default=list(LOADERS))
     sub.add_parser("auditar-eikos")
     sub.add_parser("auditar-ferramentas")
+    sub.add_parser("baixar-metatool")
     sub.add_parser("baixar-f3")
     sub.add_parser("auditar-f3")
     sub.add_parser("auditar-res2")
@@ -1112,6 +1126,9 @@ def main(argv: list[str] | None = None) -> None:
         download(a.fontes or None)
     elif a.cmd == "converter-vestbench":
         print(convert_vestbench(a.prova))
+    elif a.cmd == "baixar-metatool":
+        from .harness import baixar_metatool
+        print(baixar_metatool())
     elif a.cmd == "baixar-f3":
         from .f3 import baixar_f3
         print(json.dumps(baixar_f3(), indent=2))

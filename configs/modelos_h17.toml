@@ -124,3 +124,24 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e10_b1_replay_lumi_s2/adapter"
+
+[lumi_h20_poucas]  # H20: receita da H22 + 10 mil do DecisionBank (decider), 10 famílias × 1000
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10_h20_poucas/adapter"
+
+[lumi_h20_muitas]  # H20: receita da H22 + 10 mil do DecisionBank (decider), todas as famílias, cota igual
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10_h20_muitas/adapter"
+
+[lumi_h23_todas]  # H23: receita da H22 com todos os exemplos de ferramenta (28 mil, sem teto por família)
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10_h23_todas/adapter"

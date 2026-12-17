@@ -652,6 +652,24 @@ Com limite 0,8, o "nenhuma sem ser" cai de 4,2% para 1,2%, e a H22 ainda acerta 
 acertava 63% sem limite), passando adiante 5% dos casos. Ressalva: escolhi o limite olhando o próprio dev, então é
 otimista. Para valer, o limite sai do calib.
 
+Refeito sem olhar o teste (17/12, `scripts/analise_nenhuma_limite.py`): divido o dev do BFCL em duas metades por hash do
+grupo, escolho o limite na metade A com uma regra fixa (o menor que deixa o "nenhuma sem ser" em até 1,5%) e reporto
+na metade B.
+
+| Modelo | Limite (de A) | Nenhuma sem ser em B | Acerta nenhuma em B | Passa adiante em B |
+|---|---:|---|---|---:|
+| `h22_prova` | 0,80 | 3,9% → 1,1% | 86,2% → 78,7% | 5,0% |
+| `h22_prova` semente 1 | 0,80 | 4,6% → 1,6% | | |
+| `h22_prova` semente 2 | 0,75 | 4,3% → 1,4% | | |
+| `n10e10` | 0,75 | 3,7% → 1,4% | | |
+| `decider-4b` | 0,55 | 1,6% → 0,9% | | |
+| `lumi_h4` | sem limite | 0,7% | | 0% |
+| `d1-2B` | sem limite | 2,2% | | 0% |
+
+Segura na metade nova: com o limite tirado de A, o "nenhuma sem ser" fica perto de 1,5% em B para as três sementes.
+No `h22_prova`, o acerto entre os casos que ele decide sobe de 90,0% para 91,1%. O `d1-2B` passou em A sem limite e
+fica em 2,2% em B, o que mostra o tamanho do ruído de uma metade.
+
 ### H22b: três sementes e os decisores em português (15–16/12)
 
 Jobs 39470–39477. ENEM com 763 questões e w = 1, contra o Lumi:
