@@ -165,6 +165,10 @@ Braços, a receita da H22 (`n10e10`, âncora nas respostas do Lumi, β = 1) com 
 - `h20_poucas`: 10 famílias × 1000;
 - `h20_muitas`: todas as que passarem, cota igual.
 
+Depois dos filtros (job 39674) passam 32 famílias: a licença tira 159 mil linhas, a discordância com o Qwen 26 mil e o
+texto em avaliação 27. O `h20_muitas` fica com 32 famílias × ~312 e o `h20_poucas` com 10 delas × 1000 (as 10 estão
+dentro das 32). O contraste é 3× em famílias, menor do que eu queria.
+
 Critério, semente 0: passa se o `h20_muitas` ganhar do `h20_poucas` nas reservadas do Felhen com IC pareado acima de
 zero, sem perder na Telepatia reservada. Também sem perder BFCL (até −1 da H22) nem ENEM (não "degrada", 763
 questões). Se passar, repito com as sementes 1 e 2 antes de concluir, porque na H22b as reservadas variaram muito entre
