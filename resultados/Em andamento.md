@@ -135,6 +135,8 @@ relatório; não volto a ajustar nada olhando para ele.
 
 ### Um benchmark de ferramenta que ele nunca viu (plano de 17/12)
 
+Rodado em 17–18/12, resultado em `Experimentos.md`: a H22 perde para o `decider-4b` porque recusa demais.
+
 O BFCL é o único teste de ferramenta até aqui. Para saber se o ganho é de "decidir ferramenta" e não do BFCL, preciso
 de outro. O When2Call (NVIDIA) não serve: a parte de múltipla escolha sai inteira do BFCL v2 Live.
 
@@ -150,6 +152,8 @@ Rodo o `lumi`, o `lumi_h4`, as 3 sementes da H22, o `decider-4b` e o `d1-2B`. Le
 à frente do `decider-4b` nas duas tarefas, como no BFCL, o ganho é de decidir ferramenta. Se ficar atrás, era do BFCL.
 
 ### H20: muitas tarefas (plano de 17/12)
+
+Rodado em 17–18/12, resultado em `Experimentos.md`: não passou.
 
 Os decision models treinam com muitos datasets (o `decider-4b`, uns 120); nós, com três fontes. Pergunta: com o mesmo
 total, muitas famílias ensinam mais que poucas?
@@ -178,6 +182,8 @@ do DecisionBank, é transferência de tarefa vizinha e não de diversidade.
 Ressalva: isso treina o Lumi com parte dos dados do próprio `decider-4b`.
 
 ### H23: mais dados de ferramenta (plano de 17/12)
+
+Rodado em 17–18/12, resultado em `Experimentos.md`: não passou.
 
 A H22 usa 10 mil exemplos de ferramenta (5 mil do ToolACE, 5 mil do glaive). Depois da descontaminação sobram 28 mil.
 Braço `h23_todas`: a mesma receita com os 28 mil.
