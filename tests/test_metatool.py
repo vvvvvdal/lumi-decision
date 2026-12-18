@@ -45,3 +45,17 @@ def test_gabarito_por_tarefa_ordem_sorteada_e_pares(tmp_path):
     assert len({[o[0] for o in c.options].index("tool0") for c in sim}) > 3  # a certa não fica sempre em 1º
     assert {c.group_id for c in sim} == {c.group_id for c in conf}  # mesma pergunta, mesmo grupo
     assert metatool_cases(base=tmp_path, conferir=False)[0].options == casos[0].options  # determinístico
+
+
+def test_metades_separam_por_grupo(tmp_path):
+    gravar(tmp_path)
+    todos = metatool_cases(base=tmp_path, conferir=False)
+    a = metatool_cases(base=tmp_path, conferir=False, metade="a")
+    b = metatool_cases(base=tmp_path, conferir=False, metade="b")
+    assert len(a) + len(b) == len(todos) and a and b
+    assert not {c.group_id for c in a} & {c.group_id for c in b}
+    for parte in (a, b):  # as duas tarefas da mesma pergunta ficam na mesma metade
+        fams = {}
+        for c in parte:
+            fams.setdefault(c.group_id, set()).add(c.family)
+        assert all(f == {"similares", "confiabilidade"} for f in fams.values())

@@ -196,6 +196,14 @@ def roteamento_cases(cfg: dict | None = None, base: Path | None = None, config: 
 # O grupo é a pergunta, então as duas famílias ficam pareadas. Nada do MetaTool entra em treino.
 METATOOL = {"repo": "HowieHwong/MetaTool", "revision": "35e81bb7576826e980c80fed8f8c0a2b4a1e6fbb", "licenca": "MIT"}
 METATOOL_SAL_ORDEM = "metatool-ordem-v1"
+# H24: a partir daqui o MetaTool também serve para escolher. Metade A (explorar) para escolher, metade B (confirmar)
+# só no fim, uma vez. Por grupo (a pergunta), então `similares` e `confiabilidade` da mesma pergunta ficam juntas.
+METATOOL_SAL_METADE = "metatool-metade-v1"
+
+
+def metatool_metade(group_id: str) -> str:
+    from .data import bucket
+    return "a" if bucket(group_id, METATOOL_SAL_METADE) < 0.5 else "b"
 METATOOL_ARQUIVOS = {"similares": "Task2-Subtask1.json", "confiabilidade": "Task2-Subtask3.json"}
 METATOOL_SHA256 = {"Task2-Subtask1.json": "618e882d3d443e11b5c6fb2c983057004c0b3d67056a56c82e8afccba1773ad6",
                    "Task2-Subtask3.json": "f893730a94cc6342d4171f4eb7187277fc7cc4a218b9060668039cab069f4a75"}
@@ -236,7 +244,8 @@ def baixar_metatool(base: Path | None = None) -> list[Path]:
 
 
 def metatool_cases(cfg: dict | None = None, base: Path | None = None, conferir: bool = True,
-                   max_desc: int = MAX_DESC) -> list[Case]:
+                   max_desc: int = MAX_DESC, metade: str | None = None) -> list[Case]:
+    """`metade`: "a" ou "b" (H24) devolve só os grupos daquela metade; None, todos."""
     import hashlib
 
     base = base or DATA_DIR / "metatool"
@@ -270,4 +279,6 @@ def metatool_cases(cfg: dict | None = None, base: Path | None = None, conferir: 
                 split=DISCARDED if motivo else "dev", held_out=True, qtype="choice",
                 state=f"Usuário: {r['query'].strip()}", question=PERGUNTA_BFCL, options=opcoes, gold=gold, meta=meta,
             ))
+    if metade is not None:
+        cases = [c for c in cases if metatool_metade(c.group_id) == metade]
     return cases

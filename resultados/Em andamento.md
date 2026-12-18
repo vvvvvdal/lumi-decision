@@ -190,3 +190,28 @@ Braço `h23_todas`: a mesma receita com os 28 mil.
 
 Critério: passa se o BFCL subir pelo menos +1 sobre a média das 3 sementes da H22 (89,4%), mais que a variação entre
 elas (0,8), sem cair no MetaTool nem "degradar" no ENEM. Se não subir, 10 mil já é o teto desta receita.
+
+### H24: ele recusa demais fora do BFCL (plano de 18/12)
+
+No MetaTool a H22 diz "nenhuma" em 30% dos pedidos que tinham ferramenta certa (o `decider-4b`, 19%; o `lumi_h4`,
+7%). Quando escolhe uma ferramenta, acerta mais que todos. Falta consertar só a recusa.
+
+Duas explicações:
+- a fração de "nenhuma" no treino (20%);
+- os distratores fáceis: no treino nenhuma ferramenta errada parece com a certa (cosseno < 0,4) nem com o pedido.
+  A regra aprendida seria "se uma bate com o pedido, é ela; se nenhuma bate claro, é 'nenhuma'". No `similares` as
+  10 parecem com o pedido.
+
+Daqui pra frente o MetaTool também serve para escolher, então divido por hash da pergunta: metade A para escolher,
+metade B só no fim, uma vez (`metatool_a` / `metatool_b`).
+
+**Passo 1, sem treino:** o MetaTool nos braços da H18 que já existem (`n0`, `n10`, `n20`, `n10e10`, sem âncora).
+Leitura na metade A: se o `n0` também recusa bem mais que o `lumi_h4` no `similares`, são os distratores; se a recusa
+cresce com a fração, é a fração.
+
+**Passo 2:** um braço na receita da H22, trocando só a causa: `h24_dificeis` (1/3 dos casos com distratores na faixa
+de cosseno 0,2–0,4 com a certa) ou `h24_n5e5` (metade da fração de "nenhuma").
+
+**Critério**, semente 0, metade A: passa se o `similares` ficar até −2 do `decider-4b`, o `confiabilidade` não cair
+mais que 2 da H22, o BFCL até −1 da H22 (89,4) e o ENEM não "degradar". Se passar, sementes 1 e 2 e então a metade B.
+Pelo motivo certo? A recusa tem que cair nos casos com ferramentas parecidas com o pedido, não por igual em tudo.
