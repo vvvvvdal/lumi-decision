@@ -716,3 +716,58 @@ do IC das duas metades.
 Resultado final da fase de ferramentas: o Lumi decision com dados de ferramenta e âncora nas próprias respostas acerta
 89,4% no BFCL (média de 3 sementes), contra 87,2% do `decider-4b`. Também ganha em português e não perde capacidade
 geral no ENEM.
+
+## Depois da H22: um benchmark novo, muitas tarefas e mais dados (17–18/12)
+
+### MetaTool: o ganho do BFCL não se repete
+
+O MetaTool (995 pedidos, ferramentas de plugins do ChatGPT, nenhum texto em comum com o nosso treino) tem duas
+tarefas: escolher a certa entre 10 parecidas (`similares`) e dizer "nenhuma" quando a certa foi tirada
+(`confiabilidade`). Acerto, média das 2 ordens:
+
+| Modelo | Similares | Confiabilidade | Diz "nenhuma" com ferramenta certa no menu | Acerto quando escolhe ferramenta |
+|---|---:|---:|---:|---:|
+| `lumi` | 63,8 | 95,6 | 17,3% | 77,1% |
+| `lumi_h4` | **72,4** | 86,9 | 6,9% | 77,8% |
+| `h22_prova` (3 sementes) | 59,3 / 55,5 / 54,7 | 97,3 / 96,9 / 97,0 | 30–34% | **84–85%** |
+| `decider-4b` | 67,7 | 97,0 | 19,0% | 83,6% |
+| `d1-2B` | 65,5 | **98,7** | 20,9% | 82,8% |
+
+H22 − `decider-4b` em `similares`: −8,3 [−10,6; −6,2] na semente 0 (−12 e −13 nas outras). Em `confiabilidade`, empate.
+
+**Pelo critério escrito antes, o ganho era do BFCL, não de decidir ferramenta.** Mas pelo motivo errado de achar que
+ele escolhe mal: quando escolhe uma ferramenta, a H22 é o melhor de todos (84–85% contra 83,6% do `decider-4b`). O
+que derruba é o "nenhuma": num domínio novo ele recusa 30% dos pedidos que tinham ferramenta certa, contra 19% do
+`decider-4b` e 7% do `lumi_h4`. O treino com 20% de "nenhuma" deixou ele recusar demais fora do BFCL.
+
+O limite de confiança da metade A do BFCL (0,80) não resolve aqui: passa adiante 15% dos `similares`, sem trocar
+nenhum por acerto.
+
+### H20: muitas tarefas não ganham de poucas
+
+32 famílias do DecisionBank × ~312 contra 10 × 1000 (as 10 dentro das 32), em cima da receita da H22, semente 0.
+
+| | Felhen reservadas | Telepatia reservadas | BFCL | ENEM com geração |
+|---|---:|---:|---:|---|
+| H22, 3 sementes (sem DecisionBank) | 53,6 / 50,6 / 51,6 | 56,8 / 55,0 / 62,4 | 89,8 / 89,0 / 89,4 | −1,5 / −1,3 / −0,8 |
+| `h20_poucas` | 52,1 | 62,5 | 89,3 | −1,7 [−3,7; +0,3] |
+| `h20_muitas` | 52,7 | 61,7 | 89,1 | −2,2 [−4,4; −0,3] degrada |
+
+`muitas` − `poucas`: Felhen +0,6 [−1,5; +2,7], Telepatia −0,9 [−2,0; +0,1]. **Não passou**: nenhum ganho com IC
+acima de zero, e o `h20_muitas` "degrada" no ENEM (por pouco). Os dois braços também ficam dentro da variação das 3
+sementes da H22 nas reservadas: 10 mil exemplos de decisão a mais não mexeram na transferência. No MetaTool, nada
+muda (58–60 em `similares`). Não repito com outras sementes, como o critério previa.
+
+Limite: só 32 famílias passaram nos filtros, então o contraste foi de 3× e não de 10×.
+
+### H23: mais dados de ferramenta não sobem o BFCL
+
+Com os 28 mil exemplos de ferramenta (em vez de 10 mil): BFCL 89,3%, contra a média de 89,4% das sementes da H22
+(−0,5 [−1,1; +0,1] contra a semente 0). ENEM −1,4 [−3,2; +0,5], reservadas em empate, MetaTool igual (59,2 em
+`similares`). **Não passou**: 10 mil já é o teto desta receita.
+
+### O que fica
+
+O Lumi decision acerta mais que os decisores no BFCL, mas não num benchmark de ferramenta que nunca viu, porque recusa
+demais. Mais dados, de ferramenta ou de outras tarefas, não mudam isso. O próximo passo é a fração de "nenhuma" no
+treino (os 20% da H18), não a quantidade de dados.
