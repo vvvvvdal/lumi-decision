@@ -488,6 +488,7 @@ FERRAMENTAS = {
 FERRAMENTAS_NENHUMA = 0.10  # fração de casos com a função certa tirada (Hammer, 2410.04587: ótimo perto de 10%)
 FERRAMENTAS_MASCARA = 0.0   # fração de casos com os nomes das funções trocados por cadeias aleatórias (Hammer)
 FERRAMENTAS_ESCLARECER = 0.0  # H18b: fração de "nenhuma" natural (falta informação / sem chamada) no total
+FERRAMENTAS_TIPOS_NATURAIS = "falta_info,sem_chamada"  # H24: tipos de "nenhuma" natural que entram na fração
 _CJK = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
 _GLAIVE_TURNO = re.compile(r"(?:^|\n)[ \t]*(USER|ASSISTANT|FUNCTION RESPONSE):[ \t]?")
 _GLAIVE_CHAMADA = re.compile(r"<functioncall>\s*\{\s*\"name\"\s*:\s*\"([^\"]+)\"")
@@ -684,7 +685,7 @@ def textos_bfcl(cfg: dict | None = None, base: Path | None = None, conferir: boo
 
 def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | None = None,
                       esclarecer: float | None = None, base: Path | None = None, bfcl_base: Path | None = None,
-                      conferir: bool = True) -> list[Case]:
+                      conferir: bool = True, tipos_naturais: str | None = None) -> list[Case]:
     """H18: escolha de função (ToolACE + glaive) como decisão tipada, no formato do `harness.bfcl_cases`.
 
     - Estado: as falas até a primeira chamada de função ("Usuário: ..."). Pergunta e opção "nenhuma" do BFCL.
@@ -703,6 +704,8 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
       `sem_chamada` = conversa com menu e sem chamada, na primeira fala do usuário, com as funções dela + o pool.
       Os que sobram fora da fração ficam `descartado` ("fora da fração de esclarecer"), para a auditoria contá-los.
       A fração é um prefixo da mesma ordem por hash: os casos de 10% estão todos nos de 20%.
+      `tipos_naturais` (H24, padrão "falta_info,sem_chamada"): quais tipos entram na fração; os outros saem
+      ("tipo de natural fora do braço"). O `falta_info` tem a certa no menu e gabarito "nenhuma".
     - Máscara (Hammer): numa fração `mascara` dos casos, os nomes de TODAS as funções do menu viram cadeias aleatórias.
     - Descontaminação: pedido ou função que repete texto do BFCL (inteiro ou 13 palavras seguidas) sai; a função sai
       também do pool. No fim, `purge_ngrams` confere de novo os casos montados.
@@ -718,6 +721,10 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
     nenhuma = conf.get("nenhuma", FERRAMENTAS_NENHUMA) if nenhuma is None else nenhuma
     mascara = conf.get("mascara", FERRAMENTAS_MASCARA) if mascara is None else mascara
     esclarecer = conf.get("esclarecer", FERRAMENTAS_ESCLARECER) if esclarecer is None else esclarecer
+    tipos_naturais = conf.get("tipos_naturais", FERRAMENTAS_TIPOS_NATURAIS) if tipos_naturais is None else tipos_naturais
+    tipos = {t.strip() for t in tipos_naturais.split(",") if t.strip()}
+    if not tipos <= {"falta_info", "sem_chamada"}:
+        raise ValueError(f"tipos_naturais inválido: {tipos_naturais}")
     if not (0.0 <= nenhuma < 1.0 and 0.0 <= mascara <= 1.0 and 0.0 <= esclarecer < 1.0):
         raise ValueError(f"frações inválidas: nenhuma={nenhuma}, mascara={mascara}, esclarecer={esclarecer}")
     kmin, kmax = conf["distratores"]
@@ -866,6 +873,9 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
     purge_ngrams(cases, prot, "texto no BFCL (checagem final)")
     # Fração dos naturais: e = naturais / (com chamada + naturais) em cada fonte; o resto fica de fora, contado.
     for origem in FERRAMENTAS:
+        for c in cases:
+            if c.family == origem and c.split != DISCARDED and _natural(c) and _natural(c) not in tipos:
+                c.split, c.meta["descarte"] = DISCARDED, "tipo de natural fora do braço"
         da = [c for c in cases if c.family == origem and c.split != DISCARDED]
         nat = sorted((c for c in da if _natural(c)),
                      key=lambda c: hashlib.sha256(f"{salt}:esclarecer:{c.id}".encode()).hexdigest())

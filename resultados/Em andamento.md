@@ -209,9 +209,28 @@ metade B só no fim, uma vez (`metatool_a` / `metatool_b`).
 Leitura na metade A: se o `n0` também recusa bem mais que o `lumi_h4` no `similares`, são os distratores; se a recusa
 cresce com a fração, é a fração.
 
-**Passo 2:** um braço na receita da H22, trocando só a causa: `h24_dificeis` (1/3 dos casos com distratores na faixa
-de cosseno 0,2–0,4 com a certa) ou `h24_n5e5` (metade da fração de "nenhuma").
+**Passo 1, resultado (19/12), metade A do MetaTool:**
 
-**Critério**, semente 0, metade A: passa se o `similares` ficar até −2 do `decider-4b`, o `confiabilidade` não cair
-mais que 2 da H22, o BFCL até −1 da H22 (89,4) e o ENEM não "degradar". Se passar, sementes 1 e 2 e então a metade B.
-Pelo motivo certo? A recusa tem que cair nos casos com ferramentas parecidas com o pedido, não por igual em tudo.
+| Braço (sem âncora) | Diz "nenhuma" com ferramenta certa | Similares | Confiabilidade | BFCL |
+|---|---:|---:|---:|---:|
+| `lumi_h4` | 8,2% | 74,1 | 88,3 | 79,6 |
+| `n0` | 0,6% | 79,0 | 21,2 | 70,0 |
+| `n10` | 12,4% | 73,7 | 97,0 | 83,9 |
+| `n20` | 15,3% | 71,5 | 97,7 | 84,6 |
+| `n10e10` | 32,9% | 57,5 | 98,0 | 89,7 |
+| `decider-4b` | 19,4% | 69,3 | 97,5 | 87,2 |
+
+Nenhuma das duas explicações. O `n0` não recusa (então não são os distratores) e a fração fabricada mexe pouco
+(12% → 15% de 10 para 20). O salto vem do "nenhuma" natural (`e10`): 12% → 33%. Nele há os casos `falta_info`, com a
+ferramenta certa no menu e gabarito "nenhuma" (o assistente pediu mais informação). Isso ensina a recusar mesmo
+quando a ferramenta serve. Só que é o `e10` que dá +6 no BFCL.
+
+**Passo 2, trocado pelo resultado:** dois braços na receita da H22 (âncora nas respostas do Lumi, β = 1):
+- `h24_semchamada`: `n10e10` com o "nenhuma" natural só do tipo `sem_chamada` (conversas sem chamada), sem o
+  `falta_info` (`--ferramentas-tipos-naturais sem_chamada`);
+- `h24_n10`: `n10`, sem "nenhuma" natural (controle).
+
+**Critério**, semente 0, metade A: passa se o `similares` ficar em pelo menos 67,3 (até −2 do `decider-4b`), o
+`confiabilidade` em pelo menos 95,8 (até −2 da H22), o BFCL em pelo menos 88,4 (até −1 da H22) e o ENEM não
+"degradar". Se passar, sementes 1 e 2 e então a metade B. Pelo motivo certo? No BFCL, o "acerta nenhuma" tem que
+ficar perto dos 85% da H22; se cair, o BFCL se manteve por outro caminho.

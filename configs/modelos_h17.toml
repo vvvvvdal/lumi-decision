@@ -145,3 +145,17 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e10_h23_todas/adapter"
+
+[lumi_h24_semchamada]  # H24: H22 com o "nenhuma" natural só de conversas sem chamada (sem o falta_info)
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e10_h24_semchamada/adapter"
+
+[lumi_h24_n10]  # H24: n10 (sem "nenhuma" natural) com a âncora da H22 (controle)
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10_h24_n10/adapter"

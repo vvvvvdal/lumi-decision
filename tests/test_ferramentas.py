@@ -344,3 +344,18 @@ def test_training_set_for_novas_fontes_com_replay(monkeypatch):
     assert chamadas[1][0] == ["felhen", "telepatia", "traces"] and chamadas[1][1] == 4000  # as vistas do h4_log
     with pytest.raises(ValueError):
         lora.training_set_for(lora.TrainConfig(novas_fontes=["ferramentas"], adapt_familias=["s:x"], adapt_k=5))
+
+
+def test_tipos_naturais(bases):
+    """H24: só o tipo escolhido entra na fração de "nenhuma" natural; o padrão é o de antes."""
+    padrao = carregar(bases, esclarecer=0.2)
+    assert {k: (c.split, c.gold) for k, c in padrao.items()} == \
+           {k: (c.split, c.gold) for k, c in carregar(bases, esclarecer=0.2, tipos_naturais="falta_info,sem_chamada").items()}
+    so_sem = carregar(bases, esclarecer=0.2, tipos_naturais="sem_chamada")
+    nat = [c for c in ativos(so_sem) if _nat(c)]
+    assert nat and all(c.meta.get("sem_chamada") and not c.meta.get("falta_info") for c in nat)
+    assert any(c.meta.get("descarte") == "tipo de natural fora do braço" for c in so_sem.values())
+    com = lambda cs: [(c.id, c.gold, c.options) for c in ativos(cs) if not _nat(c)]  # noqa: E731
+    assert com(so_sem) == com(padrao)  # os casos com chamada não mudam
+    with pytest.raises(ValueError):
+        carregar(bases, tipos_naturais="outro")
