@@ -193,6 +193,8 @@ elas (0,8), sem cair no MetaTool nem "degradar" no ENEM. Se não subir, 10 mil j
 
 ### H24: ele recusa demais fora do BFCL (plano de 18/12)
 
+Rodado em 18–20/12, resultado em `Experimentos.md`: nenhum braço passou; é uma troca entre BFCL e MetaTool.
+
 No MetaTool a H22 diz "nenhuma" em 30% dos pedidos que tinham ferramenta certa (o `decider-4b`, 19%; o `lumi_h4`,
 7%). Quando escolhe uma ferramenta, acerta mais que todos. Falta consertar só a recusa.
 

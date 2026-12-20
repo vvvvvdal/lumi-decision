@@ -771,3 +771,42 @@ Com os 28 mil exemplos de ferramenta (em vez de 10 mil): BFCL 89,3%, contra a m�
 O Lumi decision acerta mais que os decisores no BFCL, mas não num benchmark de ferramenta que nunca viu, porque recusa
 demais. Mais dados, de ferramenta ou de outras tarefas, não mudam isso. O próximo passo é a fração de "nenhuma" no
 treino (os 20% da H18), não a quantidade de dados.
+
+## H24: de onde vem a recusa fora do BFCL (18–20/12)
+
+Metade A do MetaTool (a B fica guardada). Primeiro, sem treino novo, os braços da H18 (sem âncora):
+
+| Braço | Diz "nenhuma" com ferramenta certa | Similares | Confiabilidade | BFCL |
+|---|---:|---:|---:|---:|
+| `lumi_h4` | 8,2% | 74,1 | 88,3 | 79,6 |
+| `n0` | 0,6% | 79,0 | 21,2 | 70,0 |
+| `n10` | 12,4% | 73,7 | 97,0 | 83,9 |
+| `n20` | 15,3% | 71,5 | 97,7 | 84,6 |
+| `n10e10` | 32,9% | 57,5 | 98,0 | 89,7 |
+| `decider-4b` | 19,4% | 69,3 | 97,5 | 87,2 |
+
+Não são os distratores fáceis (o `n0` não recusa) nem a fração fabricada (12% → 15%). É o "nenhuma" natural (`e10`):
+12% → 33%. É também ele que dá +6 no BFCL.
+
+Depois, dois braços na receita da H22 (âncora nas respostas do Lumi, β = 1), semente 0:
+
+| Braço | Diz "nenhuma" com ferramenta certa | Similares | Confiabilidade | BFCL | BFCL: acerta "nenhuma" | ENEM com geração |
+|---|---:|---:|---:|---:|---:|---|
+| H22 (`n10e10`) | 30,4% | 59,4 | 97,8 | 89,8 | 85,6% | −1,5 [−3,5; +0,3] |
+| `h24_semchamada` (natural só sem chamada) | 27,1% | 62,2 | 98,3 | 89,1 | 84,7% | −2,3 [−4,3; −0,4] degrada |
+| `h24_n10` (sem natural) | 12,2% | **73,9** | 96,8 | 83,8 | 70,7% | −1,4 [−3,3; +0,5] |
+| `decider-4b` | 19,4% | 69,3 | 97,5 | 87,2 | 77,1% | |
+
+**Nenhum passou.** O `h24_semchamada` mantém o BFCL, mas ainda recusa 27% no MetaTool e "degrada" no ENEM. O tipo
+`falta_info` não era o único culpado: o `sem_chamada` sozinho já dá quase toda a recusa. O `h24_n10` ganha do
+`decider-4b` no MetaTool (+4,6 em `similares`, empate em `confiabilidade`) e não perde ENEM, mas cai para 83,8 no
+BFCL.
+
+Pelo motivo certo? Olhei 12 das 114 recusas do `semchamada` em que o `n10` acerta. A maioria são pedidos claros de
+ferramenta ("transforma esta imagem", "gera um QR code", "um logo para a marca"). Alguns são discutíveis ("como se
+joga jogo da velha?"), mas são poucos. A recusa é erro de verdade, não gabarito ruim do MetaTool.
+
+O que fica: é uma troca. O "nenhuma" natural ensina o que o BFCL cobra (recusar pedido que não é chamada; quase metade
+do dev do BFCL tem gabarito "nenhuma") e faz recusar pedido vago num domínio novo. Com a receita atual, ou ganha o BFCL
+(H22) ou ganha o MetaTool (`n10`), não os dois. O próximo passo é um ponto do meio (menos "nenhuma" natural, ex.
+`n10e3`), escrito antes como os outros.
