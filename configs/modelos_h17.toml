@@ -159,3 +159,10 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10_h24_n10/adapter"
+
+[lumi_h24_n10e3]  # H24b: o ponto do meio, 3% de "nenhuma" natural, com a âncora da H22
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h24/adapter"

@@ -236,3 +236,12 @@ quando a ferramenta serve. Só que é o `e10` que dá +6 no BFCL.
 `confiabilidade` em pelo menos 95,8 (até −2 da H22), o BFCL em pelo menos 88,4 (até −1 da H22) e o ENEM não
 "degradar". Se passar, sementes 1 e 2 e então a metade B. Pelo motivo certo? No BFCL, o "acerta nenhuma" tem que
 ficar perto dos 85% da H22; se cair, o BFCL se manteve por outro caminho.
+
+### H24b: o ponto do meio (plano de 20/12)
+
+Na H24, com 10% de "nenhuma" natural ganha o BFCL e perde o MetaTool; sem nenhum, o contrário. Testo 3%
+(`h24_n10e3`, os dois tipos de natural), na receita da H22 (âncora nas respostas do Lumi, β = 1), semente 0.
+
+Mesmo critério da H24, metade A do MetaTool: passa se o `similares` ficar em pelo menos 67,3, o `confiabilidade` em pelo
+menos 95,8, o BFCL em pelo menos 88,4 e o ENEM não "degradar". Se passar, sementes 1 e 2 e então a metade B. Se não
+passar, a troca não tem ponto do meio nesta receita e fica escrita como resultado.
