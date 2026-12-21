@@ -245,3 +245,21 @@ Na H24, com 10% de "nenhuma" natural ganha o BFCL e perde o MetaTool; sem nenhum
 Mesmo critério da H24, metade A do MetaTool: passa se o `similares` ficar em pelo menos 67,3, o `confiabilidade` em pelo
 menos 95,8, o BFCL em pelo menos 88,4 e o ENEM não "degradar". Se passar, sementes 1 e 2 e então a metade B. Se não
 passar, a troca não tem ponto do meio nesta receita e fica escrita como resultado.
+
+### H25: pares near-miss, como o decider e o Kev (plano de 21/12)
+
+Os outros decision models tiveram o mesmo problema e documentaram a correção:
+- o `decider` (v5 no `docs/HISTORY.md` dele): o caso "tira a certa, gabarito nenhuma" ensina a recusar quando falta a
+  resposta exata; a correção é pôr a recusa também como opção errada;
+- o Kev (`kev/data.py`): pares com o mesmo pedido, uma vez com a certa no menu e outra sem;
+- arXiv 2610.35981 (Qwen3-4B com LoRA): recusas "near-miss", com ferramentas do mesmo assunto que não resolvem o
+  pedido; o "nenhuma" tirado de conversas públicas sem chamada ensinou o modelo a não chamar.
+
+No nosso treino os distratores nunca parecem com a certa e o mesmo pedido nunca aparece com e sem ela. A H25 é o
+`h24_n10` (sem "nenhuma" natural, âncora da H22, β = 1) com uma coisa a mais: em 10% dos casos com chamada, o menu vira
+distratores do mesmo assunto (cosseno com a certa entre 0,2 e 0,4) mais a certa, e entra um gêmeo com o mesmo pedido,
+os mesmos tipos de distrator e gabarito "nenhuma" (`--ferramentas-pares 0.1`).
+
+**Critério**, semente 0, metade A, o mesmo da H24: `similares` ≥ 67,3, `confiabilidade` ≥ 95,8, BFCL ≥ 88,4 e ENEM sem
+"degradar". Se passar, sementes 1 e 2 e então a metade B. Pelo motivo certo? Contra o `h24_n10`, o ganho no BFCL tem
+que vir do "acerta nenhuma" (70,7% no `h24_n10`) e o "nenhuma" no `similares` não pode subir para perto da H22 (30%).

@@ -359,3 +359,26 @@ def test_tipos_naturais(bases):
     assert com(so_sem) == com(padrao)  # os casos com chamada não mudam
     with pytest.raises(ValueError):
         carregar(bases, tipos_naturais="outro")
+
+
+def test_pares_near_miss(bases, monkeypatch):
+    """H25: o par tem o mesmo pedido e grupo, distratores do mesmo assunto, a certa só no "com"; fora da fração nada muda."""
+    padrao = carregar(bases)
+    assert {k: (c.options, c.gold) for k, c in padrao.items()} == \
+           {k: (c.options, c.gold) for k, c in carregar(bases, pares=0.0).items()}
+    # o vocabulário do teste não tem funções do mesmo assunto: sem elas, o caso fica como era
+    assert not any(c.meta.get("par") for c in carregar(bases, nenhuma=0.0, pares=1.0).values())
+    monkeypatch.setattr(data, "FERRAMENTAS_PROXIMOS_MIN", 0.0)  # aqui qualquer função abaixo do teto serve
+    cs = carregar(bases, nenhuma=0.0, pares=1.0)
+    sem = {k: c for k, c in cs.items() if c.meta.get("par") == "sem"}
+    assert sem
+    for k, c in sem.items():
+        com = cs[k.removesuffix(":par_sem")]
+        assert com.meta["par"] == "com" and com.gold == com.meta["funcao_certa"] and c.gold == "nenhuma"
+        assert c.state == com.state and c.group_id == com.group_id and c.split == com.split
+        assert len(c.options) == len(com.options) and c.options[-1][0] == "nenhuma"
+        assert com.meta["funcao_certa"] not in {o[0] for o in c.options}
+        assert "fetch_zorblat_v2" not in {o[0] for o in c.options}  # a gêmea nunca entra
+    parcial = carregar(bases, nenhuma=0.0, pares=0.3)
+    n = sum(c.meta.get("par") == "sem" for c in parcial.values())
+    assert 0 < n < len(sem)

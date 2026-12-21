@@ -36,8 +36,9 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .data import (FERRAMENTAS_ESCLARECER, FERRAMENTAS_MASCARA, FERRAMENTAS_NENHUMA, FERRAMENTAS_TIPOS_NATURAIS,
-                   LOADERS, SPLITS_CONFIG, TRAIN_ONLY, drop_eval_overlap, load_cases, load_config, training_cases)
+from .data import (FERRAMENTAS_ESCLARECER, FERRAMENTAS_MASCARA, FERRAMENTAS_NENHUMA, FERRAMENTAS_PARES,
+                   FERRAMENTAS_TIPOS_NATURAIS, LOADERS, SPLITS_CONFIG, TRAIN_ONLY, drop_eval_overlap, load_cases,
+                   load_config, training_cases)
 from .prompts import (ABSTER, LETTERS, candidate_tokens, option_char_ends, option_token_positions, order_options,
                       render, variante_treino, with_abstain)
 from .schema import Case
@@ -184,7 +185,8 @@ def training_set_for(cfg: "TrainConfig") -> list[Case]:
         if "ferramentas" in splits:  # as frações do braço valem para o loader `ferramentas`
             splits["ferramentas"] = {**splits["ferramentas"], "nenhuma": cfg.ferramentas_nenhuma,
                                      "mascara": cfg.ferramentas_mascara, "esclarecer": cfg.ferramentas_esclarecer,
-                                     "tipos_naturais": cfg.ferramentas_tipos_naturais}
+                                     "tipos_naturais": cfg.ferramentas_tipos_naturais,
+                                     "pares": cfg.ferramentas_pares}
         novos = build_training_set(cfg.novas_fontes, cfg.novas_cap, seed, splits=splits)
         vistos = build_training_set(cfg.sources, cfg.cap_per_family, seed, parse_source_caps(cfg.source_caps))
         return novos + replay_set(vistos, round(cfg.novas_replay * len(novos)), seed)
@@ -757,6 +759,7 @@ class TrainConfig:
     ferramentas_mascara: float = FERRAMENTAS_MASCARA  # H18: fração com os nomes das funções mascarados
     ferramentas_esclarecer: float = FERRAMENTAS_ESCLARECER  # H18b: fração de "nenhuma" natural (falta info)
     ferramentas_tipos_naturais: str = FERRAMENTAS_TIPOS_NATURAIS  # H24: "falta_info,sem_chamada" ou só um deles
+    ferramentas_pares: float = FERRAMENTAS_PARES  # H25: fração dos casos com chamada que viram par near-miss
     ancora_texto_beta: float = 0.0  # H21: peso do KL(p_Lumi || p_modelo) em texto português; 0 = desligado
     ancora_texto_tokens: int = 512  # H21: primeiros tokens de cada documento da âncora
     ancora_texto_lote: int = 2      # H21: documentos da âncora por atualização
@@ -1016,7 +1019,9 @@ def train(cfg: TrainConfig, out: Path, resume: bool = True, *, model=None, tok=N
                        "nenhuma_fabricada": sum(bool(c.meta.get("nenhuma_fabricada")) for c in novos),
                        "mascarados": sum(bool(c.meta.get("mascara")) for c in novos),
                        "falta_info": sum(bool(c.meta.get("falta_info")) for c in novos),
-                       "sem_chamada": sum(bool(c.meta.get("sem_chamada")) for c in novos)}
+                       "sem_chamada": sum(bool(c.meta.get("sem_chamada")) for c in novos),
+                       "par_com": sum(c.meta.get("par") == "com" for c in novos),
+                       "par_sem": sum(c.meta.get("par") == "sem" for c in novos)}
     if anc_info is not None:
         meta["h21_ancora_texto"] = anc_info
     if rlcd:  # H15: quantos exemplos têm crédito parcial (escala) de fato

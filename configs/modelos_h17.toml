@@ -166,3 +166,10 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e3_h24/adapter"
+
+[lumi_h25_pares]  # H25: o n10 da H24 com pares near-miss (o mesmo pedido com e sem a certa), com a âncora da H22
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10_h25_pares/adapter"

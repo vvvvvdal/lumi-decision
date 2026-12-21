@@ -489,6 +489,9 @@ FERRAMENTAS_NENHUMA = 0.10  # fração de casos com a função certa tirada (Ham
 FERRAMENTAS_MASCARA = 0.0   # fração de casos com os nomes das funções trocados por cadeias aleatórias (Hammer)
 FERRAMENTAS_ESCLARECER = 0.0  # H18b: fração de "nenhuma" natural (falta informação / sem chamada) no total
 FERRAMENTAS_TIPOS_NATURAIS = "falta_info,sem_chamada"  # H24: tipos de "nenhuma" natural que entram na fração
+FERRAMENTAS_PARES = 0.0  # H25: fração dos casos com chamada que viram um par near-miss (ver `ferramentas_cases`)
+FERRAMENTAS_PROXIMOS_MIN = 0.2  # H25: cosseno mínimo com a certa para um distrator "do mesmo assunto"
+FERRAMENTAS_PROXIMOS_AMOSTRA = 600  # H25: funções do pool sorteadas por caso para procurar as do mesmo assunto
 _CJK = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
 _GLAIVE_TURNO = re.compile(r"(?:^|\n)[ \t]*(USER|ASSISTANT|FUNCTION RESPONSE):[ \t]?")
 _GLAIVE_CHAMADA = re.compile(r"<functioncall>\s*\{\s*\"name\"\s*:\s*\"([^\"]+)\"")
@@ -685,7 +688,8 @@ def textos_bfcl(cfg: dict | None = None, base: Path | None = None, conferir: boo
 
 def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | None = None,
                       esclarecer: float | None = None, base: Path | None = None, bfcl_base: Path | None = None,
-                      conferir: bool = True, tipos_naturais: str | None = None) -> list[Case]:
+                      conferir: bool = True, tipos_naturais: str | None = None,
+                      pares: float | None = None) -> list[Case]:
     """H18: escolha de função (ToolACE + glaive) como decisão tipada, no formato do `harness.bfcl_cases`.
 
     - Estado: as falas até a primeira chamada de função ("Usuário: ..."). Pergunta e opção "nenhuma" do BFCL.
@@ -706,6 +710,12 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
       A fração é um prefixo da mesma ordem por hash: os casos de 10% estão todos nos de 20%.
       `tipos_naturais` (H24, padrão "falta_info,sem_chamada"): quais tipos entram na fração; os outros saem
       ("tipo de natural fora do braço"). O `falta_info` tem a certa no menu e gabarito "nenhuma".
+    - Pares near-miss (H25; o `none_pair` do Kev e o near-miss de arXiv 2610.35981): numa fração `pares` dos casos com
+      chamada (não os de "nenhuma" fabricado), o menu vira k distratores do mesmo assunto (cosseno com a certa entre
+      `FERRAMENTAS_PROXIMOS_MIN` e `similaridade_max`, os mais parecidos primeiro, podendo lembrar o pedido) + a certa,
+      e entra um gêmeo `<id>:par_sem` com o mesmo pedido e k + 1 distratores do mesmo assunto, gabarito "nenhuma".
+      Os dois ficam no mesmo grupo (mesmo split). Sem distratores do mesmo assunto suficientes, o caso fica como era.
+      O teto por família do treino sorteia por id, então pode separar os gêmeos.
     - Máscara (Hammer): numa fração `mascara` dos casos, os nomes de TODAS as funções do menu viram cadeias aleatórias.
     - Descontaminação: pedido ou função que repete texto do BFCL (inteiro ou 13 palavras seguidas) sai; a função sai
       também do pool. No fim, `purge_ngrams` confere de novo os casos montados.
@@ -723,6 +733,9 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
     esclarecer = conf.get("esclarecer", FERRAMENTAS_ESCLARECER) if esclarecer is None else esclarecer
     tipos_naturais = conf.get("tipos_naturais", FERRAMENTAS_TIPOS_NATURAIS) if tipos_naturais is None else tipos_naturais
     tipos = {t.strip() for t in tipos_naturais.split(",") if t.strip()}
+    pares = conf.get("pares", FERRAMENTAS_PARES) if pares is None else pares
+    if not 0.0 <= pares <= 1.0:
+        raise ValueError(f"fração inválida: pares={pares}")
     if not tipos <= {"falta_info", "sem_chamada"}:
         raise ValueError(f"tipos_naturais inválido: {tipos_naturais}")
     if not (0.0 <= nenhuma < 1.0 and 0.0 <= mascara <= 1.0 and 0.0 <= esclarecer < 1.0):
@@ -753,6 +766,22 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
                     p.setdefault(_chave_funcao(f["name"]), (f["name"], _descricao(f, MAX_DESC)))
         tfidf[origem] = _Tfidf([d for _, d in p.values()])
         pools[origem] = [v for k, v in sorted(p.items()) if k not in sujas and k != "nenhuma" and not _CJK.search(v[1])]
+
+    def sortear_proximos(cid, r, certa, n):
+        """H25: até n distratores do pool do mesmo assunto da certa (cosseno em [PROXIMOS_MIN, similaridade_max)),
+        os mais parecidos primeiro, numa amostra fixa do pool."""
+        sim, pool = tfidf[r["origem"]], pools[r["origem"]]
+        amostra = random.Random(f"{salt}:proximos:{cid}").sample(pool, min(len(pool), FERRAMENTAS_PROXIMOS_AMOSTRA))
+        usadas, cand = {_chave_funcao(certa[0])}, []
+        for f in amostra:
+            ch = _chave_funcao(f[0])
+            if ch in usadas or ch in sujas:
+                continue
+            c = sim.cos(certa[1], f[1])
+            if FERRAMENTAS_PROXIMOS_MIN <= c < conf["similaridade_max"]:
+                cand.append((-c, f[0], f))
+                usadas.add(ch)
+        return [f for _, _, f in sorted(cand)[:n]]
 
     def sortear(cid, r, usuario, certa, n):
         """Até n distratores: as funções da própria conversa primeiro, depois o pool da fonte."""
@@ -839,8 +868,17 @@ def ferramentas_cases(cfg: dict, nenhuma: float | None = None, mascara: float | 
             else:
                 fab = bucket(cid, f"{salt}:nenhuma") < nenhuma
                 meta.update({"funcao_certa": certa[0], "nenhuma_fabricada": fab})
-                opcoes, gold = montar(cid, dist[: k + 1] if fab else dist[:k] + [certa],
-                                      NENHUMA[0] if fab else certa[0], meta)
+                prox = (sortear_proximos(cid, r, certa, k + 1)
+                        if not fab and pares > 0 and bucket(cid, f"{salt}:pares") < pares else [])
+                if len(prox) > k:  # H25: par near-miss, com a certa aqui e sem ela no gêmeo
+                    meta["par"] = "com"
+                    opcoes, gold = montar(cid, prox[:k] + [certa], certa[0], meta)
+                    m2 = meta0(r) | {"funcao_certa": certa[0], "nenhuma_fabricada": False, "par": "sem"}
+                    o2, _ = montar(f"{cid}:par_sem", prox[: k + 1], NENHUMA[0], m2)
+                    cases.append(caso(f"{cid}:par_sem", grupo, r, estado, o2, NENHUMA[0], m2, None))
+                else:
+                    opcoes, gold = montar(cid, dist[: k + 1] if fab else dist[:k] + [certa],
+                                          NENHUMA[0] if fab else certa[0], meta)
                 if r.get("natural"):  # falta_info: o mesmo menu do caso com chamada (com a certa)
                     naturais.append((r, cid, grupo, (dist[:k] + [certa], certa)))
         cases.append(caso(cid, grupo, r, estado, opcoes, gold, meta, motivo))
