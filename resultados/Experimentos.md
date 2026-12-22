@@ -810,3 +810,25 @@ O que fica: é uma troca. O "nenhuma" natural ensina o que o BFCL cobra (recusar
 do dev do BFCL tem gabarito "nenhuma") e faz recusar pedido vago num domínio novo. Com a receita atual, ou ganha o BFCL
 (H22) ou ganha o MetaTool (`n10`), não os dois. O próximo passo é um ponto do meio (menos "nenhuma" natural, ex.
 `n10e3`), escrito antes como os outros.
+
+## H24b e H25: o ponto do meio e os pares near-miss (22/12)
+
+Os dois na receita da H22 (âncora nas respostas do Lumi, β = 1), semente 0, metade A do MetaTool:
+
+| Braço | Diz "nenhuma" com ferramenta certa | Similares | Confiabilidade | BFCL | BFCL: acerta "nenhuma" | ENEM com geração |
+|---|---:|---:|---:|---:|---:|---|
+| Critério | | ≥ 67,3 | ≥ 95,8 | ≥ 88,4 | | não "degrada" |
+| `h24_n10e3` (3% de natural) | 18,1% | 68,0 | 97,4 | 88,6 | 81,6% | −2,1 [−4,1; −0,4] degrada |
+| `h25_pares` | 14,2% | 71,7 | 95,2 | 84,3 | 72,9% | −2,0 [−4,0; −0,1] inconclusivo |
+| `decider-4b` | 19,4% | 69,3 | 97,5 | 87,2 | 77,1% | |
+
+**Nenhum passou.** O `n10e3` passa nas três medidas de ferramenta, por pouco, e reprova no ENEM. O ponto do meio existe
+para ferramenta: BFCL 1,4 acima do `decider-4b` e `similares` 1,3 abaixo (sem IC pareado, uma semente).
+
+O ENEM reprova por 0,1. Nas três sementes da H22, nas mesmas 763 questões, a queda foi de −1,5, −1,3 e −0,8, e os
+intervalos têm uns 4 pontos de largura. Com uma semente não dá para separar o `n10e3` da H22. Isso não muda o
+resultado: pelo critério escrito, reprovou.
+
+A H25 quase não mexeu no "acerta nenhuma" (70,7% → 72,9%), que era o alvo. Mas o teste saiu fraco: o teto de 5000 casos
+por família sorteia por caso e separou os gêmeos. Entraram 283 "com" e 309 "sem", uns 6% dos casos novos, e nem todos com
+o par. Então isso não derruba a ideia dos pares, só esta dose.
