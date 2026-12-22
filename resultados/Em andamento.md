@@ -246,6 +246,9 @@ Mesmo critério da H24, metade A do MetaTool: passa se o `similares` ficar em pe
 menos 95,8, o BFCL em pelo menos 88,4 e o ENEM não "degradar". Se passar, sementes 1 e 2 e então a metade B. Se não
 passar, a troca não tem ponto do meio nesta receita e fica escrita como resultado.
 
+**Rodou (22/12): não passou**, só pelo ENEM (−2,1, "degrada"). Nas três medidas de ferramenta passou. Está em
+`Experimentos.md`.
+
 ### H25: pares near-miss, como o decider e o Kev (plano de 21/12)
 
 Os outros decision models tiveram o mesmo problema e documentaram a correção:
@@ -263,3 +266,6 @@ os mesmos tipos de distrator e gabarito "nenhuma" (`--ferramentas-pares 0.1`).
 **Critério**, semente 0, metade A, o mesmo da H24: `similares` ≥ 67,3, `confiabilidade` ≥ 95,8, BFCL ≥ 88,4 e ENEM sem
 "degradar". Se passar, sementes 1 e 2 e então a metade B. Pelo motivo certo? Contra o `h24_n10`, o ganho no BFCL tem
 que vir do "acerta nenhuma" (70,7% no `h24_n10`) e o "nenhuma" no `similares` não pode subir para perto da H22 (30%).
+
+**Rodou (22/12): não passou** (BFCL 84,3, `confiabilidade` 95,2). O teto por família separou os gêmeos e entraram poucos
+pares. Está em `Experimentos.md`.
