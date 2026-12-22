@@ -837,3 +837,35 @@ o par. Então isso não derruba a ideia dos pares, só esta dose.
 corte pegou o final de 325 dos 1497 textos. Onde está escrito "receita da H22" nessas seções, leia "receita da H22 com
 a âncora cortada em 512". A comparação entre os braços da H24 e a H25 continua valendo (todos com 512); contra a H22,
 há essa diferença a mais.
+
+## H24c: o n10e3 com três sementes, e a vantagem no BFCL que era do limite (22/12)
+
+`n10e3` com a âncora inteira (1024 tokens), metade A do MetaTool:
+
+| | Diz "nenhuma" com ferramenta certa | Similares | Confiabilidade | BFCL | ENEM com geração (763) |
+|---|---:|---:|---:|---:|---:|
+| Critério (média) | | ≥ 67,3 | ≥ 95,8 | ≥ 88,4 | não "degrada" |
+| semente 0 | 18,8% | 67,3 | 97,3 | 88,8 | −0,5 |
+| semente 1 | 22,8% | 64,3 | 97,1 | 88,8 | −0,8 |
+| semente 2 | 26,2% | 62,3 | 98,6 | 88,6 | −1,8 |
+| **média** | 22,6% | **64,6** | 97,7 | 88,7 | −1,0 |
+| H22, média de 3 | 33,5% | 56,6 | 97,3 | 89,4 | −1,2 |
+| `decider-4b` | 19,4% | 69,3 | 97,5 | 87,2 | |
+
+**Não passou:** o `similares` ficou 2,7 abaixo do corte. O resto passou. Contra a H22, ganha 8 pontos em `similares` e
+perde 0,7 no BFCL.
+
+**Pelo motivo certo? A vantagem no BFCL, não.** O BFCL premia quem diz mais "nenhuma", e o `decider-4b` sai de fábrica
+dizendo menos. Dei a todos o mesmo ajuste: limite do "nenhuma" escolhido na metade A do BFCL, medido na B
+(`scripts/analise_limite_pareado.py`).
+
+| Modelo | BFCL B, sem ajuste | BFCL B, ajustado | Contra o `decider-4b` ajustado |
+|---|---:|---:|---|
+| `decider-4b` | 86,9 | 89,9 | |
+| H22, sementes 0 / 1 / 2 | 89,5 / 88,7 / 89,2 | 89,0 / 88,5 / 88,5 | −1,0 / −1,4 / −1,4 (os três IC incluem 0) |
+| H24c, sementes 0 / 1 / 2 | 89,0 / 88,8 / 88,8 | 89,8 / 89,0 / 89,0 | −0,1 / −1,0 / −0,9 (os três IC incluem 0) |
+| `h24_n10` | 84,5 | 86,8 | −3,1 [−4,7; −1,4] |
+
+No BFCL-PT é igual: a H22 ganha sem ajuste (88,2 contra 85,7 na semente 0) e empata com ajuste (88,6 contra 88,8). Então
+o certo é dizer que o Lumi **empata** com o `decider-4b` em escolher ferramenta, e já vem calibrado para o "nenhuma". Não
+que ganha. As seções acima que dizem que ganha no BFCL valem só sem ajuste.

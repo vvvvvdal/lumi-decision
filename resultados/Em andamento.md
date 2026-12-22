@@ -285,3 +285,6 @@ antiga, com 512, fica escrita e não entra na média.
 a média do ENEM com geração (763 questões) sem "degradar" (queda maior que 2 com o IC todo abaixo de zero). Se passar,
 a metade B do MetaTool e as 819 questões do ENEM, uma vez cada, e a receita congela. Se não passar, não rodo mais
 sementes: escolho entre a H22 e o `h24_n10`.
+
+**Rodou (22/12): não passou.** Média do `similares` 64,6; `confiabilidade` 97,7, BFCL 88,7 e ENEM −1,0 passaram. Está em
+`Experimentos.md`, junto com a conta do limite igual para todos (o BFCL empata com o `decider-4b`).
