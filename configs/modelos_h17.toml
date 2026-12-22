@@ -174,16 +174,23 @@ nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10_h25_pares/adapter"
 
-[lumi_h24_n10e3_s1]  # H24c: o n10e3 da H24b com a semente 1
+[lumi_h24c_s0]  # H24c: n10e3 com a âncora da H22 inteira (1024 tokens), semente 0
 id = "ceia-br/lumi-4b"
 revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
-adaptador = "runs/h18_n10e3_h24_s1/adapter"
+adaptador = "runs/h18_n10e3_h24c_s0/adapter"
 
-[lumi_h24_n10e3_s2]  # H24c: o n10e3 da H24b com a semente 2
+[lumi_h24c_s1]  # H24c: n10e3 com a âncora da H22 inteira (1024 tokens), semente 1
 id = "ceia-br/lumi-4b"
 revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
-adaptador = "runs/h18_n10e3_h24_s2/adapter"
+adaptador = "runs/h18_n10e3_h24c_s1/adapter"
+
+[lumi_h24c_s2]  # H24c: n10e3 com a âncora da H22 inteira (1024 tokens), semente 2
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h24c_s2/adapter"

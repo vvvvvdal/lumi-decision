@@ -832,3 +832,8 @@ resultado: pelo critério escrito, reprovou.
 A H25 quase não mexeu no "acerta nenhuma" (70,7% → 72,9%), que era o alvo. Mas o teste saiu fraco: o teto de 5000 casos
 por família sorteia por caso e separou os gêmeos. Entraram 283 "com" e 309 "sem", uns 6% dos casos novos, e nem todos com
 o par. Então isso não derruba a ideia dos pares, só esta dose.
+
+**Correção (22/12):** H20, H23, H24, H24b e H25 rodaram com 512 tokens por texto da âncora, não com os 1024 da H22. O
+corte pegou o final de 325 dos 1497 textos. Onde está escrito "receita da H22" nessas seções, leia "receita da H22 com
+a âncora cortada em 512". A comparação entre os braços da H24 e a H25 continua valendo (todos com 512); contra a H22,
+há essa diferença a mais.

@@ -270,13 +270,18 @@ que vir do "acerta nenhuma" (70,7% no `h24_n10`) e o "nenhuma" no `similares` n�
 **Rodou (22/12): não passou** (BFCL 84,3, `confiabilidade` 95,2). O teto por família separou os gêmeos e entraram poucos
 pares. Está em `Experimentos.md`.
 
-### H24c: o n10e3 com mais duas sementes (plano de 22/12)
+### H24c: o n10e3 com três sementes e a âncora certa (plano de 22/12)
 
-A regra da H24b mandava parar, porque a semente 0 "degradou" no ENEM por 0,1. Decidi rodar as sementes 1 e 2 mesmo
-assim, já sabendo o resultado da semente 0: a queda é do tamanho da oscilação entre sementes da H22 (−0,8 a −1,5). É
-uma decisão nova, não a regra antiga.
+**Erro meu:** a H22 usa 1024 tokens por texto da âncora, mas H20, H23, H24, H24b e H25 rodaram com 512 (o padrão;
+esqueci o `--ancora-texto-tokens 1024`). Isso cortou o final de 325 dos 1497 textos, onde fica a resposta. Então esses
+braços não são exatamente "a receita da H22". Pode ter pesado no ENEM, mas não sei: não medi.
 
-**Critério**, média das sementes 0, 1 e 2 (a 0 conta, mesmo reprovada), metade A do MetaTool: `similares` ≥ 67,3,
-`confiabilidade` ≥ 95,8, BFCL ≥ 88,4 e a média do ENEM com geração (763 questões) sem "degradar" (queda maior que 2 com
-o IC todo abaixo de zero). Se passar, a metade B do MetaTool e as 819 questões do ENEM, uma vez cada, e a receita
-congela. Se não passar, não rodo mais sementes: escolho entre a H22 e o `h24_n10`.
+A regra da H24b mandava parar, porque a semente 0 "degradou" no ENEM por 0,1. Rodo de novo, já sabendo esse resultado,
+por dois motivos: a âncora estava cortada e a queda é do tamanho da oscilação entre sementes da H22 (−0,8 a −1,5). É
+uma decisão nova, não a regra antiga. São três sementes (0, 1 e 2) do `n10e3`, todas com 1024 tokens. A semente 0
+antiga, com 512, fica escrita e não entra na média.
+
+**Critério**, média das três sementes, metade A do MetaTool: `similares` ≥ 67,3, `confiabilidade` ≥ 95,8, BFCL ≥ 88,4 e
+a média do ENEM com geração (763 questões) sem "degradar" (queda maior que 2 com o IC todo abaixo de zero). Se passar,
+a metade B do MetaTool e as 819 questões do ENEM, uma vez cada, e a receita congela. Se não passar, não rodo mais
+sementes: escolho entre a H22 e o `h24_n10`.
