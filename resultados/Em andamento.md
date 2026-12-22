@@ -288,3 +288,15 @@ sementes: escolho entre a H22 e o `h24_n10`.
 
 **Rodou (22/12): não passou.** Média do `similares` 64,6; `confiabilidade` 97,7, BFCL 88,7 e ENEM −1,0 passaram. Está em
 `Experimentos.md`, junto com a conta do limite igual para todos (o BFCL empata com o `decider-4b`).
+
+### Congelado: o n10e3 vira a primeira versão (22/12)
+
+Escolhi publicar o `n10e3` (H24c). É uma exceção: ele não passou no critério, e a regra mandava escolher entre a H22 e o
+`h24_n10`. Escolhi porque, contra a H22, ele ganha 8 pontos no `similares`, perde 0,7 no BFCL e fica igual no ENEM. A
+ficha do modelo vai dizer que ele não passou. O objetivo é um modelo usável, não ganhar do `decider-4b`.
+
+Publico a **semente 0** (`lumi_h24c_s0`), fixada antes de ver a confirmação. Ela é a melhor das três no `similares` da
+metade A, então os números da ficha são a média das três, não os dela.
+
+**Confirmação, uma vez:** metade B do MetaTool e as 819 questões do ENEM, nas três sementes. Não escolho mais nada com
+ela: o que sair vai para a ficha. Só paro a publicação se a média do ENEM "degradar".
