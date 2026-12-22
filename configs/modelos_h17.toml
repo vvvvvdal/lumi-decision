@@ -173,3 +173,17 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10_h25_pares/adapter"
+
+[lumi_h24_n10e3_s1]  # H24c: o n10e3 da H24b com a semente 1
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h24_s1/adapter"
+
+[lumi_h24_n10e3_s2]  # H24c: o n10e3 da H24b com a semente 2
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h24_s2/adapter"

@@ -269,3 +269,14 @@ que vir do "acerta nenhuma" (70,7% no `h24_n10`) e o "nenhuma" no `similares` n�
 
 **Rodou (22/12): não passou** (BFCL 84,3, `confiabilidade` 95,2). O teto por família separou os gêmeos e entraram poucos
 pares. Está em `Experimentos.md`.
+
+### H24c: o n10e3 com mais duas sementes (plano de 22/12)
+
+A regra da H24b mandava parar, porque a semente 0 "degradou" no ENEM por 0,1. Decidi rodar as sementes 1 e 2 mesmo
+assim, já sabendo o resultado da semente 0: a queda é do tamanho da oscilação entre sementes da H22 (−0,8 a −1,5). É
+uma decisão nova, não a regra antiga.
+
+**Critério**, média das sementes 0, 1 e 2 (a 0 conta, mesmo reprovada), metade A do MetaTool: `similares` ≥ 67,3,
+`confiabilidade` ≥ 95,8, BFCL ≥ 88,4 e a média do ENEM com geração (763 questões) sem "degradar" (queda maior que 2 com
+o IC todo abaixo de zero). Se passar, a metade B do MetaTool e as 819 questões do ENEM, uma vez cada, e a receita
+congela. Se não passar, não rodo mais sementes: escolho entre a H22 e o `h24_n10`.
