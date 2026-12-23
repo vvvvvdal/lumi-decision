@@ -25,17 +25,17 @@ def exportar(a):
     tpl, out = load_template(Path(a.template)), []
     for run in a.run:
         ls = [json.loads(x) for x in open(Path(run) / "predicoes.jsonl", encoding="utf-8")]
-        ls.sort(key=lambda r: hashlib.sha256(f"paridade:{r['case_id']}:{r['order']}".encode()).hexdigest())
+        ls.sort(key=lambda r: hashlib.sha256(f"paridade:{r['case_id']}:{r['group_id']}:{r['order']}".encode()).hexdigest())
         fonte = ls[0]["source"]
-        casos = {c.id: c for c in load_cases(fonte)}
+        casos = {(c.id, c.group_id): c for c in load_cases(fonte)}  # no MetaTool, a confiabilidade repete o id
         for r in ls[: a.n]:
-            c = casos[r["case_id"]]
+            c = casos[r["case_id"], r["group_id"]]
             ops = order_options(c, r["order"])
             p = render(tpl, c, ops)
             ids, cands = candidate_tokens(tokenize, p, len(ops))
             if hashlib.sha1(json.dumps(ids).encode()).hexdigest() != r["prompt_sha1"]:
                 raise SystemExit(f"prompt diferente do run: {c.id}")
-            out.append({"id": f"{c.id}|{r['order']}", "fonte": fonte, "gold": r["gold"], "prompt": p, "ids": list(ids),
+            out.append({"id": f"{c.id}|{r['order']}", "fonte": f"{fonte}:{c.family}" if fonte == "metatool" else fonte, "gold": r["gold"], "prompt": p, "ids": list(ids),
                         "cands": list(cands), "opcoes": [o[0] for o in ops], "probs": [r["probs"][o[0]] for o in ops]})
     Path(a.out).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in out), encoding="utf-8")
     print(f"{len(out)} linhas -> {a.out}; maior prompt {max(len(x['ids']) for x in out)} tokens")
