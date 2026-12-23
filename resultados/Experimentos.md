@@ -870,7 +870,7 @@ No BFCL-PT é igual: a H22 ganha sem ajuste (88,2 contra 85,7 na semente 0) e em
 o certo é dizer que o Lumi **empata** com o `decider-4b` em escolher ferramenta, e já vem calibrado para o "nenhuma". Não
 que ganha. As seções acima que dizem que ganha no BFCL valem só sem ajuste.
 
-### Confirmação do n10e3, uma vez (22–23/12)
+### Confirmação do n10e3, uma vez (22/12)
 
 Congelado antes (semente 0 publicada, números da média das três):
 
