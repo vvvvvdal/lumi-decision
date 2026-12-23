@@ -1025,3 +1025,39 @@ indireto, 92,7 no sem a certa indireto e 89,0 no BFCL, tudo na meta. Mas o MetaT
 Escolhendo o limite em 3 menus e medindo no 4º, o sem a certa indireto fica em 85,4.
 
 **No teste de agentes** (só relato): indireto 61,1 → 80,6 e direto 84,7 → 97,2, com o mesmo defeito (sem a certa indireto 97,9 → 68,8).
+
+### H26, 2ª tentativa: `h26_ind2` (23/12)
+
+**Também não passou, por pouco: faltam dois itens.** É o melhor equilíbrio até aqui. Semente 0, metade A, jobs 39997–40000:
+
+| Medida | `n10e3` | `h26_ind` | `h26_ind2` | `decider-4b` | Meta | Passa? |
+|---|---:|---:|---:|---:|---:|---|
+| Indireto | 55,2 | 86,5 | **84,4** | 81,2 | ≥ 70 | sim, +29,2 [+17,7; +41,7] |
+| Direto | 90,6 | 100 | **100** | 99,0 | ≥ 93 | sim |
+| Sem a certa, direto | 100 | 94,8 | **99,0** | 97,9 | ≥ 90 | sim |
+| Sem a certa, indireto | 91,7 | 63,5 | **79,2** | 94,8 | ≥ 90 | **não** |
+| Perto | 96,9 | 100 | **100** | 96,9 | ≥ 90 | sim |
+| BFCL | 88,8 | 86,5 | **86,9** | 87,2 | ≥ 87,8 | **não** |
+| MetaTool A: similares | 67,3 | 72,0 | **69,8** | 69,3 | ≥ 65,3 | sim |
+| MetaTool A: confiabilidade | 97,3 | 97,4 | **96,9** | 97,5 | ≥ 95,3 | sim |
+| ENEM com geração (763), Δ | −0,5 | −1,6 | **−1,6** [−3,3; +0,3] | | não "degrada" | sim |
+
+Dados: 5.783 casos novos; os 4.048 com ferramenta certa são iguais aos do `h26_ind`. O mesmo pedido sem a certa são 781.
+
+**Pelo motivo certo?** Sim, na direção esperada: o sem a certa indireto subiu 15,7 pontos e o indireto só caiu 2,1. No teste de
+agentes (só relato), o mesmo item foi de 68,8 para 91,7, com o indireto em 77,8 (`decider-4b`: 62,5).
+
+**Com o corte de confiança de 85%, que já existia antes da H26** (abaixo disso ele pergunta em vez de agir), no `pedidos_pt` A:
+
+| Modelo | Decide sozinho | Acerta quando decide | Executa a ferramenta errada |
+|---|---:|---:|---:|
+| `n10e3` | 75% | 91,1% | 0,0% |
+| `h26_ind` | 85% | 96,3% | 2,7% |
+| `h26_ind2` | 87% | 97,4% | 0,9% |
+| `decider-4b` | 78% | 98,6% | 0,0% |
+
+Os erros que sobram no sem a certa são quase todos de ferramenta vizinha (cancelar → `trocar_produto`, commit →
+`ver_historico_git`). O pior é este último, com 97% de confiança: o corte não pega.
+
+Limites: uma semente, e a metade A já foi olhada muitas vezes. Falta a metade B, uma vez, no modelo que for publicado.
+Pela regra escrita antes, não treino mais até 31/12.
