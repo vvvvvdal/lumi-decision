@@ -48,6 +48,7 @@ if [ ! -f data/vestbench/enem.jsonl ]; then
   echo ">> AVISO: data/vestbench/enem.jsonl não está no /raid: ENEM pulado (só perplexidade e decisões)"
   EXTRA="$EXTRA --sem-gerativo"
 fi
+lumi_gpu_livre || exit 1
 lumi_gpu_smoke || exit 1
 if [ "$N" -gt 0 ]; then  # na sanidade, os testes da H19 com torch/peft (no PC eles pulam): w = 0 igual à base etc.
   lumi_exec python -m pytest -q tests/test_h19_degradacao.py || { echo ">> testes da H19 falharam"; exit 1; }

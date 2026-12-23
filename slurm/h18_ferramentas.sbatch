@@ -54,6 +54,7 @@ fi
 [ -f "$INIT/adapter_model.safetensors" ] || { echo ">> falta $INIT/adapter_model.safetensors (adaptador do h4_log)"; exit 2; }
 echo ">> braço $BRACO: nenhuma=$NENHUMA esclarecer=$ESCLARECER mascara=$MASCARA âncora_beta=$BETA -> $OUT"
 nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used --format=csv
+lumi_gpu_livre || exit 1
 lumi_gpu_smoke || exit 1
 
 if [ ! -f "$OUT/CONCLUIDO" ]; then

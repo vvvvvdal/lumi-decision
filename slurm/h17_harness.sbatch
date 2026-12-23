@@ -21,6 +21,7 @@ import tomllib;v=tomllib.load(open('configs/modelos_h17.toml','rb'))['$M']
 print(v['id'], v['revisao'], int(v['nativo']), v['template'], v.get('adaptador','-'))")"
 FLAGS=""; [ "$NAT" = 1 ] && FLAGS="--native"; [ "$ADP" != "-" ] && FLAGS="$FLAGS --adapter $ADP"
 N="${H17_N:-0}"
+lumi_gpu_livre || exit 1
 # ENEM fora: o arquivo do VestBench não está neste /raid. H17_FONTES="roteamento:dev" roda só uma fonte.
 for par in ${H17_FONTES:-bfcl:dev traces:dev roteamento:dev}; do
   src=${par%%:*}; split=${par#*:}

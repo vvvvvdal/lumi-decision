@@ -58,3 +58,18 @@ lumi_exec_bg() {
 lumi_gpu_smoke() {
   lumi_exec python slurm/gpu_smoke.py
 }
+
+# Espera a GPU reservada ficar livre de processos de fora (22/12: outro job usou a placa que o Slurm deu para nós e o
+# treino caiu por memória; insistir também podia derrubar o job dele). Espera até LUMI_ESPERA_MIN minutos (padrão 170).
+lumi_gpu_livre() {
+  local g="${CUDA_VISIBLE_DEVICES:-}" usado i
+  [ -n "$g" ] || { echo ">> sem CUDA_VISIBLE_DEVICES: não dá para conferir a GPU"; return 1; }
+  for ((i = 0; i <= ${LUMI_ESPERA_MIN:-170}; i++)); do
+    usado=$(nvidia-smi -i "$g" --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1)
+    [[ "$usado" =~ ^[0-9]+$ ]] || { echo ">> não consegui ler a memória da GPU $g"; return 1; }
+    [ "$usado" -lt 1000 ] && { echo ">> GPU $g livre (${usado} MiB em uso)"; return 0; }
+    [ $((i % 10)) = 0 ] && echo ">> GPU $g ocupada por outro processo (${usado} MiB); esperando ($i min)"
+    sleep 60
+  done
+  echo ">> GPU $g continuou ocupada; saindo sem usar"; return 1
+}
