@@ -214,3 +214,10 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e3_h26_dir/adapter"
+
+[lumi_h26_ind2]  # H26, 2ª tentativa: o h26_ind com 30% de "nenhuma" nos casos novos, semente 0
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h26_ind2/adapter"

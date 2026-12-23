@@ -366,3 +366,18 @@ dos dados. Só relato, sem corte. No menu de modelos não há "sem certa", porqu
 
 Se passar: sementes 1 e 2, e a metade B dos dois testes, uma vez. Se não passar: só mais uma tentativa. Limite: 26/12 à noite.
 Depois disso publico o `n10e3` com o defeito escrito no card.
+
+### H26, 2ª e última tentativa: `h26_ind2` (escrito em 23/12, antes de rodar)
+
+A 1ª não passou: inventa ferramenta quando o pedido é indireto e nenhuma serve (63,5, meta 90) e perde BFCL (86,5, meta 87,8).
+Resultado em `Experimentos.md`.
+
+**O que muda:** só a parte de "nenhuma" dos dados novos, de 15% para 30%. Quase metade dela é o mesmo pedido indireto do treino,
+com a ferramenta certa tirada do menu. O professor confere de novo, e só fica se ele também diz "nenhuma". Os casos com
+ferramenta certa são iguais aos do `h26_ind`.
+
+**Passa se:** a mesma tabela da 1ª tentativa, sem mudar nenhum corte. Semente 0, metade A, sem ajustar limite.
+Pelo motivo certo? O sem a certa indireto tem que subir sem o indireto cair abaixo de 70.
+
+Passou: sementes 1 e 2, depois a metade B uma vez. Não passou: não treino mais para 31/12 e escolho entre o `n10e3` e um
+destes, com o defeito escrito no card.

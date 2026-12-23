@@ -39,7 +39,9 @@ def gerar(base, n_cat=12):
     # em c1 o 1º indireto da intenção 0 é só comentário: entra o 2º
     prec = [{"id": x["id"], "precisa": 0.1 if x["id"].startswith("c1:") and x["id"].endswith(":0:indireto:0") else 0.9}
             for x in conf if x["fam"] == "indireto" and x["ok"]]
-    for nome, v in (("catalogo", cat), ("conferidos", conf), ("precisa", prec)):
+    extra = [{**x, "id": x["id"].replace(":indireto:", ":sem_indireto:"), "fam": "sem_indireto", "certa": "nenhuma", "sem": x["opcao"]}
+             for x in conf if x["fam"] == "indireto" and x["ok"]]
+    for nome, v in (("catalogo", cat), ("conferidos", conf), ("precisa", prec), ("sem_extra", extra)):
         (base / f"{nome}.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in v), encoding="utf-8")
 
 
@@ -49,7 +51,7 @@ def bracos(tmp_path):
     testes = [*pedidos_pt_cases(), *agentes_pt_cases()]
     prot = [c.state for c in testes] + [d for c in testes for n, d in c.options if n != "nenhuma"]
     nomes = {data._chave_funcao(n) for c in testes for n, _ in c.options if n != "nenhuma"}
-    return {b: data.pedidos_gerados_cases({}, b, base=tmp_path, protegidos=(prot, nomes)) for b in ("ind", "dir")}
+    return {b: data.pedidos_gerados_cases({}, b, base=tmp_path, protegidos=(prot, nomes)) for b in ("ind", "dir", "ind2")}
 
 
 def test_bracos_do_mesmo_tamanho_e_com_as_mesmas_intencoes(bracos):
@@ -67,7 +69,7 @@ def test_comentario_sem_necessidade_fica_de_fora(bracos):
 
 
 def test_formato_menu_e_pares(bracos):
-    for cs in bracos.values():
+    for b, cs in bracos.items():
         assert len({c.id for c in cs}) == len(cs) and data.training_cases(cs) == cs
         pares = defaultdict(list)
         for c in cs:
@@ -77,7 +79,17 @@ def test_formato_menu_e_pares(bracos):
             if c.family != "pt_nenhuma":
                 pares[c.group_id].append(c)
         assert all(len(v) == 2 and set(v[0].options) == set(v[1].options) and v[0].gold == v[1].gold for v in pares.values())
-        assert abs(sum(c.gold == "nenhuma" for c in cs) / len(cs) - data.H26_NENHUMA) < 0.02
+        assert abs(sum(c.gold == "nenhuma" for c in cs) / len(cs) - (data.H26_NENHUMA2 if b == "ind2" else data.H26_NENHUMA)) < 0.02
+
+
+def test_ind2_tem_o_mesmo_pedido_com_e_sem_a_certa(bracos):
+    util = lambda b: {(c.id, tuple(c.options)) for c in bracos[b] if c.family != "pt_nenhuma"}
+    assert util("ind") == util("ind2")
+    com = {c.group_id: c for c in bracos["ind2"] if c.family == "pt_indireto"}
+    sem = [c for c in bracos["ind2"] if c.meta["tipo"] == "sem_indireto"]
+    assert len(sem) > 5
+    for c in sem:
+        assert c.state == com[c.group_id].state and com[c.group_id].gold not in [i for i, _ in c.options]
 
 
 def test_nada_dos_testes_entra(bracos):

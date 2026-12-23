@@ -1087,6 +1087,7 @@ H26_SAL = "h26-treino-v1"
 H26_INTENCOES = 2125  # teto de intenções (2 casos cada): com os "nenhuma" dá uns 5 mil casos
 H26_PRECISA = 0.5  # nos indiretos: certeza mínima do professor na opção e em "a pessoa precisa disso agora"
 H26_NENHUMA = 0.15  # fração dos casos novos em que "nenhuma" é a certa
+H26_NENHUMA2 = 0.30  # a mesma fração no braço `ind2` (2ª tentativa, 23/12)
 
 
 def textos_dos_testes(cfg: dict | None = None) -> tuple[list[str], set[str]]:
@@ -1114,10 +1115,12 @@ def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
     têm o mesmo menu (a certa + 3 a 6 das outras opções do assunto) e o mesmo grupo.
     "Nenhuma" é a certa em `H26_NENHUMA` dos casos: pedidos do assunto que o menu não resolve (45%), o mesmo pedido sem a
     certa (40%) e conversa (15%). No `ind`, metade desses pedidos é indireta; no `dir`, nenhum é.
+    `ind2` = `ind` com `H26_NENHUMA2` de "nenhuma", quase metade disso no pedido indireto sem a certa (`sem_extra.jsonl`: o
+    mesmo texto do caso com a certa, conferido de novo pelo professor sem ela no menu).
     Fica de fora o que repete texto de um teste (inteiro ou 13 palavras seguidas) e a opção com nome de um teste."""
     from .harness import NENHUMA, PERGUNTA_BFCL, _descricao
 
-    if braco not in ("ind", "dir"):
+    if braco not in ("ind", "dir", "ind2"):
         raise ValueError(f"braço inválido: {braco}")
     base = base or DATA_DIR / "h26"
     textos, nomes_teste = protegidos or textos_dos_testes(cfg)
@@ -1129,7 +1132,8 @@ def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
                           and not prot.contem(d) and not prot.contem(_sem_nome((n, d)))}
     precisa = {r["id"]: r["precisa"] for r in read_jsonl(base / "precisa.jsonl")}
     por_intencao, soltos, vistos = defaultdict(dict), defaultdict(list), set()
-    for r in read_jsonl(base / "conferidos.jsonl"):
+    extra = read_jsonl(base / "sem_extra.jsonl") if braco == "ind2" else []
+    for r in [*read_jsonl(base / "conferidos.jsonl"), *extra]:
         fam, i = r["fam"], int(r["id"].rsplit(":", 1)[1])
         if not r["ok"] or prot.contem(r["pedido"]) or prot.contem(f"Usuário: {r['pedido']}"):
             continue
@@ -1165,16 +1169,20 @@ def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
             continue
         vistos |= set(trio)
         cases += [caso(d["direto0"], it, "pt_direto"),
-                  caso(ind, it, "pt_indireto") if braco == "ind" else caso(d["direto1"], it, "pt_direto2")]
+                  caso(ind, it, "pt_indireto") if braco != "dir" else caso(d["direto1"], it, "pt_direto2")]
         for q in ("dir", "ind"):
-            r = d.get("sem_direto0" if q == "dir" else "sem_indireto0")
+            r = d.get("sem_direto0" if q == "dir" else "sem_indireto0" if braco != "ind2" else
+                      f"sem_indireto{ind['id'].rsplit(':', 1)[1]}")
             if r:
                 sem[q].append((r, it))
-    n = round(len(cases) * H26_NENHUMA / (1 - H26_NENHUMA))
+    fr = H26_NENHUMA2 if braco == "ind2" else H26_NENHUMA
+    n = round(len(cases) * fr / (1 - fr))
     lados = {"dir": 1.0} if braco == "dir" else {"dir": 0.5, "ind": 0.5}
-    fila = [([(r, r["intencao"]) for r in soltos["conversa"]], 0.15)]
-    fila += [([(r, r["intencao"]) for r in soltos[f"perto_{q}"]], 0.45 * f) for q, f in lados.items()]
-    fila += [(sem[q], 0.40 * f) for q, f in lados.items()]
+    conversa, perto = (0.07, 0.33) if braco == "ind2" else (0.15, 0.45)
+    fila = [([(r, r["intencao"]) for r in soltos["conversa"]], conversa)]
+    fila += [([(r, r["intencao"]) for r in soltos[f"perto_{q}"]], perto * f) for q, f in lados.items()]
+    fila += [(sem[q], f) for q, f in ({"dir": 0.15, "ind": 0.45} if braco == "ind2" else
+                                      {q: 0.40 * f for q, f in lados.items()}).items()]
     soma = 0.0
     for rs, f in fila:
         rs = sorted(rs, key=lambda x: hashlib.sha256(f"{H26_SAL}:nenhuma:{x[0]['id']}".encode()).hexdigest())
@@ -1218,7 +1226,8 @@ TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, lan
               "db_poucas": lambda cfg: _h20_cases("poucas"), "db_muitas": lambda cfg: _h20_cases("muitas"),
               # H26: pedidos em português escritos por um professor; com e sem os indiretos
               "pedidos_ger_ind": lambda cfg: pedidos_gerados_cases(cfg, "ind"),
-              "pedidos_ger_dir": lambda cfg: pedidos_gerados_cases(cfg, "dir")}
+              "pedidos_ger_dir": lambda cfg: pedidos_gerados_cases(cfg, "dir"),
+              "pedidos_ger_ind2": lambda cfg: pedidos_gerados_cases(cfg, "ind2")}
 # Fontes só de avaliação, fora do fine-tuning (provas). Não entram em LOADERS (nem nas auditorias de treino).
 EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
              "bfcl": _bfcl_cases, "bfcl_longo": _bfcl_longo_cases, "bfcl_pt": _bfcl_pt_cases,

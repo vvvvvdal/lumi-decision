@@ -380,6 +380,16 @@ def main():
 
     etapa("precisa", [r for r in ler(out / "conferidos.jsonl") if r["fam"] == "indireto" and r["ok"]],
           out / "precisa.jsonl", 4 * a.lote, precisa, tentativas=1)
+    # 2ª tentativa (23/12): o indireto que vai para o treino, conferido de novo sem a certa no menu. Só fica se "nenhuma" vence.
+    prec, primeiro = {r["id"]: r["precisa"] for r in ler(out / "precisa.jsonl")}, {}
+    for r in ler(out / "conferidos.jsonl"):
+        if r["fam"] == "indireto" and r["ok"] and min(prec.get(r["id"], 0), *(x[1] for x in r["respostas"])) >= 0.5:
+            if r["id"] < primeiro.get(r["intencao"], {"id": "~"})["id"]:
+                primeiro[r["intencao"]] = r
+    etapa("sem_extra", [{**r, "id": r["id"].replace(":indireto:", ":sem_indireto:"), "fam": "sem_indireto", "certa": "nenhuma",
+                         "sem": r["opcao"]} for r in primeiro.values()], out / "sem_extra.jsonl", 2 * a.lote, conferir, tentativas=1)
+    v = ler(out / "sem_extra.jsonl")
+    print(f"sem_extra: {len(v)} pedidos, ficam {sum(r['ok'] for r in v)}", flush=True)
     total = {}
     for r in ler(out / "conferidos.jsonl"):
         total.setdefault(r["fam"], []).append(r)

@@ -993,3 +993,35 @@ O que dá para ler:
 
 Limites: testes pequenos (48 e 36 intenções na metade A), escritos pelo Claude. No de agentes a pergunta e o "nenhuma" ainda
 falam em "função", o que pode empurrar para a recusa. É igual para todos os modelos.
+
+## H26: treinar com pedidos indiretos em português (22–23/12)
+
+**Não passou.** O indireto subiu muito, mas ele passou a inventar ferramenta quando nenhuma serve. Semente 0, metade A:
+
+| Medida | `n10e3` | `h26_ind` | `h26_dir` | `decider-4b` | Meta | `h26_ind` passa? |
+|---|---:|---:|---:|---:|---:|---|
+| Indireto | 55,2 | **86,5** | 81,2 | 81,2 | ≥ 70 | sim, +31,2 [+20,8; +42,7] |
+| Direto | 90,6 | **100** | 100 | 99,0 | ≥ 93 | sim |
+| Sem a certa, direto | 100 | 94,8 | 93,8 | 97,9 | ≥ 90 | sim |
+| Sem a certa, indireto | 91,7 | **63,5** | 74,0 | 94,8 | ≥ 90 | **não** |
+| Perto | 96,9 | 100 | 96,9 | 96,9 | ≥ 90 | sim |
+| BFCL | 88,8 | **86,5** | 86,1 | 87,2 | ≥ 87,8 | **não** |
+| MetaTool A: similares | 67,3 | 72,0 | 72,5 | 69,3 | ≥ 65,3 | sim |
+| MetaTool A: confiabilidade | 97,3 | 97,4 | 97,0 | 97,5 | ≥ 95,3 | sim |
+| ENEM com geração (763), Δ | −0,5 | −1,6 [−3,5; +0,4] | −2,4 [−4,3; −0,5] | | não "degrada" | sim (o `dir` degrada) |
+
+Dados: 4.762 casos do `Qwen3.6-27B`. O Felipe leu 40 e aprovou todos. Jobs 39978–39984.
+
+**Pelo motivo certo?** Só em parte.
+- O `h26_ind` ganha do `h26_dir` no indireto (+5,2 [+1,0; +10,4]), mas a maior parte do ganho (+26,0) já vem do português
+  direto.
+- Sem contar o "nenhuma", a certa em 1º foi de 89,6 para 94,8. O resto do ganho é desistir menos, e ele desiste menos também
+  onde devia desistir.
+- Nos dados novos, só 143 dos 4.762 casos (3%) eram "pedido indireto e nenhuma serve".
+- Parte dos erros do "sem a certa" é discutível: `falar_com_atendente` serve para quase tudo na loja. Não mudei o teste.
+
+**Mexer só no limite do "nenhuma" não resolve.** Somando 3 ao log da probabilidade do "nenhuma", o `h26_ind` faz 77,1 no
+indireto, 92,7 no sem a certa indireto e 89,0 no BFCL, tudo na meta. Mas o MetaTool similares cai de 72,0 para 56,7 (meta 65,3).
+Escolhendo o limite em 3 menus e medindo no 4º, o sem a certa indireto fica em 85,4.
+
+**No teste de agentes** (só relato): indireto 61,1 → 80,6 e direto 84,7 → 97,2, com o mesmo defeito (sem a certa indireto 97,9 → 68,8).

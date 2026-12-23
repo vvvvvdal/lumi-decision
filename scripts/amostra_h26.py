@@ -35,8 +35,9 @@ navigator.clipboard.writeText('Li '+Object.keys(M).length+' de {n}. Problemas: '
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", default="runs/h26_amostra.html")
+    p.add_argument("--braco", default="ind")
     a = p.parse_args()
-    casos = pedidos_gerados_cases(load_config(), "ind")
+    casos = pedidos_gerados_cases(load_config(), a.braco)
     print(len(casos), Counter((c.family, c.meta["tipo"]) for c in casos))
     h = lambda c: hashlib.sha256(f"h26-amostra2:{c.id}".encode()).hexdigest()
     esc = [c for f, n in COTAS.items() for c in sorted((c for c in casos if c.family == f), key=h)[:n]]
