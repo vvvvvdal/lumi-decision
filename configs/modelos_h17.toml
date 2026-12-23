@@ -200,3 +200,17 @@ id = "runs/exporta/h18_n10e3_h24c_s0/hf"
 revisao = "main"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
+
+[lumi_h26_ind]  # H26: n10e3 (âncora de 1024) + pedidos em português diretos e indiretos (data/h26), semente 0
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h26_ind/adapter"
+
+[lumi_h26_dir]  # H26: o controle, com as mesmas intenções ditas de dois jeitos diretos, semente 0
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h26_dir/adapter"
