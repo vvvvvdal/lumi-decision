@@ -1081,6 +1081,11 @@ def _metatool_cases(cfg: dict, metade: str | None = None) -> list[Case]:
     return metatool_cases(cfg, metade=metade)
 
 
+def _pedidos_pt_cases(cfg: dict, metade: str) -> list[Case]:
+    from .harness import pedidos_pt_cases
+    return pedidos_pt_cases(cfg, metade=metade)
+
+
 def _bfcl_precisa_cases(cfg: dict) -> list[Case]:
     from .harness import bfcl_precisa_cases
     return bfcl_precisa_cases(cfg)
@@ -1107,6 +1112,8 @@ EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
              "metatool": _metatool_cases,  # benchmark de ferramenta fora do BFCL (harness.METATOOL)
              "metatool_a": lambda cfg: _metatool_cases(cfg, "a"),  # H24: metade para escolher
              "metatool_b": lambda cfg: _metatool_cases(cfg, "b"),  # H24: metade para confirmar, uma vez
+             "pedidos_pt_a": lambda cfg: _pedidos_pt_cases(cfg, "a"),  # pedidos diretos e indiretos em português
+             "pedidos_pt_b": lambda cfg: _pedidos_pt_cases(cfg, "b"),  # assuntos guardados para confirmar um conserto
              "roteamento": _roteamento_cases}  # H17: escolher a função (src/lumi_decision/harness.py)
 
 

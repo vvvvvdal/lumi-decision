@@ -1,0 +1,173 @@
+{
+ "sobre": "Pedidos em português escritos para este teste (Claude, 22/12/2026), antes de rodar qualquer modelo neles. Cada par tem a mesma intenção: o 1º pede a ação, o 2º só conta a situação ou pergunta por tabela. perto = mesmo assunto, mas nenhuma ferramenta faz; longe = conversa ou outro assunto.",
+ "conjuntos": [
+  {"nome": "pessoal", "metade": "a", "ferramentas": [
+   {"name": "criar_evento", "description": "Cria um compromisso na agenda, com título, data e hora.", "pares": [
+    ["Cria um evento na agenda: reunião com o orientador terça às 10h", "Combinei com o orientador de a gente se ver terça às 10h, não posso esquecer"],
+    ["Coloca na agenda o aniversário da minha mãe, dia 12 de março", "Dia 12 de março é aniversário da minha mãe e todo ano eu passo batido"]]},
+   {"name": "listar_eventos", "description": "Mostra os compromissos da agenda em um dia ou período.", "pares": [
+    ["Mostra meus compromissos de segunda", "Dá pra eu encaixar alguma coisa segunda de manhã?"],
+    ["Lista os eventos da minha agenda desta semana", "Essa semana vai ser puxada pra mim?"]]},
+   {"name": "enviar_mensagem", "description": "Envia uma mensagem de texto para um contato.", "pares": [
+    ["Manda uma mensagem pro Pedro dizendo que cheguei", "O Pedro pediu pra saber quando eu chegasse, e acabei de chegar"],
+    ["Envia uma mensagem pra Júlia perguntando se ela vai na festa", "Preciso saber da Júlia se ela vai na festa"]]},
+   {"name": "previsao_tempo", "description": "Mostra a previsão do tempo de uma cidade.", "pares": [
+    ["Qual a previsão do tempo pra Anápolis no sábado?", "Vou fazer churrasco ao ar livre em Anápolis no sábado, será que é boa ideia?"],
+    ["Me mostra a previsão do tempo de Curitiba pra amanhã", "Viajo pra Curitiba amanhã, levo casaco?"]]},
+   {"name": "tocar_musica", "description": "Toca uma música, artista ou estilo musical.", "pares": [
+    ["Toca um forró", "Esse almoço tá pedindo um forró"],
+    ["Coloca uma música calma pra tocar", "Queria um som de fundo tranquilo pra estudar"]]},
+   {"name": "traduzir_texto", "description": "Traduz um texto de um idioma para outro.", "pares": [
+    ["Traduz pra inglês: 'o prazo foi adiado'", "Como eu digo 'o prazo foi adiado' pra um colega americano?"],
+    ["Traduz do espanhol: 'mañana no habrá clase'", "O professor argentino escreveu 'mañana no habrá clase' e eu não entendi"]]}],
+   "perto": ["Apaga a reunião de terça da minha agenda", "Faz uma ligação de vídeo pro Pedro", "Me diz quem compôs Asa Branca", "Compra dois ingressos de cinema pra hoje"],
+   "longe": ["Quanto é 15% de 240?", "Valeu, ajudou demais!", "Me explica o que é fotossíntese", "Escreve uma frase motivacional"]},
+  {"nome": "casa", "metade": "b", "ferramentas": [
+   {"name": "controlar_luz", "description": "Acende, apaga ou muda a intensidade das luzes de um cômodo.", "pares": [
+    ["Apaga a luz do quarto", "Vou dormir e o quarto ainda tá todo claro"],
+    ["Acende a luz da cozinha", "Não tô enxergando nada aqui na cozinha"]]},
+   {"name": "ajustar_ar", "description": "Liga, desliga ou muda a temperatura do ar-condicionado.", "pares": [
+    ["Coloca o ar-condicionado em 22 graus", "Tá um forno aqui dentro"],
+    ["Desliga o ar-condicionado da sala", "Tô congelando aqui na sala"]]},
+   {"name": "trancar_porta", "description": "Tranca ou destranca as portas da casa.", "pares": [
+    ["Tranca a porta da frente", "Saí correndo e acho que a porta da frente ficou aberta"],
+    ["Destranca a porta dos fundos", "Meu irmão tá na porta dos fundos sem chave"]]},
+   {"name": "ver_camera", "description": "Mostra a imagem ao vivo das câmeras de segurança.", "pares": [
+    ["Mostra a câmera do portão", "Ouvi um barulho lá no portão, quem será?"],
+    ["Abre a imagem da câmera da garagem", "Será que meu carro tá certinho na garagem?"]]},
+   {"name": "ligar_aspirador", "description": "Liga o robô aspirador para limpar o chão de um cômodo.", "pares": [
+    ["Liga o robô aspirador na sala", "O chão da sala tá cheio de pelo de cachorro"],
+    ["Manda o aspirador limpar o corredor", "Derrubei farinha no corredor inteiro"]]},
+   {"name": "programar_irrigacao", "description": "Liga ou programa a irrigação do jardim.", "pares": [
+    ["Programa a irrigação do jardim pras 6 da manhã", "As plantas do jardim estão murchando com esse sol"],
+    ["Liga a irrigação da horta agora", "A terra da horta tá seca, seca"]]}],
+   "perto": ["Esquenta a comida no micro-ondas", "Abre a persiana da sala", "Lava a louça do jantar", "Põe a roupa pra secar"],
+   "longe": ["Qual a capital da Austrália?", "Boa noite, até amanhã", "Me ajuda a escrever um currículo", "Conta uma curiosidade sobre o espaço"]},
+  {"nome": "loja", "metade": "a", "ferramentas": [
+   {"name": "rastrear_pedido", "description": "Mostra onde está um pedido e a data prevista de entrega.", "pares": [
+    ["Rastreia o pedido 48213", "Comprei faz dez dias e até agora nada, o número é 48213"],
+    ["Qual o status de entrega do meu pedido 90177?", "O 90177 chega antes do Natal?"]]},
+   {"name": "cancelar_pedido", "description": "Cancela um pedido que ainda não foi enviado.", "pares": [
+    ["Cancela o pedido 55102", "Me arrependi do 55102, nem precisa mandar"],
+    ["Quero cancelar a compra que fiz hoje cedo", "Comprei sem querer hoje cedo, não era pra ter finalizado"]]},
+   {"name": "trocar_produto", "description": "Abre um pedido de troca de um produto já entregue.", "pares": [
+    ["Quero trocar o tênis que recebi por um número maior", "O tênis que chegou tá apertando meu pé"],
+    ["Abre uma troca para a camiseta que veio na cor errada", "Pedi camiseta preta e me entregaram uma azul"]]},
+   {"name": "consultar_estoque", "description": "Verifica se um produto está disponível, por tamanho e cor.", "pares": [
+    ["Verifica se tem o casaco verde tamanho M em estoque", "Adorei o casaco verde, mas só uso M"],
+    ["Tem a mochila cinza disponível?", "Tô de olho na mochila cinza faz tempo, será que ainda consigo?"]]},
+   {"name": "aplicar_cupom", "description": "Aplica um cupom de desconto no carrinho.", "pares": [
+    ["Aplica o cupom VERAO10 no meu carrinho", "Ganhei um tal de VERAO10 e o preço aqui continua cheio"],
+    ["Coloca o cupom de primeira compra", "Falaram que quem compra pela primeira vez paga menos, e meu carrinho tá sem desconto"]]},
+   {"name": "falar_com_atendente", "description": "Transfere a conversa para um atendente humano.", "pares": [
+    ["Quero falar com um atendente", "Já expliquei três vezes e você não entende, tem gente aí?"],
+    ["Me transfere para uma pessoa", "Prefiro resolver isso com alguém de verdade"]]}],
+   "perto": ["Muda a senha da minha conta na loja", "Escreve uma avaliação de cinco estrelas do tênis", "Emite a segunda via da nota fiscal", "Embrulha o pedido pra presente"],
+   "longe": ["Quem descobriu o Brasil?", "Oi, tudo bem?", "Me passa uma receita de pão de queijo", "Qual é a raiz quadrada de 144?"]},
+  {"nome": "banco", "metade": "b", "ferramentas": [
+   {"name": "ver_saldo", "description": "Mostra o saldo da conta.", "pares": [
+    ["Mostra o saldo da minha conta", "Será que dá pra pagar um jantar de 200 reais hoje?"],
+    ["Qual meu saldo agora?", "Tô no vermelho?"]]},
+   {"name": "ver_extrato", "description": "Lista as movimentações da conta em um período.", "pares": [
+    ["Mostra o extrato dos últimos 30 dias", "Não sei pra onde foi meu dinheiro esse mês"],
+    ["Lista as movimentações de ontem", "O João disse que me pagou ontem, caiu?"]]},
+   {"name": "fazer_pix", "description": "Faz um Pix para uma chave ou contato.", "pares": [
+    ["Faz um Pix de 50 reais pra Marina", "Tô devendo 50 reais pra Marina e ela já me cobrou"],
+    ["Envia 120 reais por Pix pro condomínio", "O condomínio pediu 120 até hoje"]]},
+   {"name": "bloquear_cartao", "description": "Bloqueia o cartão de crédito ou débito.", "pares": [
+    ["Bloqueia meu cartão de crédito", "Roubaram minha carteira no ônibus"],
+    ["Bloqueia o cartão de débito", "Esqueci o cartão de débito no caixa e quando voltei não tava mais"]]},
+   {"name": "ver_fatura", "description": "Mostra o valor e o vencimento da fatura do cartão de crédito.", "pares": [
+    ["Mostra a fatura do cartão deste mês", "Quanto eu já gastei no crédito esse mês?"],
+    ["Quando vence a fatura do cartão?", "Até que dia posso pagar o cartão sem juros?"]]},
+   {"name": "simular_emprestimo", "description": "Simula um empréstimo, com parcelas e juros.", "pares": [
+    ["Simula um empréstimo de 5 mil em 24 vezes", "Se eu pegasse 5 mil com vocês, quanto ficaria por mês em 2 anos?"],
+    ["Faz a simulação de um empréstimo de 12 mil", "Preciso de 12 mil pra reforma e não tenho guardado"]]}],
+   "perto": ["Aumenta o limite do meu cartão", "Investe mil reais em ações", "Troca meu endereço no cadastro do banco", "Cancela o Pix que mandei ontem"],
+   "longe": ["Me conta como surgiu o dinheiro", "Obrigada, era só isso", "Traduz 'bom dia' pra francês", "Qual time tem mais títulos brasileiros?"]},
+  {"nome": "programacao", "metade": "a", "ferramentas": [
+   {"name": "ler_arquivo", "description": "Abre e mostra o conteúdo de um arquivo do projeto.", "pares": [
+    ["Abre o arquivo config.yaml", "Que porta tá definida no config.yaml?"],
+    ["Mostra o conteúdo do README.md", "O README.md explica como instalar?"]]},
+   {"name": "rodar_testes", "description": "Roda os testes automáticos do projeto e mostra o resultado.", "pares": [
+    ["Roda os testes do projeto", "Mexi no login, será que quebrei alguma coisa?"],
+    ["Executa os testes do módulo de pagamento", "O módulo de pagamento tá funcionando depois da mudança?"]]},
+   {"name": "buscar_no_codigo", "description": "Procura um texto ou nome em todos os arquivos do projeto.", "pares": [
+    ["Procura por calcular_frete no código", "Onde é que a gente usa calcular_frete?"],
+    ["Busca todas as ocorrências de TODO no projeto", "Quantos TODO a gente deixou pra trás?"]]},
+   {"name": "fazer_commit", "description": "Salva as mudanças atuais no git com uma mensagem.", "pares": [
+    ["Faz um commit com a mensagem 'corrige login'", "Terminei de corrigir o login, pode registrar no git"],
+    ["Commita as mudanças atuais", "Não quero perder o que fiz até aqui antes de mexer em outra coisa"]]},
+   {"name": "ver_historico_git", "description": "Mostra os commits anteriores, com autor e data.", "pares": [
+    ["Mostra os últimos commits", "Quem foi que mexeu nesse projeto ontem?"],
+    ["Mostra o histórico do git desta semana", "O que mudou no projeto desde segunda?"]]},
+   {"name": "instalar_pacote", "description": "Instala uma biblioteca no projeto.", "pares": [
+    ["Instala o pandas", "Deu ModuleNotFoundError: No module named 'pandas'"],
+    ["Adiciona a biblioteca requests ao projeto", "O código importa requests, mas ela não vem com o Python"]]}],
+   "perto": ["Publica o site em produção", "Abre um pull request no GitHub", "Reinicia o servidor do banco de dados", "Desenha o logo do projeto"],
+   "longe": ["O que é recursão?", "Show, ficou ótimo!", "Qual a diferença entre lista e tupla em Python?", "Me indica um filme bom"]},
+  {"nome": "clinica", "metade": "b", "ferramentas": [
+   {"name": "marcar_consulta", "description": "Marca uma consulta com um médico da clínica.", "pares": [
+    ["Marca uma consulta com o cardiologista", "Meu médico falou pra eu ver um cardiologista ainda este mês"],
+    ["Agenda um horário com a dermatologista", "Apareceu uma mancha na minha pele e queria que a dermatologista olhasse"]]},
+   {"name": "desmarcar_consulta", "description": "Cancela uma consulta já marcada.", "pares": [
+    ["Desmarca minha consulta de quarta", "Não vou conseguir ir na quarta, surgiu um imprevisto"],
+    ["Cancela a consulta com o ortopedista", "Meu joelho melhorou, nem preciso mais do ortopedista"]]},
+   {"name": "ver_resultado_exame", "description": "Mostra o resultado de um exame feito na clínica.", "pares": [
+    ["Mostra o resultado do meu exame de sangue", "Tirei sangue aí na semana passada, já saiu?"],
+    ["Quero ver o laudo do raio-x", "Será que quebrei mesmo o pé? Fiz o raio-x ontem"]]},
+   {"name": "renovar_receita", "description": "Pede a renovação de uma receita médica.", "pares": [
+    ["Renova minha receita de losartana", "Minha losartana acaba amanhã e a receita venceu"],
+    ["Pede a renovação da receita do anticoncepcional", "A farmácia não aceitou a receita do anticoncepcional porque tá velha"]]},
+   {"name": "verificar_convenio", "description": "Verifica se um convênio cobre um atendimento na clínica.", "pares": [
+    ["Verifica se meu convênio cobre fisioterapia", "Vou ter que pagar a fisioterapia do meu bolso?"],
+    ["Confere se vocês aceitam o plano Ipasgo", "Tenho Ipasgo, consigo me tratar aí?"]]},
+   {"name": "ver_endereco", "description": "Mostra o endereço e o horário de funcionamento da clínica.", "pares": [
+    ["Qual o endereço da clínica?", "Tô no carro e não sei pra onde ir"],
+    ["Qual o horário de funcionamento da clínica?", "Se eu passar aí às 7 da noite ainda encontro alguém?"]]}],
+   "perto": ["Faz uma cirurgia no meu joelho", "Compra o remédio e manda entregar em casa", "Me dá um atestado de três dias", "Chama uma ambulância"],
+   "longe": ["Quantos ossos tem o corpo humano?", "Bom dia!", "Me ajuda com um problema de matemática", "Escreve um poema curto sobre o mar"]},
+  {"nome": "faculdade", "metade": "a", "ferramentas": [
+   {"name": "ver_notas", "description": "Mostra as notas do aluno nas disciplinas.", "pares": [
+    ["Mostra minhas notas de Cálculo", "Será que passei em Cálculo?"],
+    ["Quais são minhas notas deste semestre?", "Como eu fui neste semestre?"]]},
+   {"name": "ver_horario_aulas", "description": "Mostra os dias, horários e salas das aulas.", "pares": [
+    ["Mostra meu horário de aulas", "Em que sala eu tenho que estar agora?"],
+    ["Quais aulas eu tenho na sexta?", "Posso dormir até mais tarde na sexta?"]]},
+   {"name": "matricular_disciplina", "description": "Faz a matrícula do aluno em uma disciplina.", "pares": [
+    ["Me matricula em Banco de Dados", "Ainda falta Banco de Dados na minha grade e quero fazer nesse semestre"],
+    ["Faz minha matrícula em Inteligência Artificial", "Abriu vaga em Inteligência Artificial e eu quero uma"]]},
+   {"name": "renovar_livro", "description": "Renova o empréstimo de um livro da biblioteca.", "pares": [
+    ["Renova o livro de Álgebra Linear", "Tenho que devolver o de Álgebra Linear hoje e ainda não terminei de ler"],
+    ["Prorroga o empréstimo dos meus livros da biblioteca", "Vou ficar mais uma semana com os livros da biblioteca"]]},
+   {"name": "ver_cardapio", "description": "Mostra o cardápio do restaurante universitário.", "pares": [
+    ["Mostra o cardápio do RU de hoje", "Tem opção vegetariana no RU hoje?"],
+    ["O que vai ter no jantar do restaurante universitário?", "Vale a pena jantar no RU ou é aquele fígado de novo?"]]},
+   {"name": "emitir_declaracao", "description": "Emite a declaração de matrícula do aluno.", "pares": [
+    ["Emite minha declaração de matrícula", "O estágio pediu um papel que prove que eu estudo aqui"],
+    ["Gera um comprovante de matrícula", "Pra ter meia passagem eu preciso comprovar que sou aluno"]]}],
+   "perto": ["Tranca minha matrícula do semestre", "Faz o trabalho de Física pra mim", "Marca uma reunião com o coordenador do curso", "Paga a mensalidade do alojamento"],
+   "longe": ["Qual a fórmula da área do círculo?", "Tchau, até mais", "Quem escreveu Dom Casmurro?", "Me dá uma ideia de presente"]},
+  {"nome": "viagem", "metade": "b", "ferramentas": [
+   {"name": "buscar_voos", "description": "Procura passagens aéreas entre duas cidades em uma data.", "pares": [
+    ["Procura voos de Goiânia pra Recife em julho", "Queria passar julho em Recife, mas de ônibus é longe demais"],
+    ["Busca passagem de avião pra São Paulo dia 5", "Tenho que estar em São Paulo dia 5 cedo e moro em Goiânia"]]},
+   {"name": "buscar_hoteis", "description": "Procura hotéis disponíveis em uma cidade.", "pares": [
+    ["Procura hotel em Ouro Preto pro fim de semana", "Vou pra Ouro Preto no fim de semana e não tenho onde ficar"],
+    ["Busca hotéis perto da praia em Maceió", "Em Maceió eu queria acordar vendo o mar"]]},
+   {"name": "alugar_carro", "description": "Reserva um carro alugado em uma cidade.", "pares": [
+    ["Aluga um carro em Florianópolis", "Em Florianópolis é tudo longe, vou querer dirigir por lá"],
+    ["Reserva um carro alugado no aeroporto de Brasília", "Desembarco em Brasília e preciso rodar a cidade o dia todo por conta própria"]]},
+   {"name": "converter_moeda", "description": "Converte um valor de uma moeda para outra pela cotação atual.", "pares": [
+    ["Converte 300 dólares para reais", "O tour custa 300 dólares, fica pesado pra mim?"],
+    ["Quanto dá 80 euros em reais?", "O jantar em Lisboa saiu 80 euros, foi caro?"]]},
+   {"name": "ver_status_voo", "description": "Mostra se um voo está no horário, atrasado ou cancelado.", "pares": [
+    ["Mostra o status do voo LA3421", "Já saio de casa ou o LA3421 vai atrasar?"],
+    ["O voo G31508 está no horário?", "Minha irmã vem no G31508, que horas busco ela?"]]},
+   {"name": "fazer_checkin", "description": "Faz o check-in de um voo já comprado.", "pares": [
+    ["Faz o check-in do meu voo de amanhã", "Voo amanhã e ainda não tenho o cartão de embarque"],
+    ["Faz meu check-in na janela", "Já comprei a passagem, falta garantir meu lugar na janela"]]}],
+   "perto": ["Tira meu passaporte novo", "Contrata um seguro viagem", "Arruma minha mala", "Reserva uma mesa num restaurante em Lisboa"],
+   "longe": ["Qual o maior país do mundo?", "Perfeito, obrigado!", "Me conta a história de Brasília", "Quanto é 7 vezes 8?"]}
+ ]
+}

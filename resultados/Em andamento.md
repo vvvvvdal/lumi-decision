@@ -307,3 +307,20 @@ ela: o que sair vai para a ficha. Só paro a publicação se a média do ENEM "d
 **No PC (22/12):** o GGUF Q8 responde igual ao cluster e decide em 50 a 75 ms. O comando `decidir`
 está pronto. Tudo em `Experimentos.md`. Próximo: testar num agente de verdade, com pedidos indiretos em português
 ("tô livre sexta?"), que ele recusou no teste rápido.
+
+## Teste de pedidos indiretos em português (critério escrito em 22/12, antes de rodar)
+
+**Pergunta:** ele recusa mais quando o pedido é indireto ("essa semana vai ser puxada pra mim?") do que quando é direto
+("lista os eventos desta semana")? E isso veio do nosso treino?
+
+**Teste:** `configs/pedidos_pt.json`, 8 assuntos, 48 ferramentas, 96 intenções ditas dos dois jeitos. Cada pedido também roda
+sem a ferramenta certa no menu (aí a certa é "nenhuma"), e há 64 pedidos que nenhuma ferramenta atende. As frases foram
+escritas pelo Claude, sem repetir as 15 do teste rápido. 4 assuntos agora (A); 4 ficam guardados (B) para confirmar um conserto.
+
+**Leitura, com a média das 3 sementes do n10e3, na metade A:**
+1. O problema existe se o acerto nos indiretos ficar 10 pontos ou mais abaixo dos diretos, com o IC fora do zero.
+2. É recusa se mais da metade dos erros nos indiretos for "nenhuma".
+3. Veio do nosso treino se ele disser "nenhuma" nos indiretos 10 pontos ou mais que o Lumi original, com o IC fora do zero.
+
+Se 1 e 2 derem sim: tento primeiro um conserto sem treino (texto da opção "nenhuma" ou limite), escolhido na A e
+confirmado uma vez na B, sem perder nos pedidos em que nenhuma ferramenta serve.

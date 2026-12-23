@@ -282,3 +282,40 @@ def metatool_cases(cfg: dict | None = None, base: Path | None = None, conferir: 
     if metade is not None:
         cases = [c for c in cases if metatool_metade(c.group_id) == metade]
     return cases
+
+
+PEDIDOS_PT = Path(__file__).resolve().parents[2] / "configs" / "pedidos_pt.json"
+
+
+def pedidos_pt_cases(cfg: dict | None = None, metade: str | None = None, arq: Path = PEDIDOS_PT) -> list[Case]:
+    """Pedidos em português escritos para este teste. Famílias: `direto` e `indireto` (a mesma intenção, mesmo grupo),
+    `sem_certa_direto` e `sem_certa_indireto` (o mesmo pedido sem a ferramenta certa no menu), `perto` e `longe`
+    (nenhuma ferramenta serve). `metade`: "a" (explorar) ou "b" (confirmar), separadas por assunto."""
+    import hashlib
+
+    dados = json.loads(arq.read_text(encoding="utf-8"))
+    cases = []
+
+    def caso(conj, fam, chave, pedido, ferramentas, gold):
+        cid = f"pedidos_pt:{conj['nome']}:{fam}:{chave}"
+        fs = sorted(ferramentas, key=lambda f: hashlib.sha256(f"pedidos-pt-v1:{cid}:{f['name']}".encode()).hexdigest())
+        cases.append(Case(
+            id=cid, group_id=f"pedidos_pt:{conj['nome']}:{chave}", source="pedidos_pt", family=fam, split="dev",
+            held_out=True, qtype="choice", state=_estado([[{"role": "user", "content": pedido}]]),
+            question=PERGUNTA_BFCL, options=[(f["name"], _descricao(f)) for f in fs] + [NENHUMA], gold=gold,
+            meta={"metade": conj["metade"], "conjunto": conj["nome"]}))
+
+    for conj in dados["conjuntos"]:
+        if metade is not None and conj["metade"] != metade:
+            continue
+        fs = conj["ferramentas"]
+        for f in fs:
+            for k, par in enumerate(f["pares"]):
+                for fam, pedido in zip(("direto", "indireto"), par, strict=True):
+                    chave = f"{f['name']}-{k}"
+                    caso(conj, fam, chave, pedido, fs, f["name"])
+                    caso(conj, f"sem_certa_{fam}", chave, pedido, [g for g in fs if g is not f], NENHUMA[0])
+        for fam in ("perto", "longe"):
+            for k, pedido in enumerate(conj[fam]):
+                caso(conj, fam, f"{fam}-{k}", pedido, fs, NENHUMA[0])
+    return cases
