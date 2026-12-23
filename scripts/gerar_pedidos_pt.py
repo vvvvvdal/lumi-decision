@@ -128,8 +128,7 @@ OUTRA_LINGUA = re.compile(r"[\u0400-\u04ff\u0600-\u06ff\u3040-\u30ff\u3400-\u9ff
 
 def palavras(t):
     """Começo (5 letras) das palavras com 4 letras ou mais, sem acento: "consultar_agenda" e "consulta a agenda" batem."""
-    t = unicodedata.normalize("NFD", t.lower())
-    return {w[:5] for w in re.findall(r"[a-z]{4,}", "".join(c for c in t if unicodedata.category(c) != "Mn").replace("_", " "))}
+    return {w[:5] for w in re.findall(r"[a-z]{4,}", sem_acento(t.lower()).replace("_", " "))}
 
 
 def indireto_ok(pedido, nome):
@@ -166,17 +165,23 @@ def textos_ok(v, n):
     return isinstance(v, list) and len(v) >= n and all(isinstance(x, str) and 3 <= len(x.strip()) <= 300 for x in v[:n])
 
 
-def catalogo_ok(j):
+def sem_acento(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+
+
+def catalogo_ok(j, bruto=""):
+    """As 8 opções limpas, ou None (e imprime o motivo)."""
     ops = (j or {}).get("opcoes")
-    if not isinstance(ops, list) or len(ops) < 8:
-        return None
-    ops = [{"nome": str(o.get("nome", "")).strip(), "descricao": str(o.get("descricao", "")).strip()}
-           for o in ops[:8] if isinstance(o, dict)]
-    nomes = {o["nome"] for o in ops}
-    bons = all(re.fullmatch(r"[a-z][a-z0-9_]{2,40}", o["nome"]) and 15 <= len(o["descricao"]) <= 200
-               and not OUTRA_LINGUA.search(o["descricao"]) for o in ops)
-    bons = bons and sum(not o["descricao"].isascii() for o in ops) >= 3  # sem nenhum acento = descrição mal escrita
-    return ops if len(nomes) == 8 and bons and "nenhuma" not in nomes else None
+    if not isinstance(ops, list) or len(ops) < 8 or not all(isinstance(o, dict) for o in ops[:8]):
+        return print("  catálogo ruim: JSON |", bruto[-160:].replace("\n", " "), flush=True)
+    ops = [{"nome": re.sub(r"[^a-z0-9]+", "_", sem_acento(str(o.get("nome", ""))).lower()).strip("_"),
+            "descricao": re.sub(r"\s+", " ", str(o.get("descricao", ""))).strip()} for o in ops[:8]]
+    motivo = ("nomes repetidos" if len({o["nome"] for o in ops}) < 8 else
+              "nome" if not all(re.fullmatch(r"[a-z][a-z0-9_]{2,50}", o["nome"]) and o["nome"] != "nenhuma" for o in ops) else
+              "descrição" if not all(15 <= len(o["descricao"]) <= 200 for o in ops) else
+              "outra língua" if any(OUTRA_LINGUA.search(o["descricao"]) for o in ops) else
+              "sem acentos" if sum(not o["descricao"].isascii() for o in ops) < 2 else None)
+    return print(f"  catálogo ruim: {motivo} |", ops[:3], flush=True) if motivo else ops
 
 
 class Professor:
@@ -203,7 +208,10 @@ class Professor:
                                 pad_token_id=self.tok.pad_token_id)
         return self.tok.batch_decode(o[:, e["input_ids"].shape[1]:], skip_special_tokens=True)
 
-    def letras(self, prompts, ns):
+    def letras(self, prompts, ns, lote=64):
+        return [x for i in range(0, len(prompts), lote) for x in self._letras(prompts[i:i + lote], ns[i:i + lote])]
+
+    def _letras(self, prompts, ns):
         """Índice da letra mais provável entre as `n` primeiras, a probabilidade dela e a massa nas letras."""
         ids = [self.tok.encode(c, add_special_tokens=False) for c in "ABCDEFGHI"]
         assert all(len(i) == 1 for i in ids)
@@ -245,7 +253,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", default="data/h26")
     p.add_argument("--assuntos", type=int, default=0, help="só os N primeiros assuntos (sanidade); 0 = todos")
-    p.add_argument("--lote", type=int, default=48)
+    p.add_argument("--lote", type=int, default=32)
     a = p.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -261,11 +269,11 @@ def main():
             assunto=t["assunto"], tipo="agentes ou modelos especializados" if t["tipo"] == "agentes" else "ferramentas",
             extra=("Cada nome diz a especialidade (ex.: agente_x, modelo_y)." if t["tipo"] == "agentes" else
                    "Misture ferramentas que consultam e que fazem alguma coisa.")) for t in ts]
-        return [{"assunto": t["assunto"], "tipo": t["tipo"], "opcoes": o} if (o := catalogo_ok(extrair_json(r))) else None
+        return [{"assunto": t["assunto"], "tipo": t["tipo"], "opcoes": o} if (o := catalogo_ok(extrair_json(r), r)) else None
                 for t, r in zip(ts, prof.escrever(ps, 700, 10 + k), strict=True)]
 
     etapa("catalogo", [{"id": f"c{h(x)[:10]}", "assunto": x, "tipo": t} for t, x in temas], out / "catalogo.jsonl",
-          a.lote, catalogo)
+          a.lote, catalogo, tentativas=6)
     cat = {c["id"]: c for c in ler(out / "catalogo.jsonl")}
 
     def pedidos(ts, k):

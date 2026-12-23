@@ -14,6 +14,6 @@ set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"
 export LUMI_VENV="/raid/$USER/venvs/decisores-26.04"
 source slurm/config.sh
-export HF_HUB_OFFLINE=1 USE_HUB_KERNELS=0
+export HF_HUB_OFFLINE=1 USE_HUB_KERNELS=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv
 lumi_exec python scripts/gerar_pedidos_pt.py "$@"
