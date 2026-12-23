@@ -324,3 +324,8 @@ escritas pelo Claude, sem repetir as 15 do teste rápido. 4 assuntos agora (A); 
 
 Se 1 e 2 derem sim: tento primeiro um conserto sem treino (texto da opção "nenhuma" ou limite), escolhido na A e
 confirmado uma vez na B, sem perder nos pedidos em que nenhuma ferramenta serve.
+
+**Conserto sem treino (regra escrita em 22/12, antes de testar):** 5 textos novos para a pergunta e a opção "nenhuma"
+(`scripts/conserto_nenhuma.py`), cada um com vários limites para a "nenhuma" ganhar. Na metade A, fica o que mais acerta nos
+indiretos, desde que a média dos 4 tipos em que nenhuma serve caia no máximo 2 pontos e os diretos não caiam. Só vale a
+pena se ganhar 10 pontos ou mais nos indiretos. Depois: BFCL (pode cair no máximo 1) e a metade B, uma vez.
