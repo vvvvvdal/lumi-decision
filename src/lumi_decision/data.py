@@ -1084,6 +1084,7 @@ def _metatool_cases(cfg: dict, metade: str | None = None) -> list[Case]:
 # ---------------------------------------------------------------- H26: pedidos em português escritos por um professor
 
 H26_SAL = "h26-treino-v1"
+H26_INTENCOES = 2125  # teto de intenções (2 casos cada): com os "nenhuma" dá uns 5 mil casos
 H26_NENHUMA = 0.15  # fração dos casos novos em que "nenhuma" é a certa
 
 
@@ -1147,7 +1148,11 @@ def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
                     meta={"official_split": "train", "tipo": r["fam"], "nenhuma_fabricada": r["fam"].startswith("sem_")})
 
     cases, sem = [], defaultdict(list)
-    for it, d in sorted(por_intencao.items()):
+    ordem = sorted(por_intencao, key=lambda it: hashlib.sha256(f"{H26_SAL}:intencao:{it}".encode()).hexdigest())
+    for it in ordem:
+        d = por_intencao[it]
+        if len(cases) >= 2 * H26_INTENCOES:
+            break
         ind = next((d[k] for k in (f"indireto{i}" for i in range(4)) if k in d), None)
         if not (ind and "direto0" in d and "direto1" in d) or d["direto0"]["certa"] not in menus[ind["cat"]]:
             continue

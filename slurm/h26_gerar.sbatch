@@ -9,6 +9,7 @@
 # H26: pedidos diretos e indiretos em português escritos por um professor (scripts/gerar_pedidos_pt.py) -> data/h26
 # Uso:      sbatch slurm/h26_gerar.sbatch
 # Sanidade: sbatch --time=00:30:00 slurm/h26_gerar.sbatch --assuntos 3 --out data/h26s
+# Em 2 GPUs: --parte 0/2 --out data/h26_p0 e --parte 1/2 --out data/h26_p1; depois junta os JSONL em data/h26.
 # Se cair no meio, o mesmo comando continua. Precisa do venv decisores-26.04 e do modelo já baixado.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"; [ -f slurm/config.sh ] || cd "/raid/$USER/lumi-decision"

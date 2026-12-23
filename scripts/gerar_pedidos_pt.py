@@ -10,7 +10,7 @@ Três etapas, cada uma num JSONL em `--out` (se cair no meio, o mesmo comando co
 O treino usa só os `ok` (`data.pedidos_gerados_cases`). Os assuntos dos testes (configs/pedidos_pt.json e agentes_pt.json)
 não estão nas listas abaixo, e o professor nunca vê os testes.
 
-Uso: python scripts/gerar_pedidos_pt.py --out data/h26 [--assuntos 3 para a sanidade]
+Uso: python scripts/gerar_pedidos_pt.py --out data/h26 [--assuntos 3 para a sanidade] [--parte 0/2]
 """
 
 import argparse
@@ -66,9 +66,10 @@ SISTEMA = "Você escreve dados em português do Brasil. Responda só com JSON v�
 
 P_CATALOGO = """Assunto: {assunto}.
 Crie 8 {tipo} que um assistente deste assunto poderia usar. Cada uma faz uma coisa claramente diferente das outras: nenhum
-pedido pode servir para duas. O nome é curto, em snake_case e sem acento. A descrição é uma frase simples de 6 a 14 palavras,
-em português correto, COM todos os acentos.
+pedido pode servir para duas. O nome é curto, em snake_case. A descrição é uma frase simples de 6 a 14 palavras, em português
+correto, com acentos e cedilha.
 {extra}
+Exemplo de opção de outro assunto: {{"nome": "reservar_quarto", "descricao": "Reserva um quarto da pousada, com café da manhã incluído."}}
 JSON: {{"opcoes": [{{"nome": "...", "descricao": "..."}}, ...]}}"""
 
 P_PEDIDOS = """Um assistente tem este menu ({assunto}):
@@ -253,6 +254,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", default="data/h26")
     p.add_argument("--assuntos", type=int, default=0, help="só os N primeiros assuntos (sanidade); 0 = todos")
+    p.add_argument("--parte", default="0/1", help="i/n: só os assuntos da parte i (para dividir entre GPUs)")
     p.add_argument("--lote", type=int, default=32)
     a = p.parse_args()
     out = Path(a.out)
@@ -261,6 +263,8 @@ def main():
     assert len({x for _, x in temas}) == len(temas)
     temas.sort(key=lambda x: h("tema", x[1]))
     temas = temas[:a.assuntos] if a.assuntos else temas
+    i, n = map(int, a.parte.split("/"))
+    temas = temas[i::n]
     prof = Professor(a.lote)
     print(f"{len(temas)} assuntos; professor {MODELO}@{REVISAO[:8]}", flush=True)
 
