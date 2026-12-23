@@ -1081,6 +1081,102 @@ def _metatool_cases(cfg: dict, metade: str | None = None) -> list[Case]:
     return metatool_cases(cfg, metade=metade)
 
 
+# ---------------------------------------------------------------- H26: pedidos em português escritos por um professor
+
+H26_SAL = "h26-treino-v1"
+H26_NENHUMA = 0.15  # fração dos casos novos em que "nenhuma" é a certa
+
+
+def textos_dos_testes(cfg: dict | None = None) -> tuple[list[str], set[str]]:
+    """Textos (pedidos e descrições) e nomes de opção de todos os testes de ferramenta e de agente: BFCL (en e pt),
+    MetaTool, `pedidos_pt` e `agentes_pt`, metades A e B. Nada disso pode aparecer no treino da H26."""
+    from .harness import NENHUMA, agentes_pt_cases, metatool_cases, pedidos_pt_cases
+
+    textos, nomes = textos_bfcl(cfg), set()
+    for c in [*_bfcl_pt_cases(cfg), *metatool_cases(cfg), *pedidos_pt_cases(), *agentes_pt_cases()]:
+        textos += [c.state, re.sub(r"^\w+: ", "", c.state)]
+        fs = [o for o in c.options if o[0] != NENHUMA[0]]
+        textos += [d for _, d in fs] + [s for s in map(_sem_nome, fs) if s.strip()]
+        if c.source in ("pedidos_pt", "agentes_pt"):
+            nomes |= {_chave_funcao(n) for n, _ in fs}
+    return textos, nomes
+
+
+def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
+                          protegidos: tuple[list[str], set[str]] | None = None) -> list[Case]:
+    """H26: os pedidos de `scripts/gerar_pedidos_pt.py` (`data/h26`) que o professor acertou de novo nas 2 ordens.
+
+    Entram as intenções com os dois jeitos diretos e pelo menos um indireto conferidos, para os braços terem as mesmas
+    intenções e o mesmo tamanho: `ind` = um direto + um indireto; `dir` = os dois diretos. Os dois casos da intenção
+    têm o mesmo menu (a certa + 3 a 6 das outras opções do assunto) e o mesmo grupo.
+    "Nenhuma" é a certa em `H26_NENHUMA` dos casos: pedidos do assunto que o menu não resolve (45%), o mesmo pedido sem a
+    certa (40%) e conversa (15%). No `ind`, metade desses pedidos é indireta; no `dir`, nenhum é.
+    Fica de fora o que repete texto de um teste (inteiro ou 13 palavras seguidas) e a opção com nome de um teste."""
+    from .harness import NENHUMA, PERGUNTA_BFCL, _descricao
+
+    if braco not in ("ind", "dir"):
+        raise ValueError(f"braço inválido: {braco}")
+    base = base or DATA_DIR / "h26"
+    textos, nomes_teste = protegidos or textos_dos_testes(cfg)
+    prot = TextosProtegidos(textos)
+    menus = {}
+    for c in read_jsonl(base / "catalogo.jsonl"):
+        fs = {o["nome"]: _descricao({"name": o["nome"], "description": o["descricao"]}) for o in c["opcoes"]}
+        menus[c["id"]] = {n: d for n, d in fs.items() if _chave_funcao(n) not in nomes_teste
+                          and not prot.contem(d) and not prot.contem(_sem_nome((n, d)))}
+    por_intencao, soltos, vistos = defaultdict(dict), defaultdict(list), set()
+    for r in read_jsonl(base / "conferidos.jsonl"):
+        fam, i = r["fam"], int(r["id"].rsplit(":", 1)[1])
+        if not r["ok"] or prot.contem(r["pedido"]) or prot.contem(f"Usuário: {r['pedido']}"):
+            continue
+        if fam in ("perto", "conversa"):
+            soltos["conversa" if fam == "conversa" else "perto_dir" if i < 4 else "perto_ind"].append(r)
+        else:
+            por_intencao[r["intencao"]][f"{fam}{i}"] = r
+
+    def caso(r, grupo, familia, tirar=None):
+        fs = [n for n in menus[r["cat"]] if n not in (r["certa"], tirar)]
+        k = min(len(fs), 3 + int(bucket(grupo, f"{H26_SAL}:k") * 4) + (r["certa"] == NENHUMA[0]))
+        fs = sorted(fs, key=lambda n: hashlib.sha256(f"{H26_SAL}:menu:{grupo}:{n}".encode()).hexdigest())[:k]
+        fs += [r["certa"]] if r["certa"] != NENHUMA[0] else []
+        fs.sort(key=lambda n: hashlib.sha256(f"{H26_SAL}:ordem:{r['id']}:{n}".encode()).hexdigest())
+        return Case(id=f"h26:{r['id']}", group_id=f"h26:{grupo}", source=f"pedidos_ger_{braco}", family=familia,
+                    split="train", held_out=False, qtype="choice", state=f"Usuário: {r['pedido']}", question=PERGUNTA_BFCL,
+                    options=[(n, menus[r["cat"]][n]) for n in fs] + [NENHUMA], gold=r["certa"],
+                    meta={"official_split": "train", "tipo": r["fam"], "nenhuma_fabricada": r["fam"].startswith("sem_")})
+
+    cases, sem = [], defaultdict(list)
+    for it, d in sorted(por_intencao.items()):
+        ind = d.get("indireto0") or d.get("indireto1")
+        if not (ind and "direto0" in d and "direto1" in d) or d["direto0"]["certa"] not in menus[ind["cat"]]:
+            continue
+        trio = [_normalizar(r["pedido"]) for r in (d["direto0"], d["direto1"], ind)]
+        if len(set(trio)) < 3 or vistos & set(trio):
+            continue
+        vistos |= set(trio)
+        cases += [caso(d["direto0"], it, "pt_direto"),
+                  caso(ind, it, "pt_indireto") if braco == "ind" else caso(d["direto1"], it, "pt_direto2")]
+        for q in ("dir", "ind"):
+            r = d.get("sem_direto0" if q == "dir" else "sem_indireto0")
+            if r:
+                sem[q].append((r, it))
+    n = round(len(cases) * H26_NENHUMA / (1 - H26_NENHUMA))
+    lados = {"dir": 1.0} if braco == "dir" else {"dir": 0.5, "ind": 0.5}
+    fila = [([(r, r["intencao"]) for r in soltos["conversa"]], 0.15)]
+    fila += [([(r, r["intencao"]) for r in soltos[f"perto_{q}"]], 0.45 * f) for q, f in lados.items()]
+    fila += [(sem[q], 0.40 * f) for q, f in lados.items()]
+    soma = 0.0
+    for rs, f in fila:
+        rs = sorted(rs, key=lambda x: hashlib.sha256(f"{H26_SAL}:nenhuma:{x[0]['id']}".encode()).hexdigest())
+        quero = round(n * (soma + f)) - round(n * soma)  # arredonda no acumulado: o total é n nos dois braços
+        soma += f
+        if len(rs) < quero:
+            raise ValueError(f"faltam casos de 'nenhuma': {len(rs)} de {quero}")
+        cases += [caso(r, g, "pt_nenhuma", r["sem"]) for r, g in rs[:quero]]
+    purge_ngrams(cases, prot, "texto de um teste (checagem final)")
+    return cases
+
+
 def _pedidos_pt_cases(cfg: dict, metade: str) -> list[Case]:
     from .harness import pedidos_pt_cases
     return pedidos_pt_cases(cfg, metade=metade)
@@ -1109,7 +1205,10 @@ NEW_SOURCES = {"f3": _f3_cases, "res2": _res2_cases}
 TRAIN_ONLY = {"eikos": eikos_cases, "eikos_pt": lambda cfg: eikos_cases(cfg, langs={"Brazilian Portuguese"}),
               "ferramentas": ferramentas_cases,  # H18: escolha de função (ToolACE + glaive), descontaminada do BFCL
               # H20: muitas x poucas famílias de decisão (DecisionBank, parte decider), já selecionadas em disco
-              "db_poucas": lambda cfg: _h20_cases("poucas"), "db_muitas": lambda cfg: _h20_cases("muitas")}
+              "db_poucas": lambda cfg: _h20_cases("poucas"), "db_muitas": lambda cfg: _h20_cases("muitas"),
+              # H26: pedidos em português escritos por um professor; com e sem os indiretos
+              "pedidos_ger_ind": lambda cfg: pedidos_gerados_cases(cfg, "ind"),
+              "pedidos_ger_dir": lambda cfg: pedidos_gerados_cases(cfg, "dir")}
 # Fontes só de avaliação, fora do fine-tuning (provas). Não entram em LOADERS (nem nas auditorias de treino).
 EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
              "bfcl": _bfcl_cases, "bfcl_longo": _bfcl_longo_cases, "bfcl_pt": _bfcl_pt_cases,
