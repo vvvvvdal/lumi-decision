@@ -24,7 +24,7 @@ button[aria-pressed=true]{{background:#246;color:#fff}}footer{{position:fixed;in
 </style><h1>40 exemplos para conferir</h1>
 <p>Leia a mensagem e veja se a opção marcada é a que você escolheria. <b>Forçado</b> = ninguém escreveria assim.</p>
 {casos}<footer><span id="n"></span> <button id="copiar">Copiar resultado</button></footer>
-<script>const K='h26-amostra',M=JSON.parse(localStorage.getItem(K)||'{{}}');
+<script>const K='h26-amostra2',M=JSON.parse(localStorage.getItem(K)||'{{}}');
 function ver(){{document.querySelectorAll('section button').forEach(b=>b.setAttribute('aria-pressed',M[b.dataset.i]===b.textContent));
 document.getElementById('n').textContent=Object.keys(M).length+' de {n}'}}
 document.querySelectorAll('section button').forEach(b=>b.onclick=()=>{{M[b.dataset.i]=b.textContent;localStorage.setItem(K,JSON.stringify(M));ver()}});
@@ -38,7 +38,7 @@ def main():
     a = p.parse_args()
     casos = pedidos_gerados_cases(load_config(), "ind")
     print(len(casos), Counter((c.family, c.meta["tipo"]) for c in casos))
-    h = lambda c: hashlib.sha256(f"h26-amostra:{c.id}".encode()).hexdigest()
+    h = lambda c: hashlib.sha256(f"h26-amostra2:{c.id}".encode()).hexdigest()
     esc = [c for f, n in COTAS.items() for c in sorted((c for c in casos if c.family == f), key=h)[:n]]
     esc.sort(key=h)
     blocos = []

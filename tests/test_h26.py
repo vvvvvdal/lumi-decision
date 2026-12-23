@@ -23,7 +23,7 @@ def gerar(base, n_cat=12):
 
         def r(i, fam, opcao, intencao, certa, ok=True, sem=None, pedido=None):
             conf.append({"id": i, "cat": f"c{c}", "opcao": opcao, "fam": fam, "intencao": intencao, "certa": certa,
-                         "sem": sem, "ok": ok, "pedido": pedido or f"pedido {i}", "respostas": []})
+                         "sem": sem, "ok": ok, "pedido": pedido or f"pedido {i}", "respostas": [[certa, 0.9, 1.0]] * 2})
         for o in ops:
             for j in range(3):
                 it = f"c{c}:{o}:{j}"
@@ -36,7 +36,10 @@ def gerar(base, n_cat=12):
                 x = f"c{c}:nenhuma:{fam}:{i}"
                 r(x, fam, None, x, "nenhuma")
     conf[0]["pedido"] = "Mostra meus compromissos de segunda"  # pedido de um teste
-    for nome, v in (("catalogo", cat), ("conferidos", conf)):
+    # em c1 o 1º indireto da intenção 0 é só comentário: entra o 2º
+    prec = [{"id": x["id"], "precisa": 0.1 if x["id"].startswith("c1:") and x["id"].endswith(":0:indireto:0") else 0.9}
+            for x in conf if x["fam"] == "indireto" and x["ok"]]
+    for nome, v in (("catalogo", cat), ("conferidos", conf), ("precisa", prec)):
         (base / f"{nome}.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in v), encoding="utf-8")
 
 
@@ -56,6 +59,11 @@ def test_bracos_do_mesmo_tamanho_e_com_as_mesmas_intencoes(bracos):
     direto = lambda cs: {(c.id, c.state, tuple(c.options), c.gold) for c in cs if c.family == "pt_direto"}
     assert direto(ind) == direto(dir_)
     assert not any("indireto" in c.meta["tipo"] for c in dir_) and any(c.meta["tipo"] == "sem_indireto" for c in ind)
+
+
+def test_comentario_sem_necessidade_fica_de_fora(bracos):
+    ids = {c.id for c in bracos["ind"] if c.family == "pt_indireto" and c.id.startswith("h26:c1:")}
+    assert any(i.endswith(":0:indireto:1") for i in ids) and not any(i.endswith(":0:indireto:0") for i in ids)
 
 
 def test_formato_menu_e_pares(bracos):

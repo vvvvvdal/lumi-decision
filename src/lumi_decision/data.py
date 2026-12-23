@@ -1085,6 +1085,7 @@ def _metatool_cases(cfg: dict, metade: str | None = None) -> list[Case]:
 
 H26_SAL = "h26-treino-v1"
 H26_INTENCOES = 2125  # teto de intenções (2 casos cada): com os "nenhuma" dá uns 5 mil casos
+H26_PRECISA = 0.5  # nos indiretos: certeza mínima do professor na opção e em "a pessoa precisa disso agora"
 H26_NENHUMA = 0.15  # fração dos casos novos em que "nenhuma" é a certa
 
 
@@ -1106,7 +1107,7 @@ def textos_dos_testes(cfg: dict | None = None) -> tuple[list[str], set[str]]:
 def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
                           protegidos: tuple[list[str], set[str]] | None = None) -> list[Case]:
     """H26: os pedidos de `scripts/gerar_pedidos_pt.py` (`data/h26`) que o professor acertou de novo nas 2 ordens
-    (e, nos indiretos, que não pedem a ação com todas as letras).
+    (e, nos indiretos, que não pedem a ação com todas as letras e em que a pessoa precisa mesmo dela: `precisa.jsonl`).
 
     Entram as intenções com os dois jeitos diretos e pelo menos um indireto conferidos, para os braços terem as mesmas
     intenções e o mesmo tamanho: `ind` = um direto + um indireto; `dir` = os dois diretos. Os dois casos da intenção
@@ -1126,10 +1127,13 @@ def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
         fs = {o["nome"]: _descricao({"name": o["nome"], "description": o["descricao"]}) for o in c["opcoes"]}
         menus[c["id"]] = {n: d for n, d in fs.items() if _chave_funcao(n) not in nomes_teste
                           and not prot.contem(d) and not prot.contem(_sem_nome((n, d)))}
+    precisa = {r["id"]: r["precisa"] for r in read_jsonl(base / "precisa.jsonl")}
     por_intencao, soltos, vistos = defaultdict(dict), defaultdict(list), set()
     for r in read_jsonl(base / "conferidos.jsonl"):
         fam, i = r["fam"], int(r["id"].rsplit(":", 1)[1])
         if not r["ok"] or prot.contem(r["pedido"]) or prot.contem(f"Usuário: {r['pedido']}"):
+            continue
+        if fam == "indireto" and min(precisa.get(r["id"], 0.0), *(x[1] for x in r["respostas"])) < H26_PRECISA:
             continue
         if fam in ("perto", "conversa"):
             soltos["conversa" if fam == "conversa" else "perto_dir" if i < 4 else "perto_ind"].append(r)
