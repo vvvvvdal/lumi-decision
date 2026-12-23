@@ -393,3 +393,21 @@ direto e perto ≥ 90, MetaTool ≥ 65,3 e ≥ 95,3, ENEM não "degrada") e, nos
 três sementes. Se não, publico a semente 0. Os cortes da tabela original não mudam: se ela não chegar neles, digo que não passou.
 
 Depois, a metade B dos dois testes, uma vez, só no modelo escolhido. E acabou o treino para 31/12.
+
+### H27: a mesma receita sem os `traces` (escrito em 23/12, antes de rodar)
+
+Os 276 casos dos `traces` foram escritos pelo Llama 3.3, e a licença dele exige "Llama" no começo do nome de um modelo treinado
+com esse texto e distribuído. O nome vai ser sem "Llama", então o modelo publicado precisa ser treinado sem eles. É a segunda
+exceção à regra de não treinar mais, pelo mesmo motivo escrito aqui: licença, não resultado.
+
+**O que muda:** só isto. Os `traces` saem do treino da H4 (`runs/h4_log_sem_traces`, 20.074 casos em vez de 20.350), do replay da H26
+e do ajuste de temperatura do modelo final. A avaliação continua lendo o `dev` deles. Dados novos, âncora, passos e sementes (0, 1 e 2)
+iguais aos do `h26_ind2`. O modelo é a média das três sementes, decidida antes.
+
+**Metas:** a tabela da H26, sem mudar nenhum corte, na metade A. A escolha entre a média e a semente 0 segue a regra da seção anterior.
+
+**Piorou por tirar os `traces`?** Comparo a média sem eles com a média com eles, nos mesmos casos. Piorou se o IC 95% da diferença
+ficar inteiro abaixo de zero no indireto, no sem a certa indireto ou no BFCL, ou se o ENEM der "degrada". Aí o Felipe escolhe entre
+esta versão e a outra com "Llama" no nome. Se não, publico esta.
+
+A metade B dos dois testes roda uma vez, só no modelo escolhido aqui. A média com os `traces` não passa por ela.

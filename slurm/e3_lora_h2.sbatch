@@ -27,6 +27,7 @@ SEL=""; SUF=completo
 EVAL_EXTRA="${EVAL_EXTRA:-}"   # ex.: EVAL_EXTRA=--no-generate (E4: a pointer head não gera texto)
 if [ "$N" -gt 0 ]; then SEL="--per-family $N"; SUF="curto${N}"; fi
 nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used --format=csv
+lumi_gpu_livre || exit 1
 lumi_gpu_smoke || exit 1
 
 if [ ! -f "$OUT/CONCLUIDO" ]; then

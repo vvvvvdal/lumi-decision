@@ -29,7 +29,7 @@ if [[ ! "$BRACO" =~ ^n([0-9]+)(e([0-9]+))?(m([0-9]+))?$ ]]; then echo ">> braço
 NENHUMA=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[1]}/100}")
 ESCLARECER=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[3]:-0}/100}")
 MASCARA=$(LC_ALL=C awk "BEGIN{print ${BASH_REMATCH[5]:-0}/100}")
-INIT=runs/h4_log/adapter
+INIT="${H18_INIT:-runs/h4_log/adapter}"   # H27: a base sem os traces
 # H21: âncora em texto. Lê --ancora-texto-beta / --ancora-texto-arquivo dos argumentos extras (que vão inteiros ao
 # treino) só para checar o arquivo e nomear a pasta; com beta > 0 o sufixo padrão é _b<beta sem ponto> (0.1 -> _b01).
 BETA=0; ANCORA=data/h19/fineweb2_por_ancora.jsonl; prev=""
@@ -51,7 +51,7 @@ if [ "$N" -gt 0 ]; then
 else
   OUT="runs/h18_$BRACO$SUF"; SEL=""; DEV="--per-family ${H18_DEV:-500}"
 fi
-[ -f "$INIT/adapter_model.safetensors" ] || { echo ">> falta $INIT/adapter_model.safetensors (adaptador do h4_log)"; exit 2; }
+[ -f "$INIT/adapter_model.safetensors" ] || { echo ">> falta $INIT/adapter_model.safetensors (adaptador de partida)"; exit 2; }
 echo ">> braço $BRACO: nenhuma=$NENHUMA esclarecer=$ESCLARECER mascara=$MASCARA âncora_beta=$BETA -> $OUT"
 nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used --format=csv
 lumi_gpu_livre || exit 1

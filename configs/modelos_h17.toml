@@ -242,3 +242,31 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h26_ind2_sopa/adapter"
+
+[lumi_h27_ind2]  # H27: o h26_ind2 sem os traces, semente 0
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h27_ind2/adapter"
+
+[lumi_h27_ind2_s1]  # H27: o h26_ind2 sem os traces, semente 1
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h27_ind2_s1/adapter"
+
+[lumi_h27_ind2_s2]  # H27: o h26_ind2 sem os traces, semente 2
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h27_ind2_s2/adapter"
+
+[lumi_h27_sopa]  # H27: o h26_ind2 sem os traces, média das 3 sementes
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h27_ind2_sopa/adapter"

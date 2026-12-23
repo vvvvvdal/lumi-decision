@@ -43,13 +43,33 @@ def erro(estados, cfgs, sm, cm) -> float:
     return pior
 
 
+def fontes_da_cadeia(run: Path) -> dict[str, set]:
+    """{pasta: fontes} do treino e de todos os treinos de que ele partiu (`init_adapter`), pelo treino_meta.json."""
+    out = {}
+    while run:
+        m = json.loads((run / "treino_meta.json").read_text(encoding="utf-8"))
+        out[str(run)] = set(m["config"]["sources"]) | {f.split("|")[0] for f in m["por_familia"]}
+        ini = m["config"].get("init_adapter")
+        run = Path(ini).parent if ini else None
+        if run and str(run) in out:
+            raise ValueError(f"cadeia de adaptadores em círculo: {run}")
+    return out
+
+
 def main():
     from safetensors.torch import load_file, save_file
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("runs", nargs="+")
     p.add_argument("--out", required=True)
+    p.add_argument("--sem-fonte", default="", help="para se algum treino da cadeia usou esta fonte (H27: traces)")
     a = p.parse_args()
+    if a.sem_fonte:
+        cadeia = {k: v for r in a.runs for k, v in fontes_da_cadeia(Path(r)).items()}
+        ruins = sorted(k for k, v in cadeia.items() if a.sem_fonte in v)
+        if ruins:
+            raise SystemExit(f">> a fonte {a.sem_fonte} está no treino de: {', '.join(ruins)}")
+        print(f">> sem {a.sem_fonte} em: {', '.join(sorted(cadeia))}")
     ds = [Path(r) / "adapter" for r in a.runs]
     es, cs = [load_file(str(d / "adapter_model.safetensors")) for d in ds], [_cfg(d) for d in ds]
     sm, cm = sopa(es, cs)

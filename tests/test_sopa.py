@@ -24,3 +24,18 @@ def test_recusa_receitas_diferentes():
     e = {"m.lora_A.weight": torch.randn(4, 10), "m.lora_B.weight": torch.randn(7, 4)}
     with pytest.raises(ValueError):
         m.sopa([e, e], [CFG, {**CFG, "r": 8}])
+
+
+def test_acha_fonte_na_cadeia(tmp_path):
+    import json
+
+    def run(nome, fontes, ini=""):
+        d = tmp_path / nome
+        d.mkdir()
+        (d / "treino_meta.json").write_text(json.dumps(
+            {"config": {"sources": fontes, "init_adapter": ini}, "por_familia": {f"{f}|x": 1 for f in fontes}}))
+        return d
+    base = run("base", ["felhen", "traces"])
+    limpa = run("limpa", ["felhen"])
+    assert "traces" in m.fontes_da_cadeia(run("a", ["felhen"], f"{base}/adapter"))[str(base)]
+    assert not any("traces" in v for v in m.fontes_da_cadeia(run("b", ["felhen"], f"{limpa}/adapter")).values())
