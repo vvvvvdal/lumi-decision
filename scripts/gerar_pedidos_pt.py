@@ -69,7 +69,7 @@ Crie 8 {tipo} que um assistente deste assunto poderia usar. Cada uma faz uma coi
 pedido pode servir para duas. O nome é curto, em snake_case. A descrição é uma frase simples de 6 a 14 palavras, em português
 correto, com acentos e cedilha.
 {extra}
-Exemplo de opção de outro assunto: {{"nome": "reservar_quarto", "descricao": "Reserva um quarto da pousada, com café da manhã incluído."}}
+Exemplo de opção de outro assunto: {exemplo}
 JSON: {{"opcoes": [{{"nome": "...", "descricao": "..."}}, ...]}}"""
 
 P_PEDIDOS = """Um assistente tem este menu ({assunto}):
@@ -170,7 +170,7 @@ def sem_acento(t):
     return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
 
 
-def catalogo_ok(j, bruto=""):
+def catalogo_ok(j, bruto="", tipo="ferramentas"):
     """As 8 opções limpas, ou None (e imprime o motivo)."""
     ops = (j or {}).get("opcoes")
     if not isinstance(ops, list) or len(ops) < 8 or not all(isinstance(o, dict) for o in ops[:8]):
@@ -181,6 +181,8 @@ def catalogo_ok(j, bruto=""):
               "nome" if not all(re.fullmatch(r"[a-z][a-z0-9_]{2,50}", o["nome"]) and o["nome"] != "nenhuma" for o in ops) else
               "descrição" if not all(15 <= len(o["descricao"]) <= 200 for o in ops) else
               "outra língua" if any(OUTRA_LINGUA.search(o["descricao"]) for o in ops) else
+              "agente com nome de ação" if tipo == "agentes" and sum(
+                  bool(re.match(r"[a-z]+[aei]r(_|$)", o["nome"])) for o in ops) > 0 else
               "sem acentos" if sum(not o["descricao"].isascii() for o in ops) < 2 else None)
     return print(f"  catálogo ruim: {motivo} |", ops[:3], flush=True) if motivo else ops
 
@@ -271,9 +273,13 @@ def main():
     def catalogo(ts, k):
         ps = [P_CATALOGO.format(
             assunto=t["assunto"], tipo="agentes ou modelos especializados" if t["tipo"] == "agentes" else "ferramentas",
-            extra=("Cada nome diz a especialidade (ex.: agente_x, modelo_y)." if t["tipo"] == "agentes" else
-                   "Misture ferramentas que consultam e que fazem alguma coisa.")) for t in ts]
-        return [{"assunto": t["assunto"], "tipo": t["tipo"], "opcoes": o} if (o := catalogo_ok(extrair_json(r), r)) else None
+            extra=("Cada opção é um agente ou um modelo de IA para quem se passa a tarefa inteira. O nome diz quem ele é, não a ação: "
+                   "começa com agente_, modelo_ ou uma profissão, nunca com verbo." if t["tipo"] == "agentes" else
+                   "Misture ferramentas que consultam e que fazem alguma coisa."),
+            exemplo=('{"nome": "agente_reservas", "descricao": "Cuida das reservas de quartos da pousada, das datas e das mudanças."}'
+                     if t["tipo"] == "agentes" else
+                     '{"nome": "reservar_quarto", "descricao": "Reserva um quarto da pousada, com café da manhã incluído."}')) for t in ts]
+        return [{"assunto": t["assunto"], "tipo": t["tipo"], "opcoes": o} if (o := catalogo_ok(extrair_json(r), r, t["tipo"])) else None
                 for t, r in zip(ts, prof.escrever(ps, 700, 10 + k), strict=True)]
 
     etapa("catalogo", [{"id": f"c{h(x)[:10]}", "assunto": x, "tipo": t} for t, x in temas], out / "catalogo.jsonl",
