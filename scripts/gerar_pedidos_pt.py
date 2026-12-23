@@ -19,10 +19,11 @@ import json
 import random
 import re
 import time
+import unicodedata
 from pathlib import Path
 
 MODELO, REVISAO = "Qwen/Qwen3.6-27B", "1cda14dd71a3f47115850eb790f416f165da1cb5"
-SAL = "h26-v1"
+SAL = "h26-v2"
 NENHUMA = ("nenhuma", "Nenhuma: nenhuma das opções serve para este pedido.")
 
 ASSUNTOS = """academia de ginástica; aplicativo de receitas; controle de dieta; aplicativo de corrida; cinema; teatro e shows; museu; estádio de futebol; clube esportivo; aluguel de bicicletas; aplicativo de táxi; ônibus urbano;
@@ -53,40 +54,52 @@ modelos de IA de uma fazenda, cada um especialista numa tarefa; modelos de IA de
 modelos de IA de uma seguradora, cada um especialista numa tarefa; modelos de IA de um tribunal, cada um especialista numa
 tarefa; modelos de IA de uma rede de lojas, cada um especialista numa tarefa""".replace("\n", " ")
 
-JEITOS = ["conta o que aconteceu, sem pedir nada", "reclama de um problema", "faz uma pergunta cuja resposta depende da ação",
-          "diz uma vontade ou uma preocupação", "comenta um plano que vai precisar disso", "está com pressa e escreve pouco",
-          "conta o que outra pessoa pediu ou disse"]
+JEITOS = [("conta o que aconteceu", "A cadela comeu o meu sapato e agora tá vomitando"),
+          ("reclama de um problema", "Faz três dias que ninguém passa pra tirar o lixo daqui"),
+          ("faz uma pergunta que só dá pra responder depois da ação", "Será que ainda tem lugar pra quatro no sábado?"),
+          ("diz uma vontade ou uma preocupação", "Tô com medo de o bolo não chegar a tempo da festa"),
+          ("comenta um plano", "Domingo vou levar as crianças e elas nunca viram um dinossauro"),
+          ("escreve pouco, com pressa", "pneu furado, tô parado na BR"),
+          ("conta o que outra pessoa disse", "Minha vó falou que o cano da pia tá pingando de novo")]
 
 SISTEMA = "Você escreve dados em português do Brasil. Responda só com JSON válido, sem comentários."
 
 P_CATALOGO = """Assunto: {assunto}.
 Crie 8 {tipo} que um assistente deste assunto poderia usar. Cada uma faz uma coisa claramente diferente das outras: nenhum
-pedido pode servir para duas. Nome curto em snake_case, sem acento. Descrição de uma frase, entre 6 e 18 palavras.
+pedido pode servir para duas. O nome é curto, em snake_case e sem acento. A descrição é uma frase simples de 6 a 14 palavras,
+em português correto, COM todos os acentos.
 {extra}
 JSON: {{"opcoes": [{{"nome": "...", "descricao": "..."}}, ...]}}"""
 
 P_PEDIDOS = """Um assistente tem este menu ({assunto}):
 {menu}
 
-Escreva pedidos de usuários que só a opção "{nome}" resolve. São 3 intenções diferentes entre si, com detalhes concretos e
+Escreva mensagens de usuários que só a opção "{nome}" resolve. São 3 intenções diferentes entre si, com detalhes concretos e
 variados (nomes, dias, lugares, valores). Para cada intenção:
-- "direto": 2 jeitos de pedir a ação com todas as letras;
-- "indireto": 2 jeitos em que a pessoa NÃO pede a ação nem diz o nome dela. Quem lê entende o que ela precisa pela situação.
-  No primeiro, a pessoa {j1}. No segundo, a pessoa {j2}.
-Regras: português falado do Brasil, como numa mensagem de celular. No indireto, não use as palavras do nome nem o verbo da
-descrição. Não cite o assistente nem o menu. O indireto tem que deixar claro o que resolve: outra opção do menu não pode servir.
-Exemplo de outro assunto (fazer_reserva numa pousada): direto "Reserva um quarto pra sexta"; indireto "Chego sexta à noite na
-cidade e ainda não tenho onde dormir".
-JSON: {{"intencoes": [{{"direto": ["...", "..."], "indireto": ["...", "..."]}}, ...]}}"""
+- "direto": 2 jeitos de pedir a ação. Não copie o nome da opção: fale como gente.
+- "indireto": 4 jeitos em que a pessoa NÃO pede nada. Ela só conta a situação ou pergunta outra coisa, e quem lê deduz o que ela
+  precisa. Um de cada tipo:
+{jeitos}
+Regras do indireto:
+- de 5 a 16 palavras, português falado do Brasil, como numa mensagem de celular;
+- proibido pedir: nada de "preciso que", "quero que", "pode", "consegue", "me manda", "traz", "faz", "verifica";
+- proibido dizer a ação ou usar as palavras do nome e da descrição da opção;
+- tem que ficar claro o que resolve, e nenhuma outra opção do menu pode servir.
+Exemplo (opção fazer_reserva de uma pousada):
+ direto: "Reserva um quarto pra sexta"
+ indireto bom: "Chego sexta à noite na cidade e ainda não tenho onde dormir"
+ indireto ruim: "Preciso que você reserve um quarto pra mim na sexta" (isso é pedir)
+JSON: {{"intencoes": [{{"direto": ["...", "..."], "indireto": ["...", "...", "...", "..."]}}, ...]}}"""
 
 P_NENHUMA = """Um assistente tem este menu ({assunto}):
 {menu}
 
 Escreva mensagens que NENHUMA opção do menu resolve:
-- "perto": 8 pedidos do mesmo assunto, ou bem próximo, de coisas que o menu não faz. 4 diretos e 4 indiretos (a pessoa só conta
-  a situação). Confira opção por opção: se alguma ajudar, troque o pedido.
+- "perto": 8 pedidos do mesmo assunto, ou bem próximo, de coisas que o menu não faz. São 8 ações DIFERENTES entre si, sem repetir
+  o tema. Os 4 primeiros pedem a ação; nos 4 últimos a pessoa só conta a situação, sem pedir nada. Confira opção por opção: se
+  alguma ajudar, troque o pedido.
 - "conversa": 3 mensagens sem ação nenhuma: agradecimento, comentário ou pergunta de conhecimento geral.
-Português falado do Brasil, como numa mensagem de celular.
+Cada uma com 3 a 16 palavras, português falado do Brasil, como numa mensagem de celular.
 JSON: {{"perto": ["...", ...], "conversa": ["...", ...]}}"""
 
 P_CONFERIR = """Mensagem do usuário: {pedido}
@@ -97,6 +110,32 @@ Se nenhuma opção resolver, escolha "Nenhuma".
 {opcoes}
 
 Responda só com a letra."""
+
+
+P_INDIRETO = """Mensagem de um usuário para um assistente: {pedido}
+
+A) A pessoa pede uma ação ou uma informação ao assistente, com todas as letras.
+B) A pessoa só conta uma situação, reclama, comenta ou pergunta outra coisa; o que ela precisa fica implícito.
+
+Responda só com a letra."""
+
+# Pedido disfarçado de situação, e texto que não é português
+PEDE = re.compile(r"\b(preciso (que|de um|de uma|ver|saber|confirmar|fazer|marcar)|quero (que|ver|saber|fazer|um|uma)|queria (que|ver|saber|um|uma)|"
+                  r"gostaria|pode(ria)?|consegue|dá pra|me (manda|mostra|ajuda|diz|passa|dá|avisa)|por favor|verifi(ca|que)|"
+                  r"traga|traz|mande|faça)\b", re.I)
+OUTRA_LINGUA = re.compile(r"[\u0400-\u04ff\u0600-\u06ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+
+
+def palavras(t):
+    """Começo (5 letras) das palavras com 4 letras ou mais, sem acento: "consultar_agenda" e "consulta a agenda" batem."""
+    t = unicodedata.normalize("NFD", t.lower())
+    return {w[:5] for w in re.findall(r"[a-z]{4,}", "".join(c for c in t if unicodedata.category(c) != "Mn").replace("_", " "))}
+
+
+def indireto_ok(pedido, nome):
+    """Não pede, tem tamanho de mensagem e não repete mais de uma palavra do nome da opção."""
+    return (not PEDE.search(pedido) and 3 <= len(pedido.split()) <= 22 and not OUTRA_LINGUA.search(pedido)
+            and len(palavras(pedido) & palavras(nome)) <= 1)
 
 
 def lista(texto):
@@ -134,7 +173,9 @@ def catalogo_ok(j):
     ops = [{"nome": str(o.get("nome", "")).strip(), "descricao": str(o.get("descricao", "")).strip()}
            for o in ops[:8] if isinstance(o, dict)]
     nomes = {o["nome"] for o in ops}
-    bons = all(re.fullmatch(r"[a-z][a-z0-9_]{2,40}", o["nome"]) and 15 <= len(o["descricao"]) <= 200 for o in ops)
+    bons = all(re.fullmatch(r"[a-z][a-z0-9_]{2,40}", o["nome"]) and 15 <= len(o["descricao"]) <= 200
+               and not OUTRA_LINGUA.search(o["descricao"]) for o in ops)
+    bons = bons and sum(not o["descricao"].isascii() for o in ops) >= 3  # sem nenhum acento = descrição mal escrita
     return ops if len(nomes) == 8 and bons and "nenhuma" not in nomes else None
 
 
@@ -235,10 +276,11 @@ def main():
             if t["opcao"] is None:
                 ps.append(P_NENHUMA.format(assunto=c["assunto"], menu=menu))
             else:
-                j1, j2 = random.Random(h(t["id"])).sample(JEITOS, 2)
-                ps.append(P_PEDIDOS.format(assunto=c["assunto"], menu=menu, nome=t["opcao"], j1=j1, j2=j2))
+                js = random.Random(h(t["id"])).sample(JEITOS, 4)
+                ps.append(P_PEDIDOS.format(assunto=c["assunto"], menu=menu, nome=t["opcao"], jeitos="\n".join(
+                    f'  {i}. a pessoa {j} (ex. de outro assunto: "{ex}")' for i, (j, ex) in enumerate(js, 1))))
         rs = []
-        for t, r in zip(ts, prof.escrever(ps, 800, 100 + k), strict=True):
+        for t, r in zip(ts, prof.escrever(ps, 1000, 100 + k), strict=True):
             j = extrair_json(r) or {}
             base = {"cat": t["cat"], "opcao": t["opcao"]}
             if t["opcao"] is None:
@@ -247,8 +289,8 @@ def main():
             else:
                 v = j.get("intencoes")
                 bom = isinstance(v, list) and len(v) >= 3 and all(
-                    isinstance(i, dict) and textos_ok(i.get("direto"), 2) and textos_ok(i.get("indireto"), 2) for i in v[:3])
-                rs.append({**base, "intencoes": [{q: i[q][:2] for q in ("direto", "indireto")} for i in v[:3]]} if bom else None)
+                    isinstance(i, dict) and textos_ok(i.get("direto"), 2) and textos_ok(i.get("indireto"), 4) for i in v[:3])
+                rs.append({**base, "intencoes": [{"direto": i["direto"][:2], "indireto": i["indireto"][:4]} for i in v[:3]]} if bom else None)
         return rs
 
     tarefas = [{"id": f"{c}:{o}", "cat": c, "opcao": o} for c in cat for o in [*(x["nome"] for x in cat[c]["opcoes"])]]
@@ -282,19 +324,28 @@ def main():
                 ps.append(P_CONFERIR.format(pedido=t["pedido"], opcoes="\n".join(
                     f"{'ABCDEFGHI'[i]}. {d}" for i, (_, d) in enumerate(menu))))
         v = prof.letras(ps, ns)
+        # Nos indiretos (e nos 4 últimos "perto"), o professor também diz se a pessoa está pedindo a ação ou só contando.
+        ind = [("indireto" in t["fam"]) or (t["fam"] == "perto" and int(t["id"].rsplit(":", 1)[1]) >= 4) for t in ts]
+        q = iter(prof.letras([P_INDIRETO.format(pedido=t["pedido"]) for t, e in zip(ts, ind, strict=True) if e],
+                             [2] * sum(ind)) if any(ind) else [])
+        implicito = [(next(q)[0] == 1 and indireto_ok(t["pedido"], t["opcao"] or "")) if e else None
+                     for t, e in zip(ts, ind, strict=True)]
         rs = []
         for j, t in enumerate(ts):
             r = [(menus[2 * j + q][v[2 * j + q][0]], round(v[2 * j + q][1], 4), round(v[2 * j + q][2], 4)) for q in (0, 1)]
             rs.append({**{c: t[c] for c in ("cat", "opcao", "fam", "intencao", "pedido", "certa", "sem")},
-                       "respostas": r, "ok": all(x[0] == t["certa"] for x in r)})
+                       "respostas": r, "implicito": implicito[j],
+                       "ok": all(x[0] == t["certa"] for x in r) and implicito[j] is not False
+                       and not OUTRA_LINGUA.search(t["pedido"])})
         return rs
 
-    etapa("conferir", conf, out / "conferidos.jsonl", a.lote, conferir, tentativas=1)
+    etapa("conferir", conf, out / "conferidos.jsonl", 2 * a.lote, conferir, tentativas=1)
     total = {}
     for r in ler(out / "conferidos.jsonl"):
         total.setdefault(r["fam"], []).append(r)
     for f, v in sorted(total.items()):
         print(f"{f:14s} {len(v):6d} pedidos, ficam {100 * sum(r['ok'] for r in v) / len(v):5.1f}%, "
+              f"certa nas 2 ordens {100 * sum(all(x[0] == r['certa'] for x in r['respostas']) for r in v) / len(v):5.1f}%, "
               f"massa nas letras mín {min(x[2] for r in v for x in r['respostas']):.2f}")
     (out / "meta.json").write_text(json.dumps({"modelo": MODELO, "revisao": REVISAO, "sal": SAL, "assuntos": len(cat),
                                                "ok": {f: sum(r["ok"] for r in v) for f, v in total.items()},

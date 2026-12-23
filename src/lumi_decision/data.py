@@ -1104,7 +1104,8 @@ def textos_dos_testes(cfg: dict | None = None) -> tuple[list[str], set[str]]:
 
 def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
                           protegidos: tuple[list[str], set[str]] | None = None) -> list[Case]:
-    """H26: os pedidos de `scripts/gerar_pedidos_pt.py` (`data/h26`) que o professor acertou de novo nas 2 ordens.
+    """H26: os pedidos de `scripts/gerar_pedidos_pt.py` (`data/h26`) que o professor acertou de novo nas 2 ordens
+    (e, nos indiretos, que não pedem a ação com todas as letras).
 
     Entram as intenções com os dois jeitos diretos e pelo menos um indireto conferidos, para os braços terem as mesmas
     intenções e o mesmo tamanho: `ind` = um direto + um indireto; `dir` = os dois diretos. Os dois casos da intenção
@@ -1147,7 +1148,7 @@ def pedidos_gerados_cases(cfg: dict, braco: str, base: Path | None = None,
 
     cases, sem = [], defaultdict(list)
     for it, d in sorted(por_intencao.items()):
-        ind = d.get("indireto0") or d.get("indireto1")
+        ind = next((d[k] for k in (f"indireto{i}" for i in range(4)) if k in d), None)
         if not (ind and "direto0" in d and "direto1" in d) or d["direto0"]["certa"] not in menus[ind["cat"]]:
             continue
         trio = [_normalizar(r["pedido"]) for r in (d["direto0"], d["direto1"], ind)]
