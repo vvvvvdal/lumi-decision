@@ -67,6 +67,9 @@ lumi-eval baselines --source felhen --split dev --out runs/baselines_felhen_dev 
 lumi-eval calibrar --calib runs/X_calib --alvo runs/X_dev --risco 0.10   # T e limiar no calib, fixos no dev
 lumi-eval comparar runs/A runs/B          # IC 95% pareado, bootstrap por grupo
 
+# Qual ferramenta usar para um pedido (sem o pedido, abre um modo de conversa)
+lumi-decidir -f exemplos/ferramentas.json --modelo lumi-decision-Q8_0.gguf --servidor llama-server "Vai chover amanhã?"
+
 # Cluster DGX (partição h100n2), sempre da raiz do repo em /raid/$USER/lumi-decision
 mkdir -p logs
 sbatch slurm/00_preparar_ambiente.sbatch  # imagem Apptainer, venv, kernels, dados, checkpoints, testes

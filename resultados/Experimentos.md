@@ -899,7 +899,31 @@ As 3 que mudaram estavam quase empatadas no cluster (margem de 0,003 a 0,09). As
 
 - **Tempo:** mediana de 150 a 200 ms por decisão numa RTX 5060 Ti de 8 GB (llama.cpp b13638, Vulkan), com prompts de até
   640 tokens. Uns 4,3 GB de memória da placa.
-- **A melhorar:** algumas decisões levam cerca de 4 s. Quando uma letra fica fora das 64 mais prováveis, o código pede o
-  vocabulário inteiro.
+- **Demora de vez em quando (corrigido):** algumas decisões levavam 2 a 16 s. O llama-server guardava cerca de 160 MB por
+  pedido para reusar prompts, enchia a RAM e o PC ia para o swap. Desliguei esse cache e evitei pedir o vocabulário
+  inteiro. Agora são 50 a 75 ms por decisão, 95% em até 0,1 s, com a memória estável em uns 210 MB (595 pedidos
+  seguidos) e as mesmas 400 de 400 escolhas.
 - **Cuidado ao converter:** o conversor do llama.cpp (v1.2.0) toma o Lumi por um modelo com especialistas, e o arquivo não
   abre. O `scripts/converter_gguf.py` resolve.
+
+### O comando `decidir` (22/12)
+
+Recebe o pedido e as ferramentas e devolve a escolha, a confiança e se pode executar sozinho (`src/lumi_decision/decidir.py`).
+
+**Confiança mínima: 85%.** É o menor valor que dá 90% de acerto quando ele escolhe uma ferramenta, na metade A do BFCL e
+do MetaTool. Na metade B (semente 0):
+
+| Quando escolhe uma ferramenta | Acerto em tudo | Acerto com 85% ou mais | Quanto passa do limite |
+|---|---:|---:|---:|
+| BFCL | 83,3 | 89,7 | 83% |
+| MetaTool | 78,8 | 90,3 | 65% |
+
+Mesmo acima do limite, erra cerca de 1 em 10. Ação que não dá para desfazer precisa de confirmação sempre. As duas metades
+B já tinham sido usadas antes para outras medidas, e os pedidos são em inglês: em português isso não foi medido.
+
+**Teste rápido em português:** 15 pedidos meus, 6 ferramentas de exemplo. Não serve como medida.
+- Foi bem nos diretos: marcar dentista, chuva em Goiânia, mandar e-mail, resumir um arquivo. E disse "nenhuma" para conta,
+  piada, "obrigado" e "transfere 200 reais" (não havia ferramenta para isso).
+- **Errou os indiretos, e com confiança alta:** "O que eu tenho na quinta?" (90%) e "Tô livre sexta de tarde?" (98%)
+  deram "nenhuma", e a certa era `listar_eventos`. "Preciso de guarda-chuva hoje?" também deu "nenhuma" (54%).
+- É a mesma recusa demais que apareceu no `similares`. O limite de confiança não pega esse erro.
