@@ -221,3 +221,24 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e3_h26_ind2/adapter"
+
+[lumi_h26_ind2_s1]  # H26 ind2, semente 1
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h26_ind2_s1/adapter"
+
+[lumi_h26_ind2_s2]  # H26 ind2, semente 2
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h18_n10e3_h26_ind2_s2/adapter"
+
+[lumi_h26_sopa]  # H26 ind2, média das 3 sementes (slurm/h26_sopa.sbatch)
+id = "ceia-br/lumi-4b"
+revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"
+adaptador = "runs/h26_ind2_sopa/adapter"

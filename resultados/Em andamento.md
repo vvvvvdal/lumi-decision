@@ -381,3 +381,15 @@ Pelo motivo certo? O sem a certa indireto tem que subir sem o indireto cair abai
 
 Passou: sementes 1 e 2, depois a metade B uma vez. Não passou: não treino mais para 31/12 e escolho entre o `n10e3` e um
 destes, com o defeito escrito no card.
+
+### H26: três sementes do `h26_ind2` e a média delas (escrito em 23/12, antes de rodar)
+
+A 2ª tentativa também não passou (sem a certa indireto 79,2, meta 90; BFCL 86,9, meta 87,8), e a regra era não treinar mais.
+**Mudei a regra a pedido do Felipe**, só para isto: a mesma receita e os mesmos dados com as sementes 1 e 2, e a média exata dos
+três adaptadores ("sopa", como no DecisionBank). Nada é escolhido olhando a metade A.
+
+**Publico a média se**, na metade A, ela continuar passando em tudo que a semente 0 passa (indireto ≥ 70, direto ≥ 93, sem a certa
+direto e perto ≥ 90, MetaTool ≥ 65,3 e ≥ 95,3, ENEM não "degrada") e, nos dois itens que faltam, não ficar abaixo da média das
+três sementes. Se não, publico a semente 0. Os cortes da tabela original não mudam: se ela não chegar neles, digo que não passou.
+
+Depois, a metade B dos dois testes, uma vez, só no modelo escolhido. E acabou o treino para 31/12.
