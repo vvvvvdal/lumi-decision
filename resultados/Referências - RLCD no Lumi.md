@@ -4,13 +4,13 @@ Links conferidos em 22/11/2026 e 24/11/2026.
 
 - Dubois (2026), *Reinforcement Learning for Calibrated Decisions (RLCD)*. Resumo da ideia da TypeSafe AI, que não
   publicou paper nem fórmula. <https://www.dsebastien.net/reinforcement-learning-for-calibrated-decisions-rlcd/>
-- Cloudflare (2026), *Introducing Clef*. Decision models com base congelada, LoRA e leitura direta das opções;
-  treino com CE + label smoothing + Brier e depois um RLCD descrito só por alto.
+- Cloudflare (2026), *Introducing Clef*. Decision models com base congelada, LoRA e leitura direta das opções.
+  Treino com CE + label smoothing + Brier e depois um RLCD descrito só por alto.
   <https://blog.cloudflare.com/clef-decision-models/>
 - Yaldiz et al. (2026), *Calibration Aware Reinforcement Learning*. RL que premia só o acerto deixa o modelo
   confiante demais, o mesmo que vi na H4. <https://arxiv.org/abs/2601.13284>
-- Damani et al. (2025), *Beyond Binary Rewards* (RLCR). O modelo raciocina, responde e escreve a confiança;
-  a recompensa é acerto + Brier da confiança. Usa Brier porque a recompensa precisa ser limitada no RL.
+- Damani et al. (2025), *Beyond Binary Rewards* (RLCR). O modelo raciocina, responde e escreve a confiança.
+  A recompensa é acerto + Brier da confiança. Usa Brier porque a recompensa precisa ser limitada no RL.
   <https://arxiv.org/abs/2507.16806>
 - Shao et al. (2024), *DeepSeekMath*. Introduz o GRPO. <https://arxiv.org/abs/2402.03300>
 
@@ -32,5 +32,5 @@ temperatura ou limiar.
 - Berta et al. (2025), *Refine, then calibrate*: treinar para separar e calibrar depois, como a minha receita.
   <https://arxiv.org/abs/2501.19195>
 
-O código parte do `lumi-decision` do Palhares (H1 a H3); este trabalho está no fork `vvvvvdal/lumi-decision`,
+O código parte do `lumi-decision` do Palhares (H1 a H3). Este trabalho está no fork `vvvvvdal/lumi-decision`,
 branch `h6-bandit`.

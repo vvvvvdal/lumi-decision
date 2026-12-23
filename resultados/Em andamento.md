@@ -22,7 +22,7 @@ uns 15% dos casos novos. Os assuntos dos testes ficam de fora. Leio 40 exemplos 
 forçados, gero de novo.
 
 **Braços**, na receita do `n10e3` (âncora de 1024 tokens), semente 0, mesmo tamanho e mesmas intenções:
-- `h26_ind`: cada intenção dita de um jeito direto e de um indireto;
+- `h26_ind`: cada intenção dita de um jeito direto e de um indireto.
 - `h26_dir`: cada intenção dita de dois jeitos diretos.
 
 **Passa se**, na metade A e semente 0:
@@ -61,8 +61,8 @@ destes, com o defeito escrito no card.
 
 ### H26: três sementes do `h26_ind2` e a média delas (escrito em 23/12, antes de rodar)
 
-A 2ª tentativa também não passou (sem a certa indireto 79,2, meta 90; BFCL 86,9, meta 87,8), e a regra era não treinar mais.
-**Mudei a regra a pedido do Felipe**, só para isto: a mesma receita e os mesmos dados com as sementes 1 e 2, e a média exata dos
+A 2ª tentativa também não passou (sem a certa indireto 79,2, meta 90, e BFCL 86,9, meta 87,8), e a regra era não treinar mais.
+**Mudei a regra para tentar melhorar**, só para isto: a mesma receita e os mesmos dados com as sementes 1 e 2, e a média exata dos
 três adaptadores ("sopa", como no DecisionBank). Nada é escolhido olhando a metade A.
 
 **Publico a média se**, na metade A, ela continuar passando em tudo que a semente 0 passa (indireto ≥ 70, direto ≥ 93, sem a certa
@@ -75,7 +75,7 @@ Depois, a metade B dos dois testes, uma vez, só no modelo escolhido. E acabou o
 
 Os 276 casos dos `traces` foram escritos pelo Llama 3.3, e a licença dele exige "Llama" no começo do nome de um modelo treinado
 com esse texto e distribuído. O nome vai ser sem "Llama", então o modelo publicado precisa ser treinado sem eles. É a segunda
-exceção à regra de não treinar mais, pelo mesmo motivo escrito aqui: licença, não resultado.
+exceção à regra de não treinar mais, e o motivo é a licença. Não tem a ver com resultado.
 
 **O que muda:** só isto. Os `traces` saem do treino da H4 (`runs/h4_log_sem_traces`, 20.074 casos em vez de 20.350), do replay da H26
 e do ajuste de temperatura do modelo final. A avaliação continua lendo o `dev` deles. Dados novos, âncora, passos e sementes (0, 1 e 2)
@@ -84,7 +84,7 @@ iguais aos do `h26_ind2`. O modelo é a média das três sementes, decidida ante
 **Metas:** a tabela da H26, sem mudar nenhum corte, na metade A. A escolha entre a média e a semente 0 segue a regra da seção anterior.
 
 **Piorou por tirar os `traces`?** Comparo a média sem eles com a média com eles, nos mesmos casos. Piorou se o IC 95% da diferença
-ficar inteiro abaixo de zero no indireto, no sem a certa indireto ou no BFCL, ou se o ENEM der "degrada". Aí o Felipe escolhe entre
+ficar inteiro abaixo de zero no indireto, no sem a certa indireto ou no BFCL, ou se o ENEM der "degrada". Aí eu escolho entre
 esta versão e a outra com "Llama" no nome. Se não, publico esta.
 
 A metade B dos dois testes roda uma vez, só no modelo escolhido aqui. A média com os `traces` não passa por ela.

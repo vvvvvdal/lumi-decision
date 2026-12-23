@@ -5,7 +5,7 @@ critério escrito antes de rodar. A versão longa, com todas as tabelas e crité
 [neste commit](https://github.com/vvvvvdal/lumi-decision/blob/cdd71ce/resultados/Experimentos.md). O resumo de uma página é o
 `Resultados finais - RLCD no Lumi.md`.
 
-"Vistas" são as famílias de tarefa que entraram no treino; "reservadas", as que ficaram de fora. ECE mede se a confiança é
+"Vistas" são as famílias de tarefa que entraram no treino. "Reservadas" são as que ficaram de fora. ECE mede se a confiança é
 honesta (0 é perfeito).
 
 ## Parte 1: a confiança é honesta? (H4 a H16)
@@ -21,16 +21,16 @@ honesta (0 é perfeito).
 | `acerto` | 0,835 / 0,501 | 0,159 / 0,483 | 5,74 |
 
 Com `acerto`, o melhor é pôr toda a probabilidade numa opção. Em nenhum braço o "não sei" vale para família nova: 10% de erro nas
-vistas vira 29–35% nas reservadas. O `acerto` tem uma semente só.
+vistas vira 29 a 35% nas reservadas. O `acerto` tem uma semente só.
 
 ### H5: "não sei" como opção aprendida com RL
 
 **Não ganha da regra simples de desistir quando a confiança é baixa.** Nas reservadas do Felhen erra 0,480, contra 0,411 do `h4_log`
-respondendo o mesmo tanto. Ele reage a "caso complicado", não a "falta informação". Uma semente.
+respondendo o mesmo tanto. Ele diz "não sei" quando o caso é complicado, e não percebe quando falta informação. Uma semente.
 
 ### H6: RL só com "acertou / errou"
 
-**O que estraga a calibração é a recompensa, não a falta de gabarito.** ECE nas reservadas (Felhen / Telepatia):
+**Dá para treinar sem gabarito. O que estraga a calibração é premiar só o acerto.** ECE nas reservadas (Felhen / Telepatia):
 
 - `log` com gabarito: 0,065 / 0,091
 - `bandit_acerto`: 0,457 / 0,372
@@ -59,7 +59,7 @@ responder 12% do Felhen e 2% da Telepatia.
 
 ### H10: matéria nova só com "acertou / errou"
 
-Não rodei. Com a leitura das letras, a log já dá o gradiente exato; o RL só o estimaria com ruído.
+Não rodei. Com a leitura das letras, a log já dá o gradiente exato, e o RL ia chegar no mesmo lugar com mais ruído.
 
 ### H11 e H11b: raciocinar antes de decidir
 
@@ -68,20 +68,20 @@ acerta 64%. Só 65% dos raciocínios fecham em 512 tokens. 88 casos, uma semente
 
 ### H12: a perda do Clef (label smoothing + Brier)
 
-**Pior na calibração:** ECE nas reservadas do Felhen de 0,062 para 0,101. O Clef não publica os valores; usei ε = 0,1.
+**Pior na calibração:** ECE nas reservadas do Felhen de 0,062 para 0,101. O Clef não publica os valores, então usei ε = 0,1.
 
 - **H12b:** quem estraga é o smoothing. O Brier dá +2,2 na Telepatia nova.
 - **H12c:** dentro da receita, o ganho do Brier some. Desde então, toda peça nova é testada dentro da receita.
 
 ### H13: variar o texto do prompt
 
-**Deixa mais robusto, mas custa no prompt de sempre.** Na receita (H13b), a Telepatia responde 57% em vez de 50% num prompt nunca
-visto, e 66% em vez de 72% no de sempre. Não entrou. O Lumi original é ainda mais frágil (H13c): −17,7 pontos nas vistas do Felhen,
+**Ajuda num prompt novo, mas piora no prompt de sempre.** Na receita (H13b), a Telepatia responde 57% em vez de 50% num prompt nunca
+visto, e 66% em vez de 72% no de sempre. Não entrou. O Lumi original sofre ainda mais com prompt novo (H13c): −17,7 pontos nas vistas do Felhen,
 contra −2,9 do `h4_log`.
 
 ### Sabe que não sabe
 
-**Sim, depois do treino curto.** Quando responde, erra 10–16%; no que passa adiante, erraria 45–47%.
+**Sim, depois do treino curto.** Quando responde, erra 10 a 16%. No que passa adiante, erraria 45 a 47%.
 
 | | Responde | Erro quando responde | Erro no "não sei" | AUROC na família |
 |---|---:|---|---|---|
@@ -90,7 +90,7 @@ contra −2,9 do `h4_log`.
 | Felhen, `h4_log` | 16% | 20% | 53% | 0,69 |
 | Felhen, receita | 35% | 16% [7; 26] | 45% [38; 53] | 0,75 [0,71; 0,79] |
 
-O preço: metade do que ele passa adiante ele teria acertado. São só 3 famílias reservadas.
+O lado ruim é que ele teria acertado metade do que passa adiante. São só 3 famílias reservadas.
 
 ### Onde o Felhen erra
 
@@ -100,7 +100,7 @@ Na `factck_veracidade` ele não aprendeu nada: diz "falso" em 95% dos casos e ac
 ### H14: mais exemplos no treino curto
 
 **Ajuda o Felhen, mas passou do limite de esquecimento.** Com 300 exemplos e 6 épocas ele responde 45% em vez de 35%, com o mesmo
-erro. As vistas perdem 1,1 ponto; o limite era 1. Não entrou.
+erro. As vistas perdem 1,1 ponto, e o limite era 1. Não entrou.
 
 ### H15: o RLCD do Clef
 
@@ -108,12 +108,12 @@ erro. As vistas perdem 1,1 ponto; o limite era 1. Não entrou.
 
 ### H16: mais famílias em português
 
-**Não passou.** Telepatia nova +4,8 [+3,6; +6,1], Felhen novo −3,5 [−5,3; −1,6]. O ganho parece vir da semelhança da tarefa, não do
-idioma. 2 sementes.
+**Não passou.** Telepatia nova +4,8 [+3,6; +6,1], Felhen novo −3,5 [−5,3; −1,6]. Parece que ajuda quando a tarefa nova é parecida
+com a treinada, e que o idioma pesa pouco. 2 sementes.
 
 ## Parte 2: escolher ferramenta (H17 a H23)
 
-BFCL: 2.368 pedidos em inglês; em quase metade a certa é "nenhuma função serve". Duas ordens das opções.
+BFCL: 2.368 pedidos em inglês. Em quase metade a certa é "nenhuma função serve". Duas ordens das opções.
 
 ### H17: o Lumi contra outros modelos
 
@@ -188,11 +188,11 @@ certa foi tirada.
 | Modelo | Similares | Confiabilidade | Diz "nenhuma" com a certa no menu |
 |---|---:|---:|---:|
 | `lumi_h4` | 72,4 | 86,9 | 6,9% |
-| H22 (3 sementes) | 59,3 / 55,5 / 54,7 | 97,3 / 96,9 / 97,0 | 30–34% |
+| H22 (3 sementes) | 59,3 / 55,5 / 54,7 | 97,3 / 96,9 / 97,0 | 30 a 34% |
 | `decider-4b` | 67,7 | 97,0 | 19,0% |
 | `d1-2B` | 65,5 | 98,7 | 20,9% |
 
-Quando escolhe uma ferramenta, a H22 é a que mais acerta (84–85%).
+Quando escolhe uma ferramenta, a H22 é a que mais acerta (84 a 85%).
 
 ### H20 e H23: mais tarefas, mais dados
 
@@ -218,7 +218,7 @@ BFCL 89,3%).
 **Nenhum passou.** **H25** (o mesmo pedido com e sem a ferramenta certa): teste fraco, o sorteio separou os pares.
 
 **Erro meu:** H20, H23, H24, H24b e H25 usaram 512 tokens por texto da âncora, não os 1024 da H22. Cortou o final de 325 dos 1497
-textos. A comparação entre eles vale; contra a H22 há essa diferença a mais.
+textos. A comparação entre eles vale. Contra a H22, tem essa diferença a mais.
 
 ### H24c: o `n10e3` com três sementes
 
@@ -230,7 +230,7 @@ questões intocadas: MetaTool B 64,7 e 97,1, ENEM 0,0.
 
 ### O `n10e3` no PC
 
-**Responde igual ao cluster:** 697 de 700 escolhas iguais no GGUF Q8 (4,2 GB), em duas amostras que podem repetir casos; as 3
+**Responde igual ao cluster:** 697 de 700 escolhas iguais no GGUF Q8 (4,2 GB), em duas amostras que podem repetir casos. As 3
 diferentes eram quase empate. 50 a 75 ms por
 decisão numa RTX 5060 Ti de 8 GB. Para converter, usar `scripts/converter_gguf.py`, porque o conversor do llama.cpp toma o Lumi por
 um modelo com especialistas.
@@ -241,7 +241,7 @@ desfazer precisa de confirmação.
 ### Pedidos indiretos em português
 
 **Entende o pedido direto e recusa metade dos indiretos** ("tô livre sexta?"). O Lumi original já era assim. Metade A, 48 intenções em 4
-assuntos, escritos pelo Claude. Acerto em %; `n10e3` é a média de 3 sementes:
+assuntos, escritos pelo Claude. Acerto em %, e o `n10e3` é a média de 3 sementes:
 
 | Ferramentas (`pedidos_pt`) | Direto | Indireto | Sem a certa, direto / indireto | Nenhuma serve |
 |---|---:|---:|---:|---:|
@@ -253,13 +253,13 @@ assuntos, escritos pelo Claude. Acerto em %; `n10e3` é a média de 3 sementes:
 | Gemma 4 E4B | 100 | 90,6 | 78,1 / 57,3 | 78,1 |
 
 - Qwen e Gemma acertam mais indiretos porque quase nunca desistem: sem a ferramenta certa, inventam uma.
-- 145 dos 149 erros do `n10e3` nos indiretos são "nenhuma". Mudar o texto ou o limite do "nenhuma" ganhou 8,4 pontos; precisava de 10.
-- Escolhendo **agente** em vez de ferramenta (`agentes_pt`), o nosso treino piorou o pedido direto: −15,7 [−25,9; −6,5].
+- 145 dos 149 erros do `n10e3` nos indiretos são "nenhuma". Mudar o texto ou o limite do "nenhuma" ganhou 8,4 pontos, e precisava de 10.
+- Escolhendo **agente** em vez de ferramenta (`agentes_pt`), o meu treino piorou o pedido direto: −15,7 [−25,9; −6,5].
 
 ### H26: treinar com pedidos indiretos em português
 
 **Resolveu o indireto, mas não passou: faltam dois itens.** Quando nenhuma ferramenta serve, às vezes inventa uma. Semente 0, metade A.
-Dados escritos e conferidos pelo `Qwen3.6-27B`; li 40 e aprovei todos.
+Dados escritos e conferidos pelo `Qwen3.6-27B`. Li 40 e aprovei todos.
 
 | Medida | `n10e3` | `h26_ind` | `h26_ind2` | `decider-4b` | Meta | `ind2` passa? |
 |---|---:|---:|---:|---:|---:|---|

@@ -2,7 +2,7 @@
 
 O Lumi-4B escolhe uma opção e dá uma probabilidade para cada uma. Comecei treinando para essa probabilidade ser honesta (quando diz
 70%, acerta 70%), porque aí ele pode responder "não sei" nos casos duvidosos. Depois usei o mesmo modelo para escolher a ferramenta de
-um agente. Cada teste está em `Experimentos.md`; a fase anterior, em `Antes do RLCD - E0 a M2.md`.
+um agente. Cada teste está em `Experimentos.md`, e a fase anterior em `Antes do RLCD - E0 a M2.md`.
 
 ## O que funciona
 
@@ -29,7 +29,7 @@ O melhor até aqui, o `h26_ind2`, acerta 84,4% dos pedidos indiretos, contra 55,
 ## O que aprendi
 
 - **Premiar só o acerto quebra a confiança** (H4, H6).
-- **O RL não ganhou do treino comum** (H5, H6, H15). A decisão é lida numa passada só, então a perda log já dá o gradiente exato; o RL só
+- **O RL não ganhou do treino comum** (H5, H6, H15). A decisão é lida numa passada só, então a perda log já dá o gradiente exato e o RL só
   acrescenta ruído.
 - **Raciocinar antes de decidir piorou** (H11): 0,636 de acerto contra 0,727, e confiante demais.
 - **Ele sabe o que não sabe, depois do treino curto:** nas faturas erra 10% do que responde e erraria 47% do que passa adiante. Mas não
@@ -42,11 +42,11 @@ O melhor até aqui, o `h26_ind2`, acerta 84,4% dos pedidos indiretos, contra 55,
 
 ## Limites
 
-- Tudo no `dev`; o `test` oficial não foi usado.
+- Tudo no `dev`. O `test` oficial não foi usado.
 - Só 3 famílias reservadas. Na `factck_veracidade` ele só chuta "falso".
 - Num prompt nunca visto, a Telepatia cai de 72% para 50% (H13b).
 - Os testes em português são pequenos e foram escritos pelo Claude.
-- Vários testes têm uma semente só; está dito em cada um.
+- Vários testes têm uma semente só. Está dito em cada um.
 
 ## Em aberto
 
