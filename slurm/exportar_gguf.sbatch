@@ -16,7 +16,7 @@ BASE="$HF_HOME/hub/models--ceia-br--lumi-4b/snapshots/27b30f40b930fd05cee5e1c1f8
 [ -d "$LC" ] || git clone -q --depth 1 --branch v1.2.0 https://github.com/ggml-org/llama.cpp "$LC"
 [ "$(git -C "$LC" rev-parse HEAD)" = "$COMMIT" ] || { echo ">> llama.cpp em outro commit"; exit 2; }
 [ -f "$OUT/hf/model.safetensors" ] || lumi_exec python scripts/juntar_adaptador.py --base "$BASE" --adapter "runs/$R/adapter" --out "$OUT/hf"
-export PYTHONPATH="$LC/gguf-py"
-lumi_exec python "$LC/convert_hf_to_gguf.py" "$OUT/hf" --outtype q8_0 --outfile "$OUT/$R-Q8_0.gguf"
+export LLAMA_CPP="$LC"
+lumi_exec python scripts/converter_gguf.py "$OUT/hf" --outtype q8_0 --outfile "$OUT/$R-Q8_0.gguf"
 sha256sum "$OUT/$R-Q8_0.gguf" | tee "$OUT/sha256.txt"; ls -la "$OUT"
 echo ">> pronto"
