@@ -14,8 +14,8 @@ from pathlib import Path
 FAMILIAS = ("direto", "indireto", "sem_certa_direto", "sem_certa_indireto", "perto", "longe")
 
 
-def ler(m, metade):
-    return [json.loads(x) for x in (Path("runs") / f"h17_{m}_pedidos_pt_{metade}" / "predicoes.jsonl").open(encoding="utf-8")]
+def ler(m, metade, teste="pedidos_pt"):
+    return [json.loads(x) for x in (Path("runs") / f"h17_{m}_{teste}_{metade}" / "predicoes.jsonl").open(encoding="utf-8")]
 
 
 def por_grupo(rs, fam, f):
@@ -41,16 +41,24 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("modelos", nargs="+")
     p.add_argument("--metade", choices=["a", "b"], default="a")
+    p.add_argument("--teste", choices=["pedidos_pt", "agentes_pt"], default="pedidos_pt")
     p.add_argument("--erros", action="store_true", help="lista os indiretos que o último modelo erra")
     a = p.parse_args()
     acerto, recusa = (lambda r: r["pred"] == r["gold"]), (lambda r: r["pred"] == "nenhuma")
     R = {}
     for x in a.modelos:
         nome, _, ms = x.partition("=")
-        R[nome] = [r for m in (ms or nome).split(",") for r in ler(m, a.metade)]
+        R[nome] = [r for m in (ms or nome).split(",") for r in ler(m, a.metade, a.teste)]
     print("acerto (%)".ljust(16), *(f.rjust(19) for f in FAMILIAS))
     for n, rs in R.items():
         print(n.ljust(16), *(f"{sum(v := list(por_grupo(rs, f, acerto).values())) / len(v):19.1f}" for f in FAMILIAS))
+    def melhor(r):  # a ferramenta mais provável, sem contar o "nenhuma"
+        return max((k for k in r["probs"] if k != "nenhuma"), key=r["probs"].get)
+
+    print("\ncerta em 1º entre as ferramentas, sem contar o 'nenhuma' (direto / indireto):")
+    for n, rs in R.items():
+        v = [por_grupo(rs, f, lambda r: melhor(r) == r["gold"]) for f in ("direto", "indireto")]
+        print(n.ljust(16), " / ".join(f"{sum(d.values()) / len(d):.1f}" for d in v))
     base = next(iter(R))
     for n, rs in R.items():
         di, ind = por_grupo(rs, "direto", acerto), por_grupo(rs, "indireto", acerto)
@@ -59,6 +67,7 @@ def main():
               f"{sum(map(recusa, er))}/{len(er)}, com confiança >= 85%: {sum(max(r['probs'].values()) >= .85 for r in er)}")
         if n != base:
             for f in ("direto", "indireto"):
+                print(f"   acerto no {f}, contra {base}: {dif(por_grupo(rs, f, acerto), por_grupo(R[base], f, acerto))}")
                 print(f"   diz 'nenhuma' no {f}, contra {base}: "
                       f"{dif(por_grupo(rs, f, recusa), por_grupo(R[base], f, recusa))}")
     if a.erros:

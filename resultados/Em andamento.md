@@ -333,3 +333,36 @@ pena se ganhar 10 pontos ou mais nos indiretos. Depois: BFCL (pode cair no máxi
 **Resultado (22/12):** o problema existe, é recusa, e já vinha do Lumi original. O conserto sem treino ganhou 8,4 pontos e não
 passou. Números em `Experimentos.md`. Falta decidir: publicar o n10e3 com esse limite no card, ou tentar antes um treino
 com pedidos indiretos em português (a metade B está guardada para ele).
+
+## H26: treinar com pedidos indiretos em português (critério escrito em 22/12, antes de gerar os dados)
+
+**O que mudou o plano:** sem contar o "nenhuma", o `n10e3` já põe a ferramenta certa em 1º em 87,8% dos indiretos (acerta
+48,3%). Ele entende o pedido e desiste. O `decider-4b` faz 96,9% e 81,2%.
+
+**Dados:** um modelo professor (`Qwen/Qwen3.6-27B`, Apache-2.0) escreve menus e pedidos em português, e depois responde de
+novo sem ver o gabarito, nas 2 ordens. Só fica o que ele acerta nas duas. É o método do `decider-4b`. "Nenhuma" é a certa em
+uns 15% dos casos novos. Os assuntos dos testes ficam de fora. Leio 40 exemplos antes do treino: com mais de 4 errados ou
+forçados, gero de novo.
+
+**Braços**, na receita do `n10e3` (âncora de 1024 tokens), semente 0, mesmo tamanho e mesmas intenções:
+- `h26_ind`: cada intenção dita de um jeito direto e de um indireto;
+- `h26_dir`: cada intenção dita de dois jeitos diretos.
+
+**Passa se**, na metade A e semente 0:
+
+| Medida | Hoje (semente 0) | Passa se |
+|---|---:|---|
+| Indireto | 55,2 | ≥ 70, com o IC da diferença acima de zero |
+| Direto | 90,6 | ≥ 93 |
+| "Nenhuma" quando nenhuma serve (sem certa, perto) | 94 a 100 | ≥ 90 em cada |
+| BFCL | 88,8 | ≥ 87,8 |
+| MetaTool A: similares / confiabilidade | 67,3 / 97,3 | ≥ 65,3 / ≥ 95,3 |
+| ENEM com geração (763) | −0,5 | não "degrada" |
+
+Pelo motivo certo? O `h26_ind` tem que ganhar do `h26_dir` no indireto, e recusar menos só onde existe ferramenta certa.
+
+**Teste novo, `configs/agentes_pt.json`:** 6 menus em que as opções são agentes ou modelos (A e B), escrito pelo Claude antes
+dos dados. Só relato, sem corte. No menu de modelos não há "sem certa", porque outro modelo quase sempre serviria.
+
+Se passar: sementes 1 e 2, e a metade B dos dois testes, uma vez. Se não passar: só mais uma tentativa. Limite: 26/12 à noite.
+Depois disso publico o `n10e3` com o defeito escrito no card.

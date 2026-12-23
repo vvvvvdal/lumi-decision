@@ -1086,6 +1086,11 @@ def _pedidos_pt_cases(cfg: dict, metade: str) -> list[Case]:
     return pedidos_pt_cases(cfg, metade=metade)
 
 
+def _agentes_pt_cases(cfg: dict, metade: str) -> list[Case]:
+    from .harness import agentes_pt_cases
+    return agentes_pt_cases(cfg, metade=metade)
+
+
 def _bfcl_precisa_cases(cfg: dict) -> list[Case]:
     from .harness import bfcl_precisa_cases
     return bfcl_precisa_cases(cfg)
@@ -1114,6 +1119,8 @@ EVAL_ONLY = {"vestbench_enem": lambda cfg: vestbench_cases(cfg, "enem"),
              "metatool_b": lambda cfg: _metatool_cases(cfg, "b"),  # H24: metade para confirmar, uma vez
              "pedidos_pt_a": lambda cfg: _pedidos_pt_cases(cfg, "a"),  # pedidos diretos e indiretos em português
              "pedidos_pt_b": lambda cfg: _pedidos_pt_cases(cfg, "b"),  # assuntos guardados para confirmar um conserto
+             "agentes_pt_a": lambda cfg: _agentes_pt_cases(cfg, "a"),  # H26: escolher agente ou modelo, em português
+             "agentes_pt_b": lambda cfg: _agentes_pt_cases(cfg, "b"),  # guardada para confirmar, uma vez
              "roteamento": _roteamento_cases}  # H17: escolher a função (src/lumi_decision/harness.py)
 
 

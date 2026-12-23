@@ -285,22 +285,25 @@ def metatool_cases(cfg: dict | None = None, base: Path | None = None, conferir: 
 
 
 PEDIDOS_PT = Path(__file__).resolve().parents[2] / "configs" / "pedidos_pt.json"
+AGENTES_PT = PEDIDOS_PT.with_name("agentes_pt.json")  # H26: as opções são agentes ou modelos
 
 
-def pedidos_pt_cases(cfg: dict | None = None, metade: str | None = None, arq: Path = PEDIDOS_PT) -> list[Case]:
+def pedidos_pt_cases(cfg: dict | None = None, metade: str | None = None, arq: Path = PEDIDOS_PT,
+                     fonte: str = "pedidos_pt") -> list[Case]:
     """Pedidos em português escritos para este teste. Famílias: `direto` e `indireto` (a mesma intenção, mesmo grupo),
     `sem_certa_direto` e `sem_certa_indireto` (o mesmo pedido sem a ferramenta certa no menu), `perto` e `longe`
-    (nenhuma ferramenta serve). `metade`: "a" (explorar) ou "b" (confirmar), separadas por assunto."""
+    (nenhuma ferramenta serve). `metade`: "a" (explorar) ou "b" (confirmar), separadas por assunto.
+    `arq` e `fonte` trocam o teste (`agentes_pt_cases`). Conjunto com `"sem_certa": false` não gera as duas `sem_certa`."""
     import hashlib
 
     dados = json.loads(arq.read_text(encoding="utf-8"))
     cases = []
 
     def caso(conj, fam, chave, pedido, ferramentas, gold):
-        cid = f"pedidos_pt:{conj['nome']}:{fam}:{chave}"
+        cid = f"{fonte}:{conj['nome']}:{fam}:{chave}"
         fs = sorted(ferramentas, key=lambda f: hashlib.sha256(f"pedidos-pt-v1:{cid}:{f['name']}".encode()).hexdigest())
         cases.append(Case(
-            id=cid, group_id=f"pedidos_pt:{conj['nome']}:{chave}", source="pedidos_pt", family=fam, split="dev",
+            id=cid, group_id=f"{fonte}:{conj['nome']}:{chave}", source=fonte, family=fam, split="dev",
             held_out=True, qtype="choice", state=_estado([[{"role": "user", "content": pedido}]]),
             question=PERGUNTA_BFCL, options=[(f["name"], _descricao(f)) for f in fs] + [NENHUMA], gold=gold,
             meta={"metade": conj["metade"], "conjunto": conj["nome"]}))
@@ -314,8 +317,14 @@ def pedidos_pt_cases(cfg: dict | None = None, metade: str | None = None, arq: Pa
                 for fam, pedido in zip(("direto", "indireto"), par, strict=True):
                     chave = f"{f['name']}-{k}"
                     caso(conj, fam, chave, pedido, fs, f["name"])
-                    caso(conj, f"sem_certa_{fam}", chave, pedido, [g for g in fs if g is not f], NENHUMA[0])
+                    if conj.get("sem_certa", True):
+                        caso(conj, f"sem_certa_{fam}", chave, pedido, [g for g in fs if g is not f], NENHUMA[0])
         for fam in ("perto", "longe"):
             for k, pedido in enumerate(conj[fam]):
                 caso(conj, fam, f"{fam}-{k}", pedido, fs, NENHUMA[0])
     return cases
+
+
+def agentes_pt_cases(cfg: dict | None = None, metade: str | None = None) -> list[Case]:
+    """H26: escolher o agente ou o modelo que faz a tarefa. Mesmas famílias e metades do `pedidos_pt_cases`."""
+    return pedidos_pt_cases(cfg, metade, AGENTES_PT, "agentes_pt")

@@ -1,0 +1,597 @@
+{
+ "sobre": "Teste de escolha de agente ou modelo em português (Claude, 22/12/2026), escrito antes de gerar os dados da H26 e de rodar qualquer modelo nele. Mesmo formato do pedidos_pt.json. No conjunto 'modelos' não há 'sem certa', porque outro modelo quase sempre serviria.",
+ "conjuntos": [
+  {
+   "nome": "software",
+   "metade": "a",
+   "ferramentas": [
+    {
+     "name": "agente_codigo",
+     "description": "Escreve e altera código de um projeto de software.",
+     "pares": [
+      [
+       "Implementa a função que valida o CPF no cadastro",
+       "O cadastro tá aceitando qualquer número no campo de CPF"
+      ],
+      [
+       "Escreve um script que renomeia essas fotos por data",
+       "Tenho 800 fotos com nome aleatório e queria elas em ordem de data"
+      ]
+     ]
+    },
+    {
+     "name": "agente_testes",
+     "description": "Cria e executa testes automatizados.",
+     "pares": [
+      [
+       "Cria testes automatizados para o módulo de pagamento",
+       "O módulo de pagamento não tem nada que me avise quando alguém quebra ele"
+      ],
+      [
+       "Executa a suíte de testes do carrinho",
+       "Será que o carrinho continua funcionando depois da mudança de ontem?"
+      ]
+     ]
+    },
+    {
+     "name": "agente_revisor",
+     "description": "Revisa um pull request e aponta problemas no código.",
+     "pares": [
+      [
+       "Revisa o pull request do Caio",
+       "O Caio abriu um pull request e ninguém olhou ainda"
+      ],
+      [
+       "Faz a revisão de código do PR 42 antes do merge",
+       "Tô com medo de fazer o merge do PR 42 sem um segundo par de olhos"
+      ]
+     ]
+    },
+    {
+     "name": "agente_documentacao",
+     "description": "Escreve e atualiza a documentação do projeto.",
+     "pares": [
+      [
+       "Atualiza o README com o passo a passo de instalação",
+       "Todo mundo que entra no projeto me pergunta como instala"
+      ],
+      [
+       "Escreve a documentação da API de usuários",
+       "Ninguém do outro time consegue entender como usar a API de usuários"
+      ]
+     ]
+    },
+    {
+     "name": "agente_banco_de_dados",
+     "description": "Escreve consultas SQL e cuida do esquema do banco de dados.",
+     "pares": [
+      [
+       "Monta uma consulta SQL com os dez clientes que mais compraram",
+       "Queria saber quem são os dez clientes que mais compraram, tá tudo no Postgres"
+      ],
+      [
+       "Cria um índice na tabela de pedidos",
+       "A busca na tabela de pedidos demora uns 20 segundos"
+      ]
+     ]
+    },
+    {
+     "name": "agente_infra",
+     "description": "Faz deploy e cuida de servidores e monitoramento.",
+     "pares": [
+      [
+       "Faz o deploy da versão nova em produção",
+       "A versão nova tá aprovada e os clientes ainda estão usando a antiga"
+      ],
+      [
+       "Reinicia o servidor de homologação",
+       "O servidor de homologação travou e não responde mais"
+      ]
+     ]
+    }
+   ],
+   "perto": [
+    "Marca uma reunião com o time de produto",
+    "Contrata mais um desenvolvedor júnior",
+    "Desenha o logo novo do aplicativo"
+   ],
+   "longe": [
+    "Bom dia, tudo certo?",
+    "Qual é a capital da Austrália?"
+   ]
+  },
+  {
+   "nome": "escritorio",
+   "metade": "a",
+   "ferramentas": [
+    {
+     "name": "agente_financeiro",
+     "description": "Cuida de notas fiscais, contas a pagar e reembolsos.",
+     "pares": [
+      [
+       "Emite a nota fiscal do cliente Alfa",
+       "O cliente Alfa só paga depois que receber a nota"
+      ],
+      [
+       "Registra o reembolso do meu táxi de ontem",
+       "Paguei o táxi da visita de ontem do meu bolso"
+      ]
+     ]
+    },
+    {
+     "name": "agente_juridico",
+     "description": "Analisa contratos e tira dúvidas jurídicas.",
+     "pares": [
+      [
+       "Analisa a multa do contrato com a gráfica",
+       "Se a gente sair do contrato com a gráfica agora, dá problema?"
+      ],
+      [
+       "Revisa as cláusulas do contrato de aluguel da sala",
+       "O dono da sala mandou o contrato novo e tem umas cláusulas estranhas"
+      ]
+     ]
+    },
+    {
+     "name": "agente_rh",
+     "description": "Cuida de férias, folha de ponto, benefícios e contratações.",
+     "pares": [
+      [
+       "Solicita minhas férias para julho",
+       "Tô querendo viajar em julho e descansar uns 20 dias"
+      ],
+      [
+       "Corrige meu ponto de quinta-feira",
+       "Esqueci de bater a saída na quinta"
+      ]
+     ]
+    },
+    {
+     "name": "agente_marketing",
+     "description": "Cria campanhas, posts e textos de divulgação.",
+     "pares": [
+      [
+       "Cria um post divulgando a promoção de inverno",
+       "A promoção de inverno começa amanhã e ninguém tá sabendo"
+      ],
+      [
+       "Monta uma campanha de e-mail para clientes antigos",
+       "Tem muito cliente antigo que sumiu e eu queria que voltasse"
+      ]
+     ]
+    },
+    {
+     "name": "agente_compras",
+     "description": "Faz cotações e pedidos de material com fornecedores.",
+     "pares": [
+      [
+       "Faz a cotação de dez cadeiras",
+       "Chegam dez pessoas novas e não tem onde elas sentarem"
+      ],
+      [
+       "Pede mais papel A4 ao fornecedor",
+       "O papel da impressora acaba essa semana"
+      ]
+     ]
+    },
+    {
+     "name": "agente_suporte_ti",
+     "description": "Resolve problemas de computador, senha, rede e acesso.",
+     "pares": [
+      [
+       "Reseta a senha do meu e-mail corporativo",
+       "Voltei de férias e não lembro como entrar no meu e-mail"
+      ],
+      [
+       "Conserta a conexão do meu notebook com o wi-fi",
+       "Meu notebook não pega o wi-fi desde cedo"
+      ]
+     ]
+    }
+   ],
+   "perto": [
+    "Limpa a copa do segundo andar",
+    "Me leva de carro até o cliente",
+    "Rega as plantas da recepção"
+   ],
+   "longe": [
+    "Conta uma piada",
+    "Obrigado, era só isso"
+   ]
+  },
+  {
+   "nome": "modelos",
+   "metade": "a",
+   "sem_certa": false,
+   "ferramentas": [
+    {
+     "name": "modelo_rapido",
+     "description": "Modelo pequeno e barato, para perguntas curtas e simples.",
+     "pares": [
+      [
+       "Usa o modelo mais barato: quantos dias tem fevereiro em ano bissexto?",
+       "Qual o plural de cidadão?"
+      ],
+      [
+       "Pergunta simples pro modelo pequeno: qual a cor da bandeira do Japão?",
+       "Quantos minutos tem três horas?"
+      ]
+     ]
+    },
+    {
+     "name": "modelo_raciocinio",
+     "description": "Modelo grande e lento, para problemas difíceis de matemática e lógica em vários passos.",
+     "pares": [
+      [
+       "Usa o modelo de raciocínio para demonstrar que raiz de 2 é irracional",
+       "Tenho que provar que existem infinitos primos da forma 4k+3 e não sei por onde ir"
+      ],
+      [
+       "Resolve com o modelo de raciocínio este problema de otimização com quatro restrições",
+       "Tenho 5 entregadores, 30 endereços e horários diferentes, qual a melhor divisão?"
+      ]
+     ]
+    },
+    {
+     "name": "modelo_visao",
+     "description": "Modelo que lê e descreve imagens e fotos.",
+     "pares": [
+      [
+       "Usa o modelo de visão para descrever esta foto",
+       "O que tá escrito nessa placa que eu fotografei?"
+      ],
+      [
+       "Analisa a imagem do gráfico em anexo",
+       "Mandei o print do gráfico, a linha tá subindo ou caindo?"
+      ]
+     ]
+    },
+    {
+     "name": "modelo_codigo",
+     "description": "Modelo especializado em programar e corrigir código.",
+     "pares": [
+      [
+       "Usa o modelo de código para escrever uma função que ordena uma lista em Python",
+       "Meu for em Python nunca termina e eu não acho o motivo"
+      ],
+      [
+       "Converte este programa de Java para Go com o modelo de código",
+       "Herdei um programa em Java e aqui a gente só usa Go"
+      ]
+     ]
+    },
+    {
+     "name": "modelo_traducao",
+     "description": "Modelo especializado em traduzir entre idiomas.",
+     "pares": [
+      [
+       "Traduz este contrato para o alemão com o modelo de tradução",
+       "O parceiro de Berlim não lê português e precisa deste contrato"
+      ],
+      [
+       "Usa o modelo de tradução para passar o e-mail para o francês",
+       "Preciso que a cliente de Paris entenda este e-mail"
+      ]
+     ]
+    },
+    {
+     "name": "modelo_contexto_longo",
+     "description": "Modelo que lê documentos muito longos, com centenas de páginas.",
+     "pares": [
+      [
+       "Resume este PDF de 600 páginas com o modelo de contexto longo",
+       "Tenho o processo inteiro aqui, 600 páginas, e preciso do essencial até amanhã"
+      ],
+      [
+       "Lê o livro inteiro e lista os personagens",
+       "São mil páginas de atas e eu preciso achar quando falaram da reforma"
+      ]
+     ]
+    }
+   ],
+   "perto": [
+    "Acende a luz da sala",
+    "Transfere 200 reais para a Marina",
+    "Liga para a pizzaria e pede uma calabresa"
+   ],
+   "longe": []
+  },
+  {
+   "nome": "pesquisa",
+   "metade": "b",
+   "ferramentas": [
+    {
+     "name": "agente_busca_web",
+     "description": "Procura informações atuais na internet.",
+     "pares": [
+      [
+       "Pesquisa na internet o preço atual da RTX 5060",
+       "Será que a RTX 5060 já baixou de preço?"
+      ],
+      [
+       "Busca na web as notícias de hoje sobre a greve",
+       "A greve acabou ou ainda tá rolando?"
+      ]
+     ]
+    },
+    {
+     "name": "agente_artigos",
+     "description": "Encontra e resume artigos científicos.",
+     "pares": [
+      [
+       "Encontra artigos científicos sobre modelos Mamba",
+       "Preciso de referências pra seção de trabalhos relacionados sobre Mamba"
+      ],
+      [
+       "Resume este artigo do arXiv",
+       "O orientador mandou um artigo de 40 páginas do arXiv e a reunião é daqui a pouco"
+      ]
+     ]
+    },
+    {
+     "name": "agente_dados",
+     "description": "Analisa planilhas e faz gráficos.",
+     "pares": [
+      [
+       "Faz um gráfico com os dados desta planilha",
+       "Tenho os números do experimento na planilha e queria ver a tendência"
+      ],
+      [
+       "Calcula a média e o desvio padrão da coluna de notas",
+       "As notas da turma estão na planilha, ela foi bem ou foi desigual?"
+      ]
+     ]
+    },
+    {
+     "name": "agente_redator",
+     "description": "Escreve textos novos, como relatórios e resumos expandidos.",
+     "pares": [
+      [
+       "Escreve o relatório final do projeto",
+       "O relatório final vence sexta e a página ainda tá em branco"
+      ],
+      [
+       "Redige um resumo expandido sobre o experimento",
+       "O congresso pede duas páginas contando o experimento e eu não comecei"
+      ]
+     ]
+    },
+    {
+     "name": "agente_revisor_texto",
+     "description": "Corrige gramática e estilo de um texto pronto.",
+     "pares": [
+      [
+       "Corrige a gramática deste texto",
+       "Terminei o texto, mas sempre erro vírgula"
+      ],
+      [
+       "Revisa o português do meu TCC",
+       "O TCC tá pronto, só tenho vergonha das minhas crases"
+      ]
+     ]
+    },
+    {
+     "name": "agente_apresentacao",
+     "description": "Monta slides e apresentações.",
+     "pares": [
+      [
+       "Monta os slides da defesa",
+       "Defendo na quinta e vou ter um projetor na sala"
+      ],
+      [
+       "Cria uma apresentação de dez minutos sobre o projeto",
+       "Vou ter dez minutos no palco pra mostrar o projeto"
+      ]
+     ]
+    }
+   ],
+   "perto": [
+    "Paga a inscrição do congresso",
+    "Reserva o laboratório para amanhã",
+    "Imprime três cópias do TCC"
+   ],
+   "longe": [
+    "Oi, como você está?",
+    "Quanto é 12 vezes 12?"
+   ]
+  },
+  {
+   "nome": "atendimento",
+   "metade": "b",
+   "ferramentas": [
+    {
+     "name": "agente_vendas",
+     "description": "Apresenta planos e fecha novas contratações.",
+     "pares": [
+      [
+       "Quero contratar o plano de 500 mega",
+       "Mudei de casa e ainda não tenho internet nenhuma aqui"
+      ],
+      [
+       "Me mostra os planos disponíveis para empresa",
+       "Abri uma loja e preciso de internet boa pro caixa"
+      ]
+     ]
+    },
+    {
+     "name": "agente_cobranca",
+     "description": "Cuida de boletos, faturas e pagamentos em atraso.",
+     "pares": [
+      [
+       "Gera a segunda via do meu boleto",
+       "O boleto desse mês não chegou"
+      ],
+      [
+       "Quero negociar minhas faturas atrasadas",
+       "Fiquei três meses sem pagar e queria acertar as coisas"
+      ]
+     ]
+    },
+    {
+     "name": "agente_tecnico",
+     "description": "Resolve falhas de conexão e de equipamento.",
+     "pares": [
+      [
+       "Resolve a falha de conexão do meu roteador",
+       "Desde ontem a luz do roteador fica vermelha"
+      ],
+      [
+       "Agenda a visita de um técnico para ver o cabo",
+       "Um caminhão passou e arrancou o cabo aqui da rua"
+      ]
+     ]
+    },
+    {
+     "name": "agente_cancelamento",
+     "description": "Cancela planos e serviços contratados.",
+     "pares": [
+      [
+       "Cancela o meu plano",
+       "Não quero mais ser cliente de vocês"
+      ],
+      [
+       "Encerra a assinatura do pacote de TV",
+       "Ninguém aqui em casa assiste mais o pacote de TV, tô pagando à toa"
+      ]
+     ]
+    },
+    {
+     "name": "agente_entrega",
+     "description": "Acompanha a entrega e a troca de equipamentos.",
+     "pares": [
+      [
+       "Onde está a entrega do meu modem?",
+       "Era pra ter chegado um modem aqui na segunda"
+      ],
+      [
+       "Muda o endereço de entrega do aparelho",
+       "O aparelho vai chegar na casa antiga e eu já me mudei"
+      ]
+     ]
+    },
+    {
+     "name": "atendente_humano",
+     "description": "Transfere a conversa para uma pessoa da equipe.",
+     "pares": [
+      [
+       "Quero falar com uma pessoa",
+       "Já expliquei isso quatro vezes pra robô, chega"
+      ],
+      [
+       "Me transfere para um atendente humano",
+       "Tem alguém de verdade aí?"
+      ]
+     ]
+    }
+   ],
+   "perto": [
+    "Conserta a minha geladeira",
+    "Me empresta 500 reais",
+    "Muda a data do meu voo"
+   ],
+   "longe": [
+    "Quem ganhou a Copa de 2002?",
+    "Escreve um poema sobre o mar"
+   ]
+  },
+  {
+   "nome": "midia",
+   "metade": "b",
+   "ferramentas": [
+    {
+     "name": "agente_imagem",
+     "description": "Cria e edita imagens e ilustrações.",
+     "pares": [
+      [
+       "Cria uma ilustração de um gato astronauta",
+       "Queria um gato astronauta na capa do caderno da minha filha"
+      ],
+      [
+       "Remove o fundo desta foto",
+       "A foto do produto ficou boa, pena a bagunça atrás dele"
+      ]
+     ]
+    },
+    {
+     "name": "agente_transcricao",
+     "description": "Transforma áudio falado em texto.",
+     "pares": [
+      [
+       "Transcreve o áudio da entrevista",
+       "Gravei uma hora de entrevista e preciso das falas por escrito"
+      ],
+      [
+       "Passa este áudio do WhatsApp para texto",
+       "Minha tia mandou um áudio de oito minutos e eu tô no meio da aula"
+      ]
+     ]
+    },
+    {
+     "name": "agente_video",
+     "description": "Corta e monta vídeos.",
+     "pares": [
+      [
+       "Corta os primeiros dez segundos do vídeo",
+       "O começo do vídeo sou só eu arrumando a câmera"
+      ],
+      [
+       "Junta estes três clipes em um vídeo só",
+       "Filmei a festa em três pedaços e queria mandar tudo de uma vez"
+      ]
+     ]
+    },
+    {
+     "name": "agente_narracao",
+     "description": "Lê um texto em voz alta e gera o áudio.",
+     "pares": [
+      [
+       "Gera a narração deste texto",
+       "Meu avô não enxerga bem e queria ouvir esta carta"
+      ],
+      [
+       "Transforma este capítulo em áudio",
+       "Queria ir escutando este capítulo no ônibus"
+      ]
+     ]
+    },
+    {
+     "name": "agente_musica",
+     "description": "Compõe trilhas e músicas.",
+     "pares": [
+      [
+       "Compõe uma trilha animada de 30 segundos",
+       "A abertura do podcast tá muda, faltou um som animado"
+      ],
+      [
+       "Cria uma música de ninar",
+       "O bebê não dorme e eu queria uma canção só dele"
+      ]
+     ]
+    },
+    {
+     "name": "agente_legendas",
+     "description": "Coloca legendas em vídeos.",
+     "pares": [
+      [
+       "Coloca legenda em português neste vídeo",
+       "Tem gente surda na turma e o vídeo da aula é só fala"
+      ],
+      [
+       "Legenda o vídeo da palestra em inglês",
+       "A palestra é em português e os gringos vão assistir ao vídeo"
+      ]
+     ]
+    }
+   ],
+   "perto": [
+    "Publica o vídeo no meu canal",
+    "Compra um microfone novo",
+    "Conserta a lente da minha câmera"
+   ],
+   "longe": [
+    "Que dia da semana é hoje?",
+    "Me dá uma dica de estudo"
+   ]
+  }
+ ]
+}
