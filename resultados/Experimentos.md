@@ -957,3 +957,39 @@ serve. A metade B não foi usada.
 **Limites:** as frases foram escritas pelo Claude, são poucas e em 4 assuntos. Alguns indiretos são discutíveis. Nos pedidos
 do BFCL em inglês, o n10e3 empatou com o `decider-4b` com o limite ajustado nos dois; aqui ele perde. Não dá para dizer que
 os dois são equivalentes no geral.
+
+### Outros modelos e o teste de agentes, em português (22/12)
+
+Metade A, 2 ordens, mesmos menus para todos (`scripts/analise_pedidos_pt.py`). O `n10e3` é a média de 3 sementes.
+
+**Escolher ferramenta** (`pedidos_pt`)
+
+| Modelo | Direto | Indireto | Sem a certa, direto / indireto | Perto |
+|---|---:|---:|---:|---:|
+| Lumi | 94,8 | 41,7 | 89,6 / 92,7 | 90,6 |
+| `n10e3` | 89,9 | 48,3 | 100 / 94,4 | 99,0 |
+| `decider-4b` | 99,0 | 81,2 | 97,9 / 94,8 | 96,9 |
+| `d1-2B` (Liquid) | 100 | 80,2 | 95,8 / 84,4 | 90,6 |
+| Qwen3-4B | 97,9 | 83,3 | 63,5 / 54,2 | 78,1 |
+| Gemma 4 E4B | 100 | 90,6 | 78,1 / 57,3 | 78,1 |
+
+**Escolher agente ou modelo** (`agentes_pt`, só relato)
+
+| Modelo | Direto | Indireto | Sem a certa, direto / indireto | Perto |
+|---|---:|---:|---:|---:|
+| Lumi | 97,2 | 65,3 | 85,4 / 83,3 | 77,8 |
+| `n10e3` | 81,5 | 56,9 | 97,9 / 99,3 | 100 |
+| `decider-4b` | 97,2 | 62,5 | 83,3 / 100 | 100 |
+| `d1-2B` | 100 | 70,8 | 81,2 / 87,5 | 100 |
+| Qwen3-4B | 98,6 | 87,5 | 68,8 / 54,2 | 83,3 |
+| Gemma 4 E4B | 100 | 90,3 | 60,4 / 60,4 | 72,2 |
+
+O que dá para ler:
+- **Qwen e Gemma acertam mais indiretos porque quase nunca desistem.** Sem a ferramenta certa no menu, inventam uma em 22% a
+  46% das vezes. O nosso faz o contrário: não inventa e desiste demais. `decider-4b` e `d1-2B` equilibram melhor.
+- **No teste de agentes o nosso treino piorou o Lumi:** pedido direto −15,7 [−25,9; −6,5]. Tudo por recusa a mais
+  (+14,8 [+5,6; +25,0]). No de ferramentas a diferença parecida (−4,9) tem IC com zero.
+- No de agentes, o `decider-4b` empata com o Lumi original nos indiretos (−2,8 [−13,9; +6,9]).
+
+Limites: testes pequenos (48 e 36 intenções na metade A), escritos pelo Claude. No de agentes a pergunta e o "nenhuma" ainda
+falam em "função", o que pode empurrar para a recusa. É igual para todos os modelos.
