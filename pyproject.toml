@@ -24,6 +24,7 @@ lumi-dados = "lumi_decision.data:main"
 lumi-e0 = "lumi_decision.e0_sanidade:main"
 lumi-e2 = "lumi_decision.e2_lora:main"
 lumi-treino = "lumi_decision.lora:main"
+lumi-decidir = "lumi_decision.decidir:main"
 
 [build-system]
 requires = ["hatchling>=1.25"]

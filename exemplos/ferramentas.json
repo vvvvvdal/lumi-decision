@@ -1,0 +1,8 @@
+[
+  {"name": "criar_evento", "description": "Cria um compromisso na agenda, com título, data e hora."},
+  {"name": "listar_eventos", "description": "Mostra os compromissos da agenda em um dia ou período."},
+  {"name": "buscar_web", "description": "Busca informações atuais na internet."},
+  {"name": "ler_arquivo", "description": "Abre e lê o conteúdo de um arquivo do computador."},
+  {"name": "enviar_email", "description": "Envia um e-mail para um destinatário, com assunto e mensagem."},
+  {"name": "previsao_tempo", "description": "Mostra a previsão do tempo de uma cidade."}
+]

@@ -36,10 +36,15 @@ class LlamaCppBackend:
                 port = s.getsockname()[1]
             self.url = f"http://127.0.0.1:{port}"
             args = [self.server_bin, "-m", self.model, "--host", "127.0.0.1", "--port", str(port),
-                    "-ngl", str(n_gpu_layers), "-c", str(ctx), "-t", str(threads), "-np", "1", "--no-webui"]
+                    "-ngl", str(n_gpu_layers), "-c", str(ctx), "-t", str(threads), "-np", "1", "--no-webui",
+                    # sem isto o servidor guarda ~160 MB de RAM por pedido (até 8 GB) para reusar prompts
+                    "--cache-ram", "0", "--ctx-checkpoints", "0"]
             log = open(log_path or os.devnull, "w", encoding="utf-8")
             flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
-            self.proc = subprocess.Popen(args, cwd=Path(self.server_bin).parent, stdout=log,
+            # glibc: devolve ao sistema a memória das respostas grandes (senão cresce a cada pedido)
+            env = {"MALLOC_ARENA_MAX": "1", "MALLOC_MMAP_THRESHOLD_": "131072", "MALLOC_TRIM_THRESHOLD_": "131072",
+                   **os.environ}
+            self.proc = subprocess.Popen(args, cwd=Path(self.server_bin).parent, stdout=log, env=env,
                                          stderr=subprocess.STDOUT, creationflags=flags)
             self._wait_ready()
         self.props = self._get("/props")
@@ -87,7 +92,7 @@ class LlamaCppBackend:
     def readout(self, prompt_ids, cand_ids):
         """Log-probs brutas (sem amostragem) do próximo token para cada candidato."""
         info = {}
-        for n_probs in (self.top_n, FULL_VOCAB):
+        for n_probs in (self.top_n, 2048, FULL_VOCAB):  # o vocabulário inteiro leva ~0,5 s e muita RAM
             r, ms = self._completion(prompt_ids, n_predict=1, n_probs=n_probs, temperature=-1,
                                      post_sampling_probs=False)
             top = r["completion_probabilities"][0]["top_logprobs"]
