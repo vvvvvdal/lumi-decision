@@ -1,106 +1,55 @@
 # RLCD no Lumi: resumo
 
-O Lumi-4B escolhe uma opção e dá uma probabilidade para cada uma. A ideia do RLCD é treinar para que essa
-probabilidade seja honesta (quando diz 70%, acerta 70%), porque aí dá para responder "não sei" nos casos
-duvidosos. Os detalhes de cada experimento estão em `Experimentos.md`, e a fase anterior (E0 a M2, de onde
-vieram a leitura pelas letras e a receita LoRA) em `Antes do RLCD - E0 a M2.md`.
+O Lumi-4B escolhe uma opção e dá uma probabilidade para cada uma. Comecei treinando para essa probabilidade ser honesta (quando diz
+70%, acerta 70%), porque aí ele pode responder "não sei" nos casos duvidosos. Depois usei o mesmo modelo para escolher a ferramenta de
+um agente. Cada teste está em `Experimentos.md`; a fase anterior, em `Antes do RLCD - E0 a M2.md`.
 
-## A receita que funciona hoje
+## O que funciona
 
-1. SFT com LoRA (posto 16) usando a perda log, que é uma regra de pontuação própria (H4).
-2. Um treino curto na família nova: cerca de 100 exemplos sorteados, mais o mesmo tanto de casos já vistos
-   (replay), 3 épocas a partir do adaptador da H4 (H9 e H9r).
-3. Recalibrar: temperatura das vistas para as famílias vistas; para a família nova, temperatura e limite do
-   "não sei" ajustados com 25 rótulos dela, mirando 10% de erro (H7 e H9b).
+**Para uma matéria nova** (H4, H7, H9):
 
-Com isso, na matéria nova (média de 3 sementes, alvo de 10% de erro):
+1. LoRA com a perda log.
+2. Treino curto: cerca de 100 exemplos da matéria nova e o mesmo tanto de casos antigos.
+3. Recalibrar com 25 rótulos, mirando 10% de erro.
 
-| Fonte | Antes (só H4): responde / erra | Receita: responde / erra |
+| Matéria nova (3 sementes) | Antes: responde / erra | Depois: responde / erra |
 |---|---|---|
 | Telepatia (faturas) | 7% / 18% | 72% / 10% |
 | Felhen (TCU e checagem de fatos) | 16% / 19% | 35% / 15% |
 
-Na matéria antiga ele quase não esquece (−0,8 ponto na Telepatia) e a calibração continua boa (ECE 0,017 no
-Felhen e 0,034 na Telepatia).
+**Para escolher ferramenta** (H18, H22, H26):
 
-## O que cada experimento mostrou
+1. Exemplos de ferramenta com uma parte em que a resposta certa é "nenhuma".
+2. Uma âncora nas respostas do próprio Lumi, para ele não piorar no resto.
+3. Pedidos indiretos em português ("meu pacote não chegou").
 
-| | Pergunta | Resultado |
-|---|---|---|
-| H4 | Recompensa de acerto, Brier ou log? | Acerto quebra a calibração (ECE 0,43–0,48 nas reservadas). Log e Brier empatam |
-| H5 | "Não sei" como opção, aprendido com RL | Continua calibrado, mas não ganha do limite simples na confiança |
-| H6 | RL só com "acertou/errou" | O que estraga é a recompensa, não a falta de gabarito. `bandit_log` recupera 73–86% da calibração |
-| H7 | Quantos rótulos para recalibrar a família nova | 25 bastam para a escala; o limite é saber pouco da matéria |
-| H8 | Exemplos no prompt | Calibra (ECE 0,104 → 0,029 na Telepatia), mas não ensina |
-| H9 | Treino curto com 100 exemplos | Ensina: +11,6 no Felhen e +20,3 na Telepatia |
-| H9b | Recalibrar depois do treino curto | Conserta a superconfiança |
-| H9r / H9m | Replay ou misturar adaptadores contra o esquecimento | Replay resolve (−0,8 contra −2,1). Misturar ensina menos |
-| H9a | Escolher os exemplos em que ele está em dúvida | Empata com sortear |
-| H11 / H11b | Raciocinar antes de decidir; escrever a confiança | Fica superconfiante e escreve "100" quase sempre. Trilha encerrada |
-| H12 | Perda do Clef (label smoothing + Brier) | Pior na calibração |
-| H12b | Qual peça faz o quê | O smoothing estraga a calibração; o Brier dá +2,2 na Telepatia nova |
-| H12c | `log_brier` dentro da receita | Empata; o ganho some depois do treino curto |
-| H13 | Treinar com o texto do prompt variado | Mais robusto a prompt novo; na matéria nova, +3,9 na Telepatia e −1,8 no Felhen |
-| H13b | Receita com prompt variado | Não entra: perde 6 pontos de cobertura no prompt de sempre |
-| H14 / H14b | Ajustar o treino curto | k = 300 com 6 épocas: o Felhen responde 45% em vez de 35% (3 sementes), mas as vistas perdem 1,1 ponto, 0,1 acima do limite. Ainda não entra |
-| H13c | O Lumi original no prompt novo | Cai mais que o nosso (−17,7 contra −2,9 nas vistas do Felhen). Parte da queda pode ser o formato "(A)" da variante |
-| H17 | O Lumi escolhendo ferramenta e modelo, contra Qwen3-4B, Gemma 4 e LFM | Na ferramenta (BFCL), empata no acerto (79,9%) e é o único calibrado (ECE 0,07 contra 0,20+): decide sozinho 82% dos casos acertando 86%. No roteamento, ninguém acerta acima do acaso sem treino. Com o `h4_log` empata no total: +4,3 ao escolher a função e −5,1 ao dizer que nenhuma serve |
-| H15 | RLCD do Clef (crédito parcial + referência) | Empata; a versão por amostragem dá o mesmo que a exata |
-| H16 | Mais famílias em português | Não passou: +4,8 nas reservadas da Telepatia e −3,5 nas do Felhen. O ganho parece vir da semelhança da tarefa, não do idioma |
-| H17b | O Lumi contra decision models do mesmo porte no BFCL | Não passou: o `decider-4b` acerta +7,1 e o `d1-2B` +6,0; só o Clef-flash empata. Eles também são calibrados e acertam mais quando decidem sozinhos. Pode haver contaminação com o BFCL |
-| H18 | Dados de ferramenta (ToolACE, glaive) com "nenhuma" no treino | O braço com "nenhuma" de falta de informação dá 89,7% no BFCL (+9,7 sobre o `lumi_h4`, acima do `decider-4b`). Não passou: a ECE piora nas reservadas do Felhen, o "diz nenhuma sem ser" vai a 4,1% e as reservadas da Telepatia perdem 5 pontos. Sem "nenhuma" no treino, cai 10 pontos |
-| H19 | O LoRA tira capacidade geral? | Com o adaptador inteiro, sim: −5,2 no ENEM com geração. A perplexidade quase não muda. No `lumi_h4`, com metade do peso não vi queda e ficam 85% do ganho. No `n10e10` metade do peso ainda perde 2,7 no ENEM (inconclusivo) e dá 86,8% no BFCL |
-| H18c | Nomes de função mascarados (33%) | Não passou: as reservadas da Telepatia caem 2,5 em vez de subir; o BFCL fica igual (89,9%) |
-| H19b | Peso do adaptador com as 763 questões do ENEM | Nenhum peso passa a regra: w = 0,25 perde −0,7 [−2,4; +1,0], w = 0,5 perde −1,7 [−3,7; +0,4] |
-| BFCL-PT | O BFCL com o pedido em português | O ganho vale: 88,8% contra 79,6% do `lumi_h4` (+9,2) |
-| H21 | Âncora em texto (KL para o Lumi) no treino | A perplexidade volta a zero, mas o ENEM por letras ainda cai 5,3. Não passou. Com β = 1 melhora a calibração nas reservadas do Felhen |
-| H22 | Âncora nas respostas do próprio Lumi em provas fora do ENEM | Melhor até agora: o ENEM por letras volta (−0,3) e o com geração cai só 1,5 [−3,5; +0,3], com o BFCL em 89,8%. Ainda inconclusivo pelo critério. Melhora as reservadas do Felhen (+2,6) e a ECE delas |
-| H22b | A H22 com 3 sementes; decisores em português | Passou: o ENEM com geração cai em média 1,2 (nenhuma semente degrada) e o BFCL fica em 89,4%. O ganho nas reservadas não se repete. Em português o Lumi segue +2,3 à frente do `decider-4b` |
-| Confirmação | A H22 na metade intocada do ENEM (819 questões) | Passou: média +0,2 nas 3 sementes, nenhuma degrada. O Lumi decision com ferramentas fica em 89,4% no BFCL sem perder no ENEM |
+O melhor até aqui, o `h26_ind2`, acerta 84,4% dos pedidos indiretos, contra 55,2% da versão anterior. Ainda não passou em 2 dos 9 itens:
+às vezes inventa uma ferramenta quando nenhuma serve (79,2, meta 90) e fez 86,9 no BFCL (meta 87,8). É uma semente só.
 
-## Ele sabe o que não sabe?
+## O que aprendi
 
-Depende de qual "não sei". Com o limite na confiança, depois do treino curto, sim: nas faturas novas ele erra
-10% do que responde e erraria 47% do que passa adiante, e a confiança separa acerto de erro dentro da mesma
-família (AUROC 0,83 na Telepatia e 0,75 no Felhen; antes do treino curto era 0,59). Ainda assim, metade do que
-ele passa adiante ele teria acertado.
-
-O que ele não faz é perceber quando falta informação. Na `regra_beneficio`, com o "não sei" como opção (H5), ele
-responde "não sei" em 36% dos casos com documento faltando e em 40% dos casos sem documento faltando, ou seja,
-reage a "caso complicado", não a "falta informação". Com o limite na confiança isso ainda não foi testado.
-
-## Por que o RL não ganhou
-
-A decisão é lida dos logits das letras numa passada só, então a perda log já dá o gradiente exato. O RL estima
-esse mesmo gradiente por amostragem e só acrescenta ruído; por isso empatou na H5 e na H6. RL só faz diferença
-quando há algo amostrado e não derivável no caminho, como um raciocínio em texto. Testei isso nos pilotos
-H11 e H11b: com raciocínio ele acerta menos (0,636 contra 0,727) e fica confiante demais, então parei essa
-trilha. O Lumi oficial pensando, sem adaptador, nunca foi medido.
-
-## Comparação com o Clef
-
-O Clef (Cloudflare) também lê a decisão direto das opções e usa base congelada + LoRA. A perda deles não ganhou
-da minha (H12 a H12c). A parte de dados (prompts variados) deixou o Lumi mais robusto, mas com custo (H13 e
-H13b). O RLCD deles (crédito parcial na escala e penalidade de referência) não tem fórmula publicada; a minha
-versão empatou com a receita (H15).
+- **Premiar só o acerto quebra a confiança** (H4, H6).
+- **O RL não ganhou do treino comum** (H5, H6, H15). A decisão é lida numa passada só, então a perda log já dá o gradiente exato; o RL só
+  acrescenta ruído.
+- **Raciocinar antes de decidir piorou** (H11): 0,636 de acerto contra 0,727, e confiante demais.
+- **Ele sabe o que não sabe, depois do treino curto:** nas faturas erra 10% do que responde e erraria 47% do que passa adiante. Mas não
+  percebe quando falta informação (H5).
+- **O treino de ferramenta tira capacidade geral, e a âncora segura** (H19, H22). Em 819 questões intocadas do ENEM, a diferença para o
+  Lumi foi de +0,2.
+- **Ir bem num teste não prova que ele sabe decidir.** O ganho no BFCL não se repetiu no MetaTool. Com o mesmo ajuste para os dois, o
+  Lumi empata com o `decider-4b` no BFCL.
+- **Mais dados do mesmo tipo não ajudaram** (H16, H20, H23). Ajudou pôr o tipo de caso que faltava.
 
 ## Limites
 
 - Tudo no `dev`; o `test` oficial não foi usado.
-- Os números valem para o prompt de sempre. Com um prompt nunca visto, a Telepatia cai de 72% para 50% (H13b), e o Lumi original cai ainda mais (H13c).
-- Só 3 famílias reservadas (2 do Felhen e 1 da Telepatia), e as vistas da Telepatia têm só 84 grupos.
-- Vários braços têm só a semente 0 (H5 na comparação com o limite, parte da H6, H8, H9m e H9a).
-- Na `factck_veracidade` o Lumi só chuta "falso" (95% das respostas); o acerto de 67% é o da classe mais comum.
-  A `juristcu_area` aprendeu de verdade.
+- Só 3 famílias reservadas. Na `factck_veracidade` ele só chuta "falso".
+- Num prompt nunca visto, a Telepatia cai de 72% para 50% (H13b).
+- Os testes em português são pequenos e foram escritos pelo Claude.
+- Vários testes têm uma semente só; está dito em cada um.
 
 ## Em aberto
 
-- Próximos passos (Fase 0, H18 a H20), em `Em andamento.md`.
-- Confirmar a receita no `test` oficial e com mais famílias reservadas.
-- Robustez ao texto do prompt: talvez misturar mais o prompt de sempre no treino, ou usar muito mais variantes.
-- Testar se o "não sei" pela confiança percebe falta de informação (a `regra_beneficio`, com
-  `scripts/analise_falta_info_fatores.py`).
-- Repetir o RL de abstenção (H5) depois do treino curto.
-- Ideia guardada: GEPA (arXiv 2507.19457) para reescrever a descrição da tarefa nova com 25 rótulos e depois
-  destilar no Lumi. O paper não testou classificação com modelo pequeno, e a H8 sugere que informação no prompt
-  calibra mas não ensina.
+- Escolher e publicar a versão final (`Em andamento.md`).
+- Confirmar a receita no `test` oficial e com mais famílias.
+- Ver se o "não sei" pela confiança percebe falta de informação.
