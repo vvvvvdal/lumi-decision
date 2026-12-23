@@ -120,6 +120,17 @@ B) A pessoa só conta uma situação, reclama, comenta ou pergunta outra coisa; 
 
 Responda só com a letra."""
 
+P_PRECISA = """Mensagem de um cliente para um assistente: {pedido}
+
+O assistente pensou em usar esta função: {desc}
+
+{a}
+{b}
+
+Responda só com a letra."""
+PRECISA = ("A pessoa tem um problema ou uma necessidade agora, e usar essa função é o que resolve.",
+           "A pessoa só fez um comentário, ou não dá para saber se ela quer isso.")
+
 # Pedido disfarçado de situação, e texto que não é português
 PEDE = re.compile(r"\b(preciso (que|de um|de uma|ver|saber|confirmar|fazer|marcar)|quero (que|ver|saber|fazer|um|uma)|queria (que|ver|saber|um|uma)|"
                   r"gostaria|pode(ria)?|consegue|dá pra|me (manda|mostra|ajuda|diz|passa|dá|avisa)|por favor|verifi(ca|que)|"
@@ -358,6 +369,17 @@ def main():
         return rs
 
     etapa("conferir", conf, out / "conferidos.jsonl", 2 * a.lote, conferir, tentativas=1)
+    # Nos indiretos que passaram: a pessoa precisa mesmo disso? Média da probabilidade do "sim" nas 2 ordens das respostas.
+    funcoes = {(c["id"], o["nome"]): desc(o) for c in cat.values() for o in c["opcoes"]}
+
+    def precisa(ts, k):
+        ps = [P_PRECISA.format(pedido=t["pedido"], desc=funcoes[t["cat"], t["certa"]], a="A) " + PRECISA[q], b="B) " + PRECISA[1 - q])
+              for t in ts for q in (0, 1)]
+        v = [x[1] if x[0] == j % 2 else 1 - x[1] for j, x in enumerate(prof.letras(ps, [2] * len(ps)))]
+        return [{"precisa": round((v[2 * j] + v[2 * j + 1]) / 2, 4)} for j in range(len(ts))]
+
+    etapa("precisa", [r for r in ler(out / "conferidos.jsonl") if r["fam"] == "indireto" and r["ok"]],
+          out / "precisa.jsonl", 4 * a.lote, precisa, tentativas=1)
     total = {}
     for r in ler(out / "conferidos.jsonl"):
         total.setdefault(r["fam"], []).append(r)
