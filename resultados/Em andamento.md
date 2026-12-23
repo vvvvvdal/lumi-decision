@@ -329,3 +329,7 @@ confirmado uma vez na B, sem perder nos pedidos em que nenhuma ferramenta serve.
 (`scripts/conserto_nenhuma.py`), cada um com vários limites para a "nenhuma" ganhar. Na metade A, fica o que mais acerta nos
 indiretos, desde que a média dos 4 tipos em que nenhuma serve caia no máximo 2 pontos e os diretos não caiam. Só vale a
 pena se ganhar 10 pontos ou mais nos indiretos. Depois: BFCL (pode cair no máximo 1) e a metade B, uma vez.
+
+**Resultado (22/12):** o problema existe, é recusa, e já vinha do Lumi original. O conserto sem treino ganhou 8,4 pontos e não
+passou. Números em `Experimentos.md`. Falta decidir: publicar o n10e3 com esse limite no card, ou tentar antes um treino
+com pedidos indiretos em português (a metade B está guardada para ele).

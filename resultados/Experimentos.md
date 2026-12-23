@@ -927,3 +927,33 @@ B já tinham sido usadas antes para outras medidas, e os pedidos são em inglês
 - **Errou os indiretos, e com confiança alta:** "O que eu tenho na quinta?" (90%) e "Tô livre sexta de tarde?" (98%)
   deram "nenhuma", e a certa era `listar_eventos`. "Preciso de guarda-chuva hoje?" também deu "nenhuma" (54%).
 - É a mesma recusa demais que apareceu no `similares`. O limite de confiança não pega esse erro.
+
+### Pedidos indiretos em português (22/12)
+
+**Resposta curta:** ele entende pedido direto e recusa cerca de metade dos indiretos. O Lumi original já era assim. O
+`decider-4b` é bem melhor nisso. Mudar o texto ou o limite da "nenhuma" ajuda pouco.
+
+Metade A do `configs/pedidos_pt.json` (48 intenções em 4 assuntos, 2 ordens). Acerto em %; H22 e n10e3 são médias de 3 sementes:
+
+| Modelo | Direto | Indireto | Sem a certa (direto / indireto) | Mesmo assunto, nenhuma serve | Conversa |
+|---|---:|---:|---:|---:|---:|
+| Lumi original | 94,8 | 41,7 | 89,6 / 92,7 | 90,6 | 100 |
+| H22 | 75,0 | 37,5 | 100 / 98,6 | 100 | 100 |
+| **n10e3** | 89,9 | 48,3 | 100 / 94,4 | 99,0 | 100 |
+| decider-4b | **99,0** | **81,2** | 97,9 / 94,8 | 96,9 | 100 |
+
+Pelo critério escrito antes:
+1. **O problema existe:** direto menos indireto = 41,7 pontos [28,1; 55,2].
+2. **É recusa:** 145 dos 149 erros nos indiretos são "nenhuma".
+3. **Não veio do nosso treino:** contra o Lumi original, a recusa nos indiretos muda −0,7 [−12,2; +11,1].
+
+O treino deixou o erro mais confiante: 53% dos erros nos indiretos têm confiança de 85% ou mais, contra 18% no Lumi
+original (10 de 56). Por isso o aviso de confiança não pega.
+
+**Conserto sem treino: não passou.** 6 textos × 9 limites, no GGUF da semente 0. Dentro da regra, o melhor foi de 56,2 para
+64,6 nos indiretos (+8,4; precisava de 10). Com limites mais altos chega a 87,5, mas aí só acerta 54% quando nenhuma
+serve. A metade B não foi usada.
+
+**Limites:** as frases foram escritas pelo Claude, são poucas e em 4 assuntos. Alguns indiretos são discutíveis. Nos pedidos
+do BFCL em inglês, o n10e3 empatou com o `decider-4b` com o limite ajustado nos dois; aqui ele perde. Não dá para dizer que
+os dois são equivalentes no geral.
