@@ -303,3 +303,6 @@ ela: o que sair vai para a ficha. Só paro a publicação se a média do ENEM "d
 
 **Confirmado (22/12):** MetaTool B 64,7 e 97,1; ENEM 0,0. Está em `Experimentos.md`. Agora: juntar o adaptador
 (`scripts/juntar_adaptador.py`), converter para GGUF (`slurm/exportar_gguf.sbatch`) e conferir se responde igual.
+
+**No PC (22/12):** o GGUF Q8 responde igual ao cluster e decide em 150 a 200 ms. Está em `Experimentos.md`. Próximo: o
+comando `decidir(pedido, ferramentas)`.

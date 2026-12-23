@@ -884,3 +884,22 @@ Congelado antes (semente 0 publicada, números da média das três):
 
 Confirmou: o MetaTool repetiu a metade A (64,6 e 97,7) e o ENEM não caiu nas questões intocadas. As três sementes deram
 "não degrada". Segue para a publicação.
+
+### O n10e3 rodando no PC (22/12)
+
+Juntei o adaptador nos pesos do Lumi e converti para GGUF Q8 (4,2 GB). Conferi em cada passo se ele responde igual:
+
+| Passo | Onde | Mesma escolha | Acerto antes → depois |
+|---|---|---:|---|
+| Adaptador à parte → juntado nos pesos | BFCL, 4736 linhas | 99,87% | 88,83 → 88,79 (por linha) |
+| Cluster → GGUF Q8 no PC, 1ª amostra | 150 do BFCL e 150 do `similares` | 297 de 300 | 90,0 → 90,0 e 64,0 → 63,3 |
+| Cluster → GGUF Q8 no PC, 2ª amostra | 200 do BFCL e 200 do MetaTool (as duas tarefas) | 400 de 400 | iguais |
+
+As 3 que mudaram estavam quase empatadas no cluster (margem de 0,003 a 0,09). As duas amostras podem repetir casos.
+
+- **Tempo:** mediana de 150 a 200 ms por decisão numa RTX 5060 Ti de 8 GB (llama.cpp b13638, Vulkan), com prompts de até
+  640 tokens. Uns 4,3 GB de memória da placa.
+- **A melhorar:** algumas decisões levam cerca de 4 s. Quando uma letra fica fora das 64 mais prováveis, o código pede o
+  vocabulário inteiro.
+- **Cuidado ao converter:** o conversor do llama.cpp (v1.2.0) toma o Lumi por um modelo com especialistas, e o arquivo não
+  abre. O `scripts/converter_gguf.py` resolve.
