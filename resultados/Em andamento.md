@@ -300,3 +300,6 @@ metade A, então os números da ficha são a média das três, não os dela.
 
 **Confirmação, uma vez:** metade B do MetaTool e as 819 questões do ENEM, nas três sementes. Não escolho mais nada com
 ela: o que sair vai para a ficha. Só paro a publicação se a média do ENEM "degradar".
+
+**Confirmado (23/12):** MetaTool B 64,7 e 97,1; ENEM 0,0. Está em `Experimentos.md`. Agora: juntar o adaptador
+(`scripts/juntar_adaptador.py`), converter para GGUF (`slurm/exportar_gguf.sbatch`) e conferir se responde igual.

@@ -194,3 +194,9 @@ revisao = "27b30f40b930fd05cee5e1c1f8790f70fa5b816d"
 nativo = true
 template = "artifacts/lumi/chat_template.jinja"
 adaptador = "runs/h18_n10e3_h24c_s2/adapter"
+
+[lumi_h24c_s0_junto]  # o lumi_h24c_s0 com o adaptador já juntado nos pesos: tem que responder igual
+id = "runs/exporta/h18_n10e3_h24c_s0/hf"
+revisao = "main"
+nativo = true
+template = "artifacts/lumi/chat_template.jinja"

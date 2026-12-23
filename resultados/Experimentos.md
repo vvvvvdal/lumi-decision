@@ -869,3 +869,18 @@ dizendo menos. Dei a todos o mesmo ajuste: limite do "nenhuma" escolhido na meta
 No BFCL-PT é igual: a H22 ganha sem ajuste (88,2 contra 85,7 na semente 0) e empata com ajuste (88,6 contra 88,8). Então
 o certo é dizer que o Lumi **empata** com o `decider-4b` em escolher ferramenta, e já vem calibrado para o "nenhuma". Não
 que ganha. As seções acima que dizem que ganha no BFCL valem só sem ajuste.
+
+### Confirmação do n10e3, uma vez (22–23/12)
+
+Congelado antes (semente 0 publicada, números da média das três):
+
+| | MetaTool B: diz "nenhuma" com ferramenta certa | Similares | Confiabilidade | ENEM com geração (819) |
+|---|---:|---:|---:|---|
+| semente 0 | 18,1% | 66,6 | 97,4 | −0,1 [−2,0; +1,7] |
+| semente 1 | 20,5% | 64,8 | 96,2 | +0,2 [−1,6; +2,0] |
+| semente 2 | 23,6% | 62,7 | 97,8 | 0,0 [−2,0; +1,8] |
+| **média** | 20,7% | **64,7** | **97,1** | **0,0** |
+| `decider-4b` | 18,6% | 65,9 | 96,6 | |
+
+Confirmou: o MetaTool repetiu a metade A (64,6 e 97,7) e o ENEM não caiu nas questões intocadas. As três sementes deram
+"não degrada". Segue para a publicação.
