@@ -278,7 +278,26 @@ Dados escritos e conferidos pelo `Qwen3.6-27B`. Li 40 e aprovei todos.
 - Com o corte de 85% de confiança, o `h26_ind2` decide sozinho 87% dos casos, acerta 97,4% e executa a ferramenta errada em 0,9%.
 - O erro mais perigoso que sobra: pedido de commit → `ver_historico_git`, com 97% de confiança. O corte não pega.
 
-Limites: uma semente (as outras estão rodando), e a metade A já foi olhada muitas vezes. A metade B está guardada para o modelo final.
+A metade A já foi olhada muitas vezes. A metade B está guardada para o modelo final.
+
+### H26 com três sementes e a média delas
+
+**O indireto se repetiu. O ponto fraco também, e a média não consertou.** A média não passou na regra que escrevi antes: no "sem a
+certa, indireto" ela ficou em 70,8, abaixo da média das três sementes (75,0). Nesta receita, vale a semente 0.
+
+| `h26_ind2`, metade A | Semente 0 | Semente 1 | Semente 2 | Média dos adaptadores | Meta |
+|---|---:|---:|---:|---:|---:|
+| Indireto | 84,4 | 85,4 | 84,4 | 86,5 | ≥ 70 |
+| Direto | 100 | 100 | 100 | 100 | ≥ 93 |
+| Sem a certa, direto | 99,0 | 95,8 | 99,0 | 97,9 | ≥ 90 |
+| Sem a certa, indireto | 79,2 | 70,8 | 75,0 | **70,8** | ≥ 90 |
+| Perto (nenhuma serve) | 100 | 100 | 100 | 100 | ≥ 90 |
+| BFCL | 86,9 | 86,6 | 86,2 | 86,9 | ≥ 87,8 |
+| MetaTool A: similares | 69,8 | 71,8 | 72,1 | 71,2 | ≥ 65,3 |
+| MetaTool A: confiabilidade | 96,9 | 94,4 | 96,1 | 95,8 | ≥ 95,3 |
+
+A média cai só 0,7 no ENEM [−2,5; +1,1], sem sinal claro de perda. A semente 0 é a melhor das três no ponto fraco, então o 79,2 dela
+é um pouco otimista.
 
 ### H27: a mesma receita sem os `traces`
 

@@ -4,9 +4,11 @@ Só o que está rodando ou falta decidir, com o critério escrito antes. Quando 
 Os planos e critérios antigos (Fase 0, H18 a H25, pedidos indiretos) estão
 [neste commit](https://github.com/vvvvvdal/lumi-decision/blob/cdd71ce/resultados/Em%20andamento.md).
 
-## Agora (23/12)
+## Agora (26/12)
 
-- **Rodando:** as provas das sementes 1 e 2 da H26 (já treinadas) e da média das três, e a H27 inteira. O modelo publicado sai da H27.
+- **Terminou:** a H26 com três sementes. A média não passou na regra. Está em `Experimentos.md`.
+- **Rodando:** a semente 1 da H27, a média das três e as provas. A semente 1 tinha caído em 23/12, no primeiro passo, porque outro
+  programa ocupou a mesma placa. Mandei de novo com o mesmo comando. O modelo publicado sai da H27.
 - **Reserva:** o `n10e3`, semente 0, congelado em 22/12 e já rodando no PC. Não passou no critério dele (`similares` 64,6, meta 67,3), e
   isso vai escrito na ficha. Também usou os `traces`, então só sai com "Llama" no começo do nome.
 - **Falta:** a metade B do `pedidos_pt` e do `agentes_pt`, uma vez, só no modelo escolhido.

@@ -24,7 +24,8 @@ um agente. Cada teste está em `Experimentos.md`, e a fase anterior em `Antes do
 3. Pedidos indiretos em português ("meu pacote não chegou").
 
 O melhor até aqui, o `h26_ind2`, acerta 84,4% dos pedidos indiretos, contra 55,2% da versão anterior. Ainda não passou em 2 dos 9 itens:
-às vezes inventa uma ferramenta quando nenhuma serve (79,2, meta 90) e fez 86,9 no BFCL (meta 87,8). É uma semente só.
+às vezes inventa uma ferramenta quando nenhuma serve (79,2, meta 90) e fez 86,9 no BFCL (meta 87,8).
+Com três sementes o indireto se repetiu (84 a 85) e o ponto fraco também (71 a 79).
 
 ## O que aprendi
 
