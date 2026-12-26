@@ -7,6 +7,7 @@
 #SBATCH --time=12:00:00
 #SBATCH --signal=B:USR1@600
 #SBATCH --output=logs/%x-%j.out
+#SBATCH --open-mode=append
 # H18: continua a LoRA do h4_log com escolha de função (loader `ferramentas`: ToolACE + glaive, descontaminado do
 # BFCL) e replay das famílias vistas (um caso visto para cada caso novo, como no H9r). Depois avalia dev e calib de
 # felhen, telepatia e traces (vistas e reservadas), calibra, mede o dev de ferramentas e compara com o h4_log.
@@ -69,6 +70,9 @@ if [ ! -f "$OUT/CONCLUIDO" ]; then
   while kill -0 $PID 2>/dev/null; do wait $PID; rc=$?; done   # wait volta cedo quando o trap dispara
   trap - USR1
   if [ ! -f "$OUT/CONCLUIDO" ]; then
+    # outro programa entrou na placa no meio do treino (23/12): volta à fila e continua do checkpoint
+    usado=$(nvidia-smi -i "${CUDA_VISIBLE_DEVICES:-0}" --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1)
+    [ "$rc" != 0 ] && [ "${usado:-0}" -ge 1000 ] && lumi_volta_fila "treino caiu (código $rc) com a placa ocupada por outro (${usado} MiB)"
     echo ">> treino não concluiu (código $rc); checkpoint em $OUT/checkpoint — ressubmeta o mesmo comando"
     exit 3
   fi

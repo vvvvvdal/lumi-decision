@@ -59,17 +59,29 @@ lumi_gpu_smoke() {
   lumi_exec python slurm/gpu_smoke.py
 }
 
+# Devolve o próprio job à fila, com o mesmo número: quem depende dele (afterok) continua esperando. Só dentro de um
+# sbatch e no máximo LUMI_MAX_VOLTAS vezes (padrão 48); fora disso retorna 1 e quem chamou decide.
+lumi_volta_fila() {
+  local n="${SLURM_RESTART_COUNT:-0}"
+  [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_JOB_NAME:-}" != bash ] && [ "$n" -lt "${LUMI_MAX_VOLTAS:-48}" ] || return 1
+  echo ">> $1; voltando à fila (volta $((n + 1)))"
+  scontrol requeue "$SLURM_JOB_ID" || return 1
+  sleep 120; return 1   # o Slurm encerra o job aqui
+}
+
 # Espera a GPU reservada ficar livre de processos de fora (22/12: outro job usou a placa que o Slurm deu para nós e o
-# treino caiu por memória; insistir também podia derrubar o job dele). Espera até LUMI_ESPERA_MIN minutos (padrão 170).
+# treino caiu por memória; insistir também podia derrubar o job dele). Olha a cada 20 s por até LUMI_ESPERA_MIN minutos
+# (padrão 60) e então volta à fila, que pode dar outra placa (26/12: a mesma placa ficou ocupada por 170 min e o job morreu).
 lumi_gpu_livre() {
   local g="${CUDA_VISIBLE_DEVICES:-}" usado i
   [ -n "$g" ] || { echo ">> sem CUDA_VISIBLE_DEVICES: não dá para conferir a GPU"; return 1; }
-  for ((i = 0; i <= ${LUMI_ESPERA_MIN:-170}; i++)); do
+  for ((i = 0; i <= ${LUMI_ESPERA_MIN:-60} * 3; i++)); do
     usado=$(nvidia-smi -i "$g" --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1)
     [[ "$usado" =~ ^[0-9]+$ ]] || { echo ">> não consegui ler a memória da GPU $g"; return 1; }
     [ "$usado" -lt 1000 ] && { echo ">> GPU $g livre (${usado} MiB em uso)"; return 0; }
-    [ $((i % 10)) = 0 ] && echo ">> GPU $g ocupada por outro processo (${usado} MiB); esperando ($i min)"
-    sleep 60
+    [ $((i % 30)) = 0 ] && echo ">> GPU $g ocupada por outro processo (${usado} MiB); esperando ($((i / 3)) min)"
+    sleep 20
   done
+  lumi_volta_fila "GPU $g continuou ocupada"
   echo ">> GPU $g continuou ocupada; saindo sem usar"; return 1
 }

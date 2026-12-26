@@ -6,6 +6,7 @@
 #SBATCH --mem=64G
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/%x-%j.out
+#SBATCH --open-mode=append
 # H26: média das 3 sementes do h26_ind2 e, em seguida, as provas de decisão nela (H17_FONTES como no h17_harness).
 # Uso: H17_FONTES="pedidos_pt_a:dev bfcl:dev" sbatch slurm/h26_sopa.sbatch   -> runs/h26_ind2_sopa
 #      SEM_TRACES=1 (H27) usa runs/h18_n10e3_h27_ind2* -> runs/h27_ind2_sopa

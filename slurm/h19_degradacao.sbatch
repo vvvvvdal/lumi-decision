@@ -6,6 +6,7 @@
 #SBATCH --mem=96G
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/%x-%j.out
+#SBATCH --open-mode=append
 # H19 (só avaliação): o LoRA tira capacidade geral do Lumi? Um modelo de configs/modelos_h17.toml (ADAPTADOR, se dado,
 # entra no lugar do da tabela). Para cada peso w do adaptador (ΔW -> w·ΔW, WiSE-FT sem treinar): perplexidade no
 # FineWeb-2 PT (test), ENEM por geração livre x leitura das letras, e as decisões (felhen/telepatia/traces/bfcl dev).

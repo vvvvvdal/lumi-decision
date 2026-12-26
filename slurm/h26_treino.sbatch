@@ -7,6 +7,7 @@
 #SBATCH --time=12:00:00
 #SBATCH --signal=B:USR1@600
 #SBATCH --output=logs/%x-%j.out
+#SBATCH --open-mode=append
 # H26: a receita do n10e3 (H24c, âncora de 1024 tokens) mais os pedidos em português de data/h26.
 # BRACO = ind (direto + indireto), dir (dois diretos) ou ind2 (ind com 30% de "nenhuma", 2ª tentativa).
 # Uso:      sbatch slurm/h26_treino.sbatch ind        -> runs/h18_n10e3_h26_ind

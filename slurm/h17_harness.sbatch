@@ -6,6 +6,7 @@
 #SBATCH --mem=64G
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/%x-%j.out
+#SBATCH --open-mode=append
 # H17: um modelo de configs/modelos_h17.toml nas decisões de agente, pela leitura das letras, nas 2 ordens:
 # escolher a função (bfcl) e escolher a ferramenta em PT (traces). O "passar adiante" sai do próprio bfcl.
 # Uso:      sbatch slurm/h17_harness.sbatch MODELO            -> runs/h17_MODELO_<fonte>
