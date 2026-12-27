@@ -11,7 +11,7 @@ Os planos e critérios antigos (Fase 0, H18 a H25, pedidos indiretos) estão
 - **Rodando:** o ENEM da semente 0 da H27, com a mesma meta (não "degrada").
 - **Reserva:** o `n10e3`, semente 0, congelado em 22/12 e já rodando no PC. Não passou no critério dele (`similares` 64,6, meta 67,3), e
   isso vai escrito na ficha. Também usou os `traces`, então só sai com "Llama" no começo do nome.
-- **Falta:** se o ENEM passar, a metade B do `pedidos_pt` e do `agentes_pt`, uma vez, só nessa semente 0.
+- **Na fila:** se o ENEM passar, a metade B do `pedidos_pt` e do `agentes_pt`, uma vez, só nessa semente 0. A meta está na última seção.
 
 ## H26: treinar com pedidos indiretos em português (critério escrito em 22/12, antes de gerar os dados)
 
@@ -90,3 +90,14 @@ ficar inteiro abaixo de zero no indireto, no sem a certa indireto ou no BFCL, ou
 esta versão e a outra com "Llama" no nome. Se não, publico esta.
 
 A metade B dos dois testes roda uma vez, só no modelo escolhido aqui. A média com os `traces` não passa por ela.
+
+### Metade B: a prova guardada (escrito em 27/12, antes de rodar)
+
+Roda uma vez, na semente 0 da H27, e só se o ENEM dela não der "degrada". São assuntos que nenhum modelo respondeu ainda.
+
+**Metas no `pedidos_pt`:** os cortes da H26. Indireto ≥ 70, direto ≥ 93, sem a certa direto e indireto ≥ 90, perto ≥ 90. Já espero que o
+sem a certa indireto não passe, porque na metade A ele fez 72,9. O `agentes_pt` é só relato, como na metade A.
+
+**Para que serve:** é o número que vai para a página do modelo, do jeito que sair. Ela não escolhe entre modelos, e depois dela não
+treino de novo nem ajusto limite olhando o resultado. Se o indireto ou o direto ficarem abaixo da meta, digo na página que o ganho da
+metade A não se repetiu em assunto novo. Conto também quanto ele decide sozinho com 85% de confiança e quanto erra aí.
