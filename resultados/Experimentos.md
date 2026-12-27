@@ -301,4 +301,24 @@ A média cai só 0,7 no ENEM [−2,5; +1,1], sem sinal claro de perda. A semente
 
 ### H27: a mesma receita sem os `traces`
 
-Rodando. O critério está em `Em andamento.md`.
+**Tirar os `traces` não piorou. A média de novo não passou na regra, então fico com a semente 0.** No "sem a certa, indireto" a média
+fez 74,0, abaixo da média das três sementes (75,7). São menos de 2 casos em 96.
+
+| H27, metade A | Semente 0 | Semente 1 | Semente 2 | Média dos adaptadores | Meta |
+|---|---:|---:|---:|---:|---:|
+| Indireto | 82,3 | 82,3 | 82,3 | 84,4 | ≥ 70 |
+| Direto | 100 | 100 | 100 | 100 | ≥ 93 |
+| Sem a certa, direto | 97,9 | 97,9 | 94,8 | 97,9 | ≥ 90 |
+| Sem a certa, indireto | 72,9 | 78,1 | 76,0 | **74,0** | ≥ 90 |
+| Perto (nenhuma serve) | 100 | 100 | 100 | 100 | ≥ 90 |
+| BFCL | 87,0 | 87,3 | 85,2 | 86,7 | ≥ 87,8 |
+| MetaTool A: similares | 69,2 | 69,5 | 72,2 | 71,9 | ≥ 65,3 |
+| MetaTool A: confiabilidade | 96,8 | 96,0 | 97,9 | 96,6 | ≥ 95,3 |
+
+- **Sem os `traces` contra com eles, média contra média:** indireto −2,1 [−5,2; 0,0], sem a certa indireto +3,1 [−1,0; +8,3], BFCL −0,2
+  [−0,7; +0,2]. Nenhum intervalo fica inteiro abaixo de zero.
+- **ENEM da média:** −1,0 [−2,9; +0,9], inconclusivo. O da semente 0 está rodando.
+- **O que não passou:** os mesmos dois itens da H26, sem a certa indireto e BFCL.
+- **A regra tem um defeito:** a média foi reprovada por esse item, mas a semente 0 faz 72,9 nele. A diferença entre as duas cabe no
+  acaso. Mantive a regra porque ela foi escrita antes de ver o número.
+- **Na `telepatia` reservada**, a média fica 2,6 pontos abaixo do Lumi original [−4,8; −0,2]. A média da H26 tinha ficado em −0,8.
