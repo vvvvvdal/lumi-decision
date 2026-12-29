@@ -122,3 +122,15 @@ indireto, com o IC inteiro acima de zero.
 São 600 respostas sorteadas do cluster, 200 de cada teste: BFCL, MetaTool e `pedidos_pt` metade A. O arquivo convertido (GGUF Q8) responde
 as mesmas perguntas no PC. Passa se escolher igual em pelo menos 98% de cada teste e se as trocas forem em casos de quase empate (menos de
 10 pontos entre a 1ª e a 2ª opção no cluster). O `n10e3` fez 697 de 700.
+
+### O corte de confiança do modelo final (escrito em 29/12, antes de calcular)
+
+O corte de 85% foi escolhido para o `n10e3`. Refaço com a mesma ideia para a semente 0 da H27, só com a metade A do BFCL, do MetaTool e do
+`pedidos_pt`. A metade B não entra na escolha.
+
+**Regra:** testo de 50% a 99%, de 1 em 1. Conto só os casos em que o modelo escolhe uma ferramenta com confiança igual ou acima do corte. Fica
+o menor corte em que ele acerta pelo menos 90% em cada um dos três testes. Se nenhum servir, continua 85% e eu digo que não passou. Se der
+menos de 85%, também continua 85%, porque executar a ferramenta errada custa mais do que perguntar.
+
+**Depois de escolher:** leio o corte uma vez na metade B do `pedidos_pt` e só relato. Ele não muda por causa disso. Já sei que com 85% ela fez
+94,3% de acerto. Não ajusto a temperatura: o corte usa a confiança do jeito que o comando mostra.
