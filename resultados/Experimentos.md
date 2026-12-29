@@ -301,7 +301,7 @@ A média cai só 0,7 no ENEM [−2,5; +1,1], sem sinal claro de perda. A semente
 
 ### H27: a mesma receita sem os `traces`
 
-**Tirar os `traces` não piorou. A média de novo não passou na regra, então fico com a semente 0.** No "sem a certa, indireto" a média
+**Tirar os `traces` não piorou nas medidas da regra. A média de novo não passou na regra, então fico com a semente 0.** No "sem a certa, indireto" a média
 fez 74,0, abaixo da média das três sementes (75,7). São menos de 2 casos em 96.
 
 | H27, metade A | Semente 0 | Semente 1 | Semente 2 | Média dos adaptadores | Meta |
@@ -317,8 +317,30 @@ fez 74,0, abaixo da média das três sementes (75,7). São menos de 2 casos em 9
 
 - **Sem os `traces` contra com eles, média contra média:** indireto −2,1 [−5,2; 0,0], sem a certa indireto +3,1 [−1,0; +8,3], BFCL −0,2
   [−0,7; +0,2]. Nenhum intervalo fica inteiro abaixo de zero.
-- **ENEM da média:** −1,0 [−2,9; +0,9], inconclusivo. O da semente 0 está rodando.
+- **ENEM da média:** −1,0 [−2,9; +0,9], inconclusivo. O da semente 0 deu −1,4 [−3,3; +0,3], também inconclusivo.
 - **O que não passou:** os mesmos dois itens da H26, sem a certa indireto e BFCL.
 - **A regra tem um defeito:** a média foi reprovada por esse item, mas a semente 0 faz 72,9 nele. A diferença entre as duas cabe no
   acaso. Mantive a regra porque ela foi escrita antes de ver o número.
-- **Na `telepatia` reservada**, a média fica 2,6 pontos abaixo do Lumi original [−4,8; −0,2]. A média da H26 tinha ficado em −0,8.
+- **Nas faturas da Telepatia, que ficaram fora do treino, piorou.** A semente 0 faz 51,5, contra 55,7 do Lumi original (−4,3 [−6,7; −1,9])
+  e 57,2 da mesma semente da H26. Na média a perda contra a H26 é menor (−1,8 [−2,5; −1,0]). Isso não estava na regra.
+
+### Metade B: a prova guardada, na semente 0 da H27
+
+**Não passou. Em assunto novo, o pedido indireto ficou em 67,7, abaixo da meta de 70, e o resultado da metade A não se repetiu.** O pedido
+direto continua quase perfeito.
+
+| `pedidos_pt` | Metade A | Metade B | Meta | Passa? |
+|---|---:|---:|---:|---|
+| Direto | 100 | 97,9 | ≥ 93 | sim |
+| Indireto | 82,3 | **67,7** [54,2; 80,2] | ≥ 70 | **não** |
+| Sem a certa, direto | 97,9 | 99,0 | ≥ 90 | sim |
+| Sem a certa, indireto | 72,9 | **87,5** [78,1; 95,8] | ≥ 90 | **não** |
+| Perto (nenhuma serve) | 100 | 100 | ≥ 90 | sim |
+
+- **É o defeito antigo:** 27 dos 31 erros no indireto são "nenhuma". Sem contar o "nenhuma", a certa está em 1º em 90,6% deles. O pior
+  assunto é o banco (50%).
+- **São 48 pedidos por linha.** A diferença entre as metades no indireto é −14,6 [−31,2; +2,1], então parte pode ser acaso ou assunto mais
+  difícil. Só este modelo respondeu a metade B, então não sei quanto do ganho sobre o `n10e3` sobrou.
+- **Com o corte de 85% de confiança:** decide sozinho 86,6% dos casos, acerta 94,3% e executa a ferramenta errada em 2,5% do total. Na
+  metade A tinha sido 98,4% e 0,4%. O erro típico é trocar vizinhas: pediu a fatura, abriu o extrato, com 96% de confiança.
+- **Escolher agente (`agentes_pt`, só relato):** direto 97,2, indireto 95,8, sem a certa direto 83,3 e indireto 73,6, perto 88,9.

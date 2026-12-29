@@ -23,9 +23,9 @@ um agente. Cada teste está em `Experimentos.md`, e a fase anterior em `Antes do
 2. Uma âncora nas respostas do próprio Lumi, para ele não piorar no resto.
 3. Pedidos indiretos em português ("meu pacote não chegou").
 
-O melhor até aqui, o `h26_ind2`, acerta 84,4% dos pedidos indiretos, contra 55,2% da versão anterior. Ainda não passou em 2 dos 9 itens:
-às vezes inventa uma ferramenta quando nenhuma serve (79,2, meta 90) e fez 86,9 no BFCL (meta 87,8).
-Com três sementes o indireto se repetiu (84 a 85) e o ponto fraco também (71 a 79).
+O modelo escolhido é a semente 0 da H27. Na prova guardada, com assuntos novos, acerta 97,9% dos pedidos diretos e 67,7% dos indiretos
+(meta 70). Na metade que eu já tinha olhado, o indireto era 82,3%, contra 55,2% da versão anterior. Quando nenhuma ferramenta serve, às
+vezes ele inventa uma, e fez 87,0 no BFCL (meta 87,8).
 
 ## O que aprendi
 
@@ -40,6 +40,7 @@ Com três sementes o indireto se repetiu (84 a 85) e o ponto fraco também (71 a
 - **Ir bem num teste não prova que ele sabe decidir.** O ganho no BFCL não se repetiu no MetaTool. Com o mesmo ajuste para os dois, o
   Lumi empata com o `decider-4b` no BFCL.
 - **Mais dados do mesmo tipo não ajudaram** (H16, H20, H23). Ajudou pôr o tipo de caso que faltava.
+- **A prova guardada fez falta** (H27). O indireto era 82% nos assuntos que eu já olhava e caiu para 68% nos novos.
 
 ## Limites
 
@@ -51,6 +52,6 @@ Com três sementes o indireto se repetiu (84 a 85) e o ponto fraco também (71 a
 
 ## Em aberto
 
-- Escolher e publicar a versão final (`Em andamento.md`).
+- Comparar com os outros modelos e publicar a versão final (`Em andamento.md`).
 - Confirmar a receita no `test` oficial e com mais famílias.
 - Ver se o "não sei" pela confiança percebe falta de informação.

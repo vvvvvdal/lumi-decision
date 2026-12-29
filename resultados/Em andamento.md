@@ -4,14 +4,13 @@ Só o que está rodando ou falta decidir, com o critério escrito antes. Quando 
 Os planos e critérios antigos (Fase 0, H18 a H25, pedidos indiretos) estão
 [neste commit](https://github.com/vvvvvdal/lumi-decision/blob/cdd71ce/resultados/Em%20andamento.md).
 
-## Agora (27/12)
+## Agora (28/12)
 
-- **Terminou:** a H27. Tirar os `traces` não piorou, e a média não passou na regra. O modelo escolhido é a semente 0 da H27. Está em
-  `Experimentos.md`.
-- **Rodando:** o ENEM da semente 0 da H27, com a mesma meta (não "degrada").
+- **Terminou:** a H27 e a metade B, na semente 0. O ENEM não deu "degrada". A metade B não passou: o indireto fez 67,7 (meta 70) e o sem a
+  certa indireto 87,5 (meta 90). Está em `Experimentos.md`. O modelo continua sendo esse, e o número vai para a página como saiu.
 - **Reserva:** o `n10e3`, semente 0, congelado em 22/12 e já rodando no PC. Não passou no critério dele (`similares` 64,6, meta 67,3), e
   isso vai escrito na ficha. Também usou os `traces`, então só sai com "Llama" no começo do nome.
-- **Na fila:** se o ENEM passar, a metade B do `pedidos_pt` e do `agentes_pt`, uma vez, só nessa semente 0. A meta está na última seção.
+- **Falta:** a tabela contra os outros modelos, a conversão para o PC e a página do modelo.
 
 ## H26: treinar com pedidos indiretos em português (critério escrito em 22/12, antes de gerar os dados)
 
