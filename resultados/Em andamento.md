@@ -10,7 +10,8 @@ Os planos e critérios antigos (Fase 0, H18 a H25, pedidos indiretos) estão
   certa indireto 87,5 (meta 90). Está em `Experimentos.md`. O modelo continua sendo esse, e o número vai para a página como saiu.
 - **Reserva:** o `n10e3`, semente 0, congelado em 22/12 e já rodando no PC. Não passou no critério dele (`similares` 64,6, meta 67,3), e
   isso vai escrito na ficha. Também usou os `traces`, então só sai com "Llama" no começo do nome.
-- **Falta:** a tabela contra os outros modelos, a conversão para o PC e a página do modelo.
+- **Rodando:** os outros modelos na metade B, para a tabela. A regra está na última seção.
+- **Falta:** a conversão para o PC e a página do modelo.
 
 ## H26: treinar com pedidos indiretos em português (critério escrito em 22/12, antes de gerar os dados)
 
@@ -100,3 +101,15 @@ sem a certa indireto não passe, porque na metade A ele fez 72,9. O `agentes_pt`
 **Para que serve:** é o número que vai para a página do modelo, do jeito que sair. Ela não escolhe entre modelos, e depois dela não
 treino de novo nem ajusto limite olhando o resultado. Se o indireto ou o direto ficarem abaixo da meta, digo na página que o ganho da
 metade A não se repetiu em assunto novo. Conto também quanto ele decide sozinho com 85% de confiança e quanto erra aí.
+
+### Os outros modelos na metade B (escrito em 28/12, antes de rodar)
+
+A regra dizia que a metade B rodava só no modelo escolhido. **Mudei a regra depois de ver o resultado dele**, porque sem os outros não dá
+para saber se 67,7 é culpa do modelo ou da prova. Rodam uma vez, sem ajuste nenhum: o Lumi original, o `n10e3` semente 0, o
+`decider-4b`, o `d1-2B`, o Qwen3-4B e o Gemma 4 E4B.
+
+**O que vou olhar:** a diferença entre o meu modelo e cada um, nos mesmos pedidos, no indireto e no sem a certa indireto. Só digo que um é
+melhor se o IC 95% da diferença não passar pelo zero. O ganho do treino se confirma se o meu ficar acima do Lumi original e do `n10e3` no
+indireto, com o IC inteiro acima de zero.
+
+**O que isso não muda:** o modelo escolhido, o corte de confiança e o número dele na página.

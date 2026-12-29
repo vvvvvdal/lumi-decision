@@ -4,8 +4,9 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=01:30:00
+#SBATCH --time=06:00:00
 #SBATCH --output=logs/%x-%j.out
+#SBATCH --open-mode=append
 # H17b: um decision model de configs/decisores_h17.toml no BFCL da H17, nas 2 ordens (scripts/h17_decisores.py).
 # Uso:      sbatch slurm/h17_decisores.sbatch MODELO          -> runs/h17_MODELO_bfcl
 # Sanidade: H17_N=5 sbatch slurm/h17_decisores.sbatch MODELO  -> runs/h17s_MODELO_bfcl_dev (5 casos por família)
@@ -19,6 +20,7 @@ read -r ID REV BK <<< "$(python3 -c "
 import tomllib;v=tomllib.load(open('configs/decisores_h17.toml','rb'))['$M']
 print(v['id'], v['revisao'], v['backend'])")"
 N="${H17_N:-0}"
+lumi_gpu_livre || exit 1
 # Os kernels que o pacote `kernels` baixa do Hub quebram com o torch do container (clef: símbolo indefinido no
 # mamba-ssm; d1: o `use_kernelized_func` recusa o código dele). Desligados, o transformers usa o pacote instalado
 # (causal-conv1d) ou o caminho em PyTorch. O pplx e o decider rodaram com eles e ficam como estão.
