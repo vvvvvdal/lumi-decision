@@ -13,8 +13,9 @@ Os planos e critérios antigos (Fase 0, H18 a H25, pedidos indiretos) estão
 - **Terminou também:** os outros modelos na metade B. O ganho sobre o Lumi original e o `n10e3` se confirmou. A tabela está em
   `Experimentos.md`.
 - **No PC:** o modelo final foi convertido e escolhe igual ao cluster em 596 de 600 casos.
+- **Corte de confiança:** subiu de 85% para 99%, pela regra escrita no fim deste arquivo. O resultado está em `Experimentos.md`.
 - **Rodando:** nada.
-- **Falta:** refazer o corte de confiança, a demonstração e a página do modelo.
+- **Falta:** a demonstração e a página do modelo.
 
 ## H26: treinar com pedidos indiretos em português (critério escrito em 22/12, antes de gerar os dados)
 

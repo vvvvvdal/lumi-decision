@@ -25,8 +25,9 @@ from .harness import NENHUMA, PERGUNTA_BFCL, _descricao, _estado
 from .prompts import LETTERS, candidate_tokens, compilar_template, render
 from .schema import Case
 
-# Menor valor com pelo menos 90% de acerto ao escolher ferramenta, na metade A do BFCL e do MetaTool.
-MINIMO = 0.85
+# Menor valor com pelo menos 90% de acerto ao escolher ferramenta em cada teste (BFCL, MetaTool e pedidos_pt, metade A), no
+# modelo final (H27, semente 0). Conta em scripts/analise_corte.py. Só em português, 0.60 já dava 90% na metade A.
+MINIMO = 0.99
 PERGUNTA_SEM_NENHUMA = "Qual função o assistente deve chamar para atender este pedido?"
 
 
@@ -87,7 +88,7 @@ def texto(r: dict, minimo: float) -> str:
     aviso = ("nenhuma ferramenta serve" if r["ferramenta"] == NENHUMA[0] else
              "pode executar" if r["executar"] else f"NÃO execute sozinho (abaixo de {minimo:.0%}); confirme antes")
     outras = ", ".join(f"{k} {v:.0%}" for k, v in list(r["probs"].items())[1:3])
-    return f"{r['ferramenta']}  ({r['confianca']:.0%}) -> {aviso}\n  depois: {outras}  | {r['ms']} ms"
+    return f"{r['ferramenta']}  ({math.floor(r['confianca'] * 1000) / 10:.1f}%) -> {aviso}\n  depois: {outras}  | {r['ms']} ms"
 
 
 def main(argv=None):

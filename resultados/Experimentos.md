@@ -235,8 +235,8 @@ diferentes eram quase empate. 50 a 75 ms por
 decisão numa RTX 5060 Ti de 8 GB. Para converter, usar `scripts/converter_gguf.py`, porque o conversor do llama.cpp toma o Lumi por
 um modelo com especialistas.
 
-O comando `lumi-decidir` só executa sozinho com 85% de confiança ou mais. Acima disso ainda erra cerca de 1 em 10: ação que não dá para
-desfazer precisa de confirmação.
+Com este modelo o comando `lumi-decidir` executava sozinho a partir de 85% de confiança, e ainda errava cerca de 1 em 10. O corte do modelo
+final está mais abaixo.
 
 ### Pedidos indiretos em português
 
@@ -350,6 +350,25 @@ direto continua quase perfeito.
 **Responde igual ao cluster:** 596 de 600 escolhas iguais no GGUF Q8 (4,2 GB), com a régua escrita antes em `Em andamento.md`. No
 `pedidos_pt` metade A foram 200 de 200, no BFCL 199 de 200 e no MetaTool 197 de 200. As 4 diferentes eram quase empate, com menos de 5
 pontos entre a 1ª e a 2ª opção. O tempo mediano ficou entre 46 e 79 ms por decisão, na mesma RTX 5060 Ti.
+
+### O corte de confiança do modelo final
+
+**O comando agora só executa sozinho com 99% de confiança ou mais.** Escrevi a regra antes, em `Em andamento.md`: o menor corte com 90% de
+acerto em cada um dos três testes, na metade A, contando só quando ele escolhe uma ferramenta.
+
+| Teste | Acerto com 85% | Acerto com 99% | Menor corte que daria 90% |
+|---|---:|---:|---:|
+| BFCL A | 86,1 | 91,3 [88,8; 93,8] | 99% |
+| MetaTool A | 89,4 | 95,7 [92,0; 98,7] | 86% |
+| `pedidos_pt` A | 98,8 | 100 | 60% |
+
+- **Quem puxa o corte é o BFCL**, em inglês. O 99% é o último valor que testei, então ele é confiante demais quando escolhe ferramenta. No
+  `n10e3` a mesma regra dá 90%.
+- **Na metade B do `pedidos_pt` (só relato)**, o 99% não executou nenhuma ferramenta errada em 99 vezes que agiu. São poucos pedidos, e ainda
+  cabe um erro de uns 6%. Com 85% o acerto era 93,0 [86,6; 98,6].
+- **O preço é perguntar mais.** Dos pedidos com ferramenta certa, resolve sozinho 51,6% em vez de 76,0%. Os 94,3% da seção da metade B
+  contam também os casos em que ele diz "nenhuma".
+- Quem só usa em português e aceita mais risco pode baixar com `--minimo`. Ação que não dá para desfazer precisa de confirmação sempre.
 
 ### Os outros modelos na metade B
 

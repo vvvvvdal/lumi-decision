@@ -61,6 +61,8 @@ def main(argv=None):
     p.add_argument("--relatar")
     p.add_argument("--corte", type=float)
     a = p.parse_args(argv)
+    if a.relatar and a.corte is None:
+        p.error("--relatar precisa de --corte")
     if a.relatar:
         rs = ler(a.modelo, a.relatar)
         for t in (ANTIGO, a.corte):
