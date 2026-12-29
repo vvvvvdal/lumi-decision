@@ -345,6 +345,12 @@ direto continua quase perfeito.
   metade A tinha sido 98,4% e 0,4%. O erro típico é trocar vizinhas: pediu a fatura, abriu o extrato, com 96% de confiança.
 - **Escolher agente (`agentes_pt`, só relato):** direto 97,2, indireto 95,8, sem a certa direto 83,3 e indireto 73,6, perto 88,9.
 
+### O modelo final no PC
+
+**Responde igual ao cluster:** 596 de 600 escolhas iguais no GGUF Q8 (4,2 GB), com a régua escrita antes em `Em andamento.md`. No
+`pedidos_pt` metade A foram 200 de 200, no BFCL 199 de 200 e no MetaTool 197 de 200. As 4 diferentes eram quase empate, com menos de 5
+pontos entre a 1ª e a 2ª opção. O tempo mediano ficou entre 46 e 79 ms por decisão, na mesma RTX 5060 Ti.
+
 ### Os outros modelos na metade B
 
 **O ganho do treino se confirmou em assunto novo.** No indireto o meu fica 32,3 acima do Lumi original [+19,8; +44,8] e 27,1 acima do

@@ -12,8 +12,9 @@ Os planos e critérios antigos (Fase 0, H18 a H25, pedidos indiretos) estão
   isso vai escrito na ficha. Também usou os `traces`, então só sai com "Llama" no começo do nome.
 - **Terminou também:** os outros modelos na metade B. O ganho sobre o Lumi original e o `n10e3` se confirmou. A tabela está em
   `Experimentos.md`.
+- **No PC:** o modelo final foi convertido e escolhe igual ao cluster em 596 de 600 casos.
 - **Rodando:** nada.
-- **Falta:** a conversão para o PC e a página do modelo.
+- **Falta:** refazer o corte de confiança, a demonstração e a página do modelo.
 
 ## H26: treinar com pedidos indiretos em português (critério escrito em 22/12, antes de gerar os dados)
 
@@ -115,3 +116,9 @@ melhor se o IC 95% da diferença não passar pelo zero. O ganho do treino se con
 indireto, com o IC inteiro acima de zero.
 
 **O que isso não muda:** o modelo escolhido, o corte de confiança e o número dele na página.
+
+### O modelo no PC responde igual? (escrito em 29/12, antes de comparar)
+
+São 600 respostas sorteadas do cluster, 200 de cada teste: BFCL, MetaTool e `pedidos_pt` metade A. O arquivo convertido (GGUF Q8) responde
+as mesmas perguntas no PC. Passa se escolher igual em pelo menos 98% de cada teste e se as trocas forem em casos de quase empate (menos de
+10 pontos entre a 1ª e a 2ª opção no cluster). O `n10e3` fez 697 de 700.

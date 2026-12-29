@@ -27,7 +27,9 @@ def exportar(a):
         ls = [json.loads(x) for x in open(Path(run) / "predicoes.jsonl", encoding="utf-8")]
         ls.sort(key=lambda r: hashlib.sha256(f"paridade:{r['case_id']}:{r['group_id']}:{r['order']}".encode()).hexdigest())
         fonte = ls[0]["source"]
-        casos = {(c.id, c.group_id): c for c in load_cases(fonte)}  # no MetaTool, a confiabilidade repete o id
+        # os testes em português carregam por metade, e o run guarda só o nome sem ela
+        carga = f"{fonte}_{Path(run).name[-1]}" if fonte in ("pedidos_pt", "agentes_pt") else fonte
+        casos = {(c.id, c.group_id): c for c in load_cases(carga)}  # no MetaTool, a confiabilidade repete o id
         for r in ls[: a.n]:
             c = casos[r["case_id"], r["group_id"]]
             ops = order_options(c, r["order"])
