@@ -340,7 +340,35 @@ direto continua quase perfeito.
 - **É o defeito antigo:** 27 dos 31 erros no indireto são "nenhuma". Sem contar o "nenhuma", a certa está em 1º em 90,6% deles. O pior
   assunto é o banco (50%).
 - **São 48 pedidos por linha.** A diferença entre as metades no indireto é −14,6 [−31,2; +2,1], então parte pode ser acaso ou assunto mais
-  difícil. Só este modelo respondeu a metade B, então não sei quanto do ganho sobre o `n10e3` sobrou.
+  difícil. A comparação com os outros modelos está logo abaixo.
 - **Com o corte de 85% de confiança:** decide sozinho 86,6% dos casos, acerta 94,3% e executa a ferramenta errada em 2,5% do total. Na
   metade A tinha sido 98,4% e 0,4%. O erro típico é trocar vizinhas: pediu a fatura, abriu o extrato, com 96% de confiança.
 - **Escolher agente (`agentes_pt`, só relato):** direto 97,2, indireto 95,8, sem a certa direto 83,3 e indireto 73,6, perto 88,9.
+
+### Os outros modelos na metade B
+
+**O ganho do treino se confirmou em assunto novo.** No indireto o meu fica 32,3 acima do Lumi original [+19,8; +44,8] e 27,1 acima do
+`n10e3` [+16,7; +38,5]. A regra foi escrita antes, em `Em andamento.md`, e os 7 modelos responderam os mesmos pedidos.
+
+| Metade B | Direto | Indireto | Sem a certa, direto | Sem a certa, indireto | Perto | Ferramenta errada com 85% |
+|---|---:|---:|---:|---:|---:|---:|
+| **O meu (H27, semente 0)** | 97,9 | 67,7 | 99,0 | 87,5 | 100 | 2,5% |
+| Lumi original | 93,8 | 35,4 | 89,6 | 89,6 | 93,8 | 0,0% |
+| `n10e3`, semente 0 | 84,4 | 40,6 | 100 | 93,8 | 100 | 0,0% |
+| `decider-4b` | 100 | 74,0 | 99,0 | 89,6 | 100 | 0,4% |
+| `d1-2B` | 100 | 58,3 | 100 | 90,6 | 100 | 0,2% |
+| Qwen3-4B | 100 | 78,1 | 72,9 | 58,3 | 96,9 | 15,0% |
+| Gemma 4 E4B | 99,0 | 85,4 | 88,5 | 67,7 | 87,5 | 11,6% |
+
+- **Contra o `decider-4b` não dá para dizer quem é melhor:** −6,2 [−18,8; +6,2] no indireto e −2,1 [−10,4; +6,2] no sem a certa indireto.
+  Contra o `d1-2B` também não: +9,4 [−1,0; +19,8] e −3,1 [−11,5; +4,2].
+- **O Gemma acerta mais indiretos** (17,7 a mais [+7,3; +29,2]), mas quando nenhuma serve o meu acerta 19,8 a mais [+8,3; +32,3]. Contra o
+  Qwen3-4B, o indireto encosta no zero (−10,4 [−20,8; 0,0]) e o sem a certa indireto é +29,2 [+19,8; +39,6].
+- **Nenhum dos 7 passa em todas as metas.** Todos caíram da metade A para a B no indireto, de 5 a 22 pontos. O meu e o `n10e3` caíram 14,6.
+  A prova parece mais difícil, mas o `decider-4b` passou dos 70 e o meu não.
+- **O ganho tem duas partes.** Sem contar o "nenhuma", o meu põe a certa em 1º em 90,6% dos indiretos, contra 68,8% do Lumi e 82,3% do
+  `n10e3`. Então ele entende mais e também desiste menos.
+- **O preço:** no sem a certa indireto o meu fica 6,2 abaixo do `n10e3` [−13,5; −1,0]. Com o corte de 85% também é o que mais executa
+  ferramenta errada entre os decisores.
+- **Escolher agente (`agentes_pt`, só relato):** no indireto o meu faz 95,8, contra 70,8 do `decider-4b` (+25,0 [+11,1; +38,9]). No sem a
+  certa indireto perde, 73,6 contra 88,9 (−15,3 [−30,6; −1,4]).

@@ -24,8 +24,8 @@ um agente. Cada teste está em `Experimentos.md`, e a fase anterior em `Antes do
 3. Pedidos indiretos em português ("meu pacote não chegou").
 
 O modelo escolhido é a semente 0 da H27. Na prova guardada, com assuntos novos, acerta 97,9% dos pedidos diretos e 67,7% dos indiretos
-(meta 70). Na metade que eu já tinha olhado, o indireto era 82,3%, contra 55,2% da versão anterior. Quando nenhuma ferramenta serve, às
-vezes ele inventa uma, e fez 87,0 no BFCL (meta 87,8).
+(meta 70). Nos mesmos pedidos indiretos o Lumi original faz 35,4%, a minha versão anterior 40,6% e o `decider-4b` 74,0%. Contra o
+`decider-4b` a diferença cabe no acaso. Quando nenhuma ferramenta serve, às vezes ele inventa uma, e fez 87,0 no BFCL (meta 87,8).
 
 ## O que aprendi
 
@@ -40,7 +40,8 @@ vezes ele inventa uma, e fez 87,0 no BFCL (meta 87,8).
 - **Ir bem num teste não prova que ele sabe decidir.** O ganho no BFCL não se repetiu no MetaTool. Com o mesmo ajuste para os dois, o
   Lumi empata com o `decider-4b` no BFCL.
 - **Mais dados do mesmo tipo não ajudaram** (H16, H20, H23). Ajudou pôr o tipo de caso que faltava.
-- **A prova guardada fez falta** (H27). O indireto era 82% nos assuntos que eu já olhava e caiu para 68% nos novos.
+- **A prova guardada fez falta** (H27). O indireto era 82% nos assuntos que eu já olhava e caiu para 68% nos novos. Os outros modelos
+  também caíram, de 5 a 22 pontos.
 
 ## Limites
 
@@ -52,6 +53,6 @@ vezes ele inventa uma, e fez 87,0 no BFCL (meta 87,8).
 
 ## Em aberto
 
-- Comparar com os outros modelos e publicar a versão final (`Em andamento.md`).
+- Converter para o PC e publicar a versão final (`Em andamento.md`).
 - Confirmar a receita no `test` oficial e com mais famílias.
 - Ver se o "não sei" pela confiança percebe falta de informação.
