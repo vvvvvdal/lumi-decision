@@ -70,6 +70,9 @@ lumi-eval comparar runs/A runs/B          # IC 95% pareado, bootstrap por grupo
 # Qual ferramenta usar para um pedido (sem o pedido, abre um modo de conversa)
 lumi-decidir -f exemplos/ferramentas.json --modelo lumi-decision-Q8_0.gguf --servidor llama-server "Vai chover amanhã?"
 
+# Demonstração: atendimento de uma loja inventada, em http://127.0.0.1:8020
+python exemplos/loja/servidor.py --modelo lumi-decision-Q8_0.gguf --servidor llama-server
+
 # Cluster DGX (partição h100n2), sempre da raiz do repo em /raid/$USER/lumi-decision
 mkdir -p logs
 sbatch slurm/00_preparar_ambiente.sbatch  # imagem Apptainer, venv, kernels, dados, checkpoints, testes

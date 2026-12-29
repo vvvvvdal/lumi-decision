@@ -14,8 +14,9 @@ Os planos e critérios antigos (Fase 0, H18 a H25, pedidos indiretos) estão
   `Experimentos.md`.
 - **No PC:** o modelo final foi convertido e escolhe igual ao cluster em 596 de 600 casos.
 - **Corte de confiança:** subiu de 85% para 99%, pela regra escrita no fim deste arquivo. O resultado está em `Experimentos.md`.
+- **Demonstração:** pronta em `exemplos/loja/`, com uma loja inventada.
 - **Rodando:** nada.
-- **Falta:** a demonstração e a página do modelo.
+- **Falta:** a página do modelo.
 
 ## H26: treinar com pedidos indiretos em português (critério escrito em 22/12, antes de gerar os dados)
 

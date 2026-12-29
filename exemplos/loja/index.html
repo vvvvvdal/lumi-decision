@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja Trilha, atendimento</title>
+<meta name="description" content="Demonstração do Lumi decision no atendimento de uma loja inventada.">
+<link rel="icon" href="data:,">
+<style>
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (deal 1/3, seed tela-atendimento-uma-loja-77d1·d4f0ad7d·2026-12-29·r0)
+ * nav: top bar · signature: the decision sheet beside the conversation · states: loading, empty, sending, error, full
+ * axes: mid/grotesk-sans/chromatic-magenta · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the sheet shows every option the model weighed */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
+  --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
+  --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-sheet: oklch(93.5% 0.008 245);
+  --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 0; --radius-pill: 2px; --rule-hair: 1px; --rule-bar: 2px; --shadow-card: none;
+  --tracking-display: -0.02em; --display-weight: 600;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1, h2 { font-size: var(--text-lg); line-height: 1.2; }
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 65ch; }
+svg { display: block; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+.num, .figure, td.num { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+.barra { border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+.barra > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); max-width: 76rem; margin-inline: auto; padding: var(--space-sm) var(--space-lg); }
+.barra p { color: var(--color-muted); font-size: var(--text-sm); }
+.nome { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-md); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: var(--space-lg); max-width: 76rem; margin-inline: auto; padding: var(--space-lg); }
+.folha { background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-rule-2); }
+.lado { display: grid; gap: var(--space-lg); align-content: start; }
+.lado .folha { padding: var(--space-md); }
+.lado h2 { font-size: var(--text-md); }
+
+.chat { display: flex; flex-direction: column; height: calc(100dvh - 7.5rem); min-height: 28rem; }
+.conversa { flex: 1; overflow-y: auto; padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+.fala { max-width: min(34rem, 85%); padding: var(--space-sm) var(--space-md); overflow-wrap: anywhere; line-height: 1.45; }
+.fala.loja { align-self: flex-start; background: var(--color-paper); }
+.fala.cliente { align-self: flex-end; background: var(--color-ink); color: var(--color-accent-ink); }
+.vazio { margin-block: auto; display: grid; gap: var(--space-md); justify-items: start; }
+.botoes { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+.botao { min-height: 44px; padding: var(--space-xs) var(--space-md); font-size: var(--text-sm); font-weight: 500; text-align: left; background: transparent; color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; white-space: normal; transition: background-color var(--dur-micro) var(--ease-out); }
+.botao:hover { background: var(--color-paper-2); }
+.botao:active { background: var(--color-paper-3); }
+.botao.principal { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.botao.principal:hover { background: var(--color-accent-2); }
+.botao:disabled { background: var(--color-paper-2); border-color: var(--color-muted); color: var(--color-muted); cursor: not-allowed; }
+
+.aviso { padding: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
+.aviso.erro { color: var(--color-error); font-weight: 500; }
+form { display: flex; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+form input { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--space-sm); background: var(--color-sheet); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: var(--radius-pill); }
+form input::placeholder { color: var(--color-muted); opacity: 1; }
+form input:disabled { background: var(--color-paper-2); cursor: not-allowed; }
+
+.veredito { margin-top: var(--space-md); font-size: var(--text-lg); font-weight: 600; line-height: 1.2; }
+.motivo { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+table { width: 100%; margin-top: var(--space-sm); border-collapse: collapse; font-size: var(--text-sm); }
+th { padding: var(--space-xs) var(--space-xs) var(--space-xs) 0; text-align: left; font-weight: 500; color: var(--color-muted); border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+td { padding: var(--space-xs) var(--space-xs) var(--space-xs) 0; vertical-align: top; border-bottom: var(--rule-hair) solid var(--color-rule); overflow-wrap: anywhere; }
+.num { padding-right: 0; text-align: right; white-space: nowrap; }
+td.num { font-family: var(--font-outlier); }
+td.num.esq { padding-right: var(--space-sm); text-align: left; }
+tr.escolhida td { color: var(--color-accent); font-weight: 600; }
+.nota { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
+
+@media (max-width: 60rem) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .chat { height: 75dvh; }
+  .conversa { padding: var(--space-md); }
+  form, .aviso { padding-inline: var(--space-md); }
+}
+@media (max-width: 40rem) {
+  main { padding: var(--space-md); }
+  main, .lado { gap: var(--space-md); }
+  .barra > div { padding-inline: var(--space-md); }
+}
+</style>
+</head>
+<body>
+<header class="barra">
+<div>
+  <div class="nome">
+    <h1 id="loja">Loja Trilha</h1>
+    <p>Demonstração com loja e pedidos inventados</p>
+  </div>
+  <button class="botao" id="recomecar" type="button">Recomeçar</button>
+</div>
+</header>
+<main>
+  <section class="folha chat" aria-label="Conversa">
+    <div class="conversa" id="conversa" role="log" aria-live="polite" tabindex="0"></div>
+    <p class="aviso" id="aviso" role="status">Carregando o modelo. Pode levar um minuto.</p>
+    <form id="form">
+      <label class="visually-hidden" for="texto">Mensagem do cliente</label>
+      <input id="texto" maxlength="500" autocomplete="off" placeholder="Escreva como cliente da loja" disabled>
+      <button class="botao principal" id="enviar" disabled>Enviar</button>
+    </form>
+  </section>
+  <div class="lado">
+    <section class="folha" aria-labelledby="t-decisao">
+      <h2 id="t-decisao">O que o modelo escolheu</h2>
+      <div id="decisao"></div>
+    </section>
+    <section class="folha" aria-labelledby="t-pedidos">
+      <h2 id="t-pedidos">Pedidos do cliente</h2>
+      <table>
+        <thead><tr><th scope="col">Número</th><th scope="col">Produto</th><th scope="col">Situação</th></tr></thead>
+        <tbody id="pedidos"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const EXEMPLOS = ["cadê minha encomenda?", "a camiseta ficou pequena", "cancela o pedido 4807", "quero falar com uma pessoa", "vocês abrem no domingo?"];
+let ocupado = false, estado = null;
+
+function el(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+function botao(texto, principal, aoClicar) {
+  const b = el("button", principal ? "botao principal" : "botao", texto);
+  b.type = "button";
+  b.disabled = ocupado || estado.modelo !== "pronto";
+  b.onclick = aoClicar;
+  return b;
+}
+// 98,96% não pode aparecer como 99% quando o corte é 99%
+const pct = (v) => {
+  let r = Math.round(v * 1000) / 10;
+  if (v < estado.minimo && r >= estado.minimo * 100) r = Math.floor(v * 1000) / 10;
+  return r.toFixed(1).replace(".", ",") + "%";
+};
+
+function desenhar(erro) {
+  const c = $("conversa");
+  c.replaceChildren();
+  if (!estado.conversa.length) {
+    const v = el("div", "vazio"), bs = el("div", "botoes");
+    v.append(el("h2", "", "Escreva um pedido ou comece por um destes"));
+    EXEMPLOS.forEach((t) => bs.append(botao(t, false, () => mandar("/api/mensagem", { texto: t }))));
+    v.append(bs);
+    c.append(v);
+  }
+  estado.conversa.forEach((m) => c.append(el("p", "fala " + m.quem, m.texto)));
+  if (estado.opcoes.length) {
+    const bs = el("div", "botoes");
+    estado.opcoes.forEach((o) => bs.append(botao(o.texto, false, () => mandar("/api/opcao", { id: o.id }))));
+    c.append(bs);
+  }
+  c.scrollTop = c.scrollHeight;
+
+  const d = $("decisao"), x = estado.decisao;
+  d.replaceChildren();
+  if (!x) d.append(el("p", "motivo", "Aparece aqui depois da primeira mensagem."));
+  else {
+    const t = el("table"), h = el("thead"), hr = el("tr"), b = el("tbody");
+    const a = el("th", "", "Ação"), n = el("th", "num", "Confiança");
+    a.scope = n.scope = "col";
+    hr.append(a, n); h.append(hr);
+    x.opcoes.forEach((o) => {
+      const r = el("tr", o.escolhida ? "escolhida" : "");
+      r.append(el("td", "", o.nome), el("td", "num", pct(o.valor)));
+      b.append(r);
+    });
+    t.append(h, b);
+    d.append(t, el("p", "veredito", x.veredito), el("p", "motivo", x.motivo),
+      el("p", "nota", "Escolheu em " + x.ms + " ms, neste computador. As respostas da conversa são textos prontos."));
+  }
+
+  $("pedidos").replaceChildren(...estado.pedidos.map((p) => {
+    const r = el("tr");
+    r.append(el("td", "num esq", p.numero), el("td", "", p.produto), el("td", "", p.situacao));
+    return r;
+  }));
+
+  const av = $("aviso"), falhou = estado.modelo === "erro";
+  av.className = "aviso" + (erro || falhou ? " erro" : "");
+  av.textContent = erro || (falhou ? "O modelo não abriu. Feche programas pesados e rode a demonstração de novo."
+    : estado.modelo === "carregando" ? "Carregando o modelo. Pode levar um minuto." : ocupado ? "Escolhendo a ação." : "");
+  av.hidden = !av.textContent;
+  $("texto").disabled = estado.modelo !== "pronto";
+  $("enviar").disabled = ocupado || estado.modelo !== "pronto";
+  $("recomecar").disabled = ocupado || !estado.conversa.length;
+}
+
+async function pedir(rota, corpo) {
+  const r = await fetch(rota, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : undefined);
+  const j = await r.json();
+  if (!j.conversa) throw new Error("resposta estranha");
+  estado = j;
+  return j.erro;
+}
+async function mandar(rota, corpo) {
+  if (ocupado) return false;
+  ocupado = true;
+  desenhar();
+  let erro;
+  try { erro = await pedir(rota, corpo); } catch { erro = "A demonstração não respondeu. Veja se ela ainda está aberta no terminal."; }
+  ocupado = false;
+  desenhar(erro);
+  $("texto").focus();
+  return !erro;
+}
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const texto = $("texto").value.trim();
+  // o texto só some do campo depois que o servidor aceita
+  if (texto && await mandar("/api/mensagem", { texto })) $("texto").value = "";
+};
+$("recomecar").onclick = () => mandar("/api/recomecar", {});
+
+(async function abrir() {
+  try {
+    await pedir("/api/estado");
+    desenhar();
+    if (estado.modelo === "carregando") setTimeout(abrir, 1000);
+    else if (estado.modelo === "pronto") $("texto").focus();
+  } catch {
+    $("aviso").className = "aviso erro";
+    $("aviso").textContent = "A demonstração não respondeu. Veja se ela ainda está aberta no terminal.";
+  }
+})();
+</script>
+</body>
+</html>

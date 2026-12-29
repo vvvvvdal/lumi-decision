@@ -1,0 +1,10 @@
+{
+  "sobre": "Loja, cliente e pedidos inventados para a demonstração. Nada aqui é de uma empresa ou pessoa real.",
+  "loja": "Loja Trilha",
+  "cliente": "Marina",
+  "pedidos": [
+    {"numero": "4821", "produto": "Tênis de corrida, 38", "valor": 289.9, "pagamento": "cartão", "situacao": "a caminho", "detalhe": "saiu de Anápolis ontem e chega na sexta"},
+    {"numero": "4807", "produto": "Mochila de 20 litros", "valor": 159.0, "pagamento": "boleto", "situacao": "aguardando pagamento", "detalhe": "o boleto vence na quinta"},
+    {"numero": "4766", "produto": "Camiseta de treino, M", "valor": 79.9, "pagamento": "cartão", "situacao": "entregue", "detalhe": "foi entregue na segunda"}
+  ]
+}

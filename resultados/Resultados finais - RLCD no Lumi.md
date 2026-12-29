@@ -53,6 +53,6 @@ O modelo escolhido é a semente 0 da H27. Na prova guardada, com assuntos novos,
 
 ## Em aberto
 
-- Montar a demonstração e publicar a versão final (`Em andamento.md`).
+- Publicar a versão final (`Em andamento.md`).
 - Confirmar a receita no `test` oficial e com mais famílias.
 - Ver se o "não sei" pela confiança percebe falta de informação.

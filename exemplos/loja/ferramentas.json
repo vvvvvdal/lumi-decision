@@ -1,0 +1,7 @@
+[
+  {"name": "rastrear_pedido", "description": "Mostra onde está a entrega de um pedido e quando ela chega."},
+  {"name": "trocar_ou_devolver", "description": "Abre a troca ou a devolução de um produto que o cliente já recebeu."},
+  {"name": "segunda_via_boleto", "description": "Envia de novo o boleto de um pedido que ainda não foi pago."},
+  {"name": "cancelar_pedido", "description": "Cancela um pedido que ainda não foi entregue."},
+  {"name": "falar_com_atendente", "description": "Passa a conversa para uma pessoa da equipe."}
+]
